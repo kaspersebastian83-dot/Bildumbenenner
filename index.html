@@ -442,7 +442,7 @@ body{font-family:var(--sp-font);background:var(--sp-bg);color:var(--sp-text)}
 
 <footer id="foot" style="display:none">
   <button id="btnMehr" class="sp-knopf" aria-haspopup="menu" title="Dateinamen, Sortierung, Umbenennen, ZIP, Ergebnistabelle, Sicherungen, Kurzanleitung, Handbuch">Mehr …<span class="more-dot" id="moreDot" hidden aria-hidden="true">!</span></button>
-  <span id="recoveryStatus" class="savestate" role="status">Eingaben werden zusätzlich in diesem Browser gesichert.</span>
+  <span id="recoveryStatus" class="savestate" role="status">Eingaben werden laufend gesichert.</span>
   <span class="spacer"></span>
   <span id="stats"></span>
   <button id="btnPdf" class="sp-haupt" disabled title="Bilddokumentation direkt als PDF erstellen (Deckblatt, 2 Bilder pro Seite, max. 14 MB je Datei)">Bilddokumentation erstellen →</button>
@@ -543,11 +543,12 @@ body{font-family:var(--sp-font);background:var(--sp-bg);color:var(--sp-text)}
 
 /* ---------- version ---------- */
 const APP_NAME = 'FotoKit';   // display name (technical names – web address, _Bildumbenenner.json, storage keys – stay „Bildumbenenner“)
-const APP_VERSION = '2.7.0';
+const APP_VERSION = '2.7.1';
 // Generated from this HTML's bytes with the build value normalized; no project format change.
-const APP_BUILD = 'sha256:eddc314ea6c39e1785fea21044cf0ce48c9e3690cb87e6e9bcd470babf5930db';
-const APP_DATE = '2026-11-26';
+const APP_BUILD = 'sha256:67ea39bce46b548bfb9e2e7f6f23778677a628a4b48124d18ffe481256cd68e4';
+const APP_DATE = '2026-11-30';
 const CHANGELOG = [
+  ['2.7.1', '30.11.2026', 'Durchsicht: Die Zwischenzeile „Abschnitt · n Fotos“ zählt jetzt nur die Fotos dieses Ordners – vorher lief sie über die Ordnerzeile hinweg (z. B. „ohne Abschnitt · 5 Fotos“ über einem Ordner mit 4 Fotos), und der nächste Ordner bekam keine eigene Zeile. „Gesicherte Eingaben“ zeigen Datum und Uhrzeit deutsch (30.11.2026, 12:45) statt im Computerformat. „Jetzt einlesen“ (nachgereichte Fotos) bestätigt jetzt, wie viele Fotos dazugekommen sind, und sagt, in welchem Abschnitt sie gelandet sind – sie stehen am Ende ihres Ordners und erben dessen letzten Abschnitt; mit „Erstes davon zeigen“. Klarere Texte unten in der Fußzeile („Alles bereit – Eingaben werden laufend gesichert“, „Speichern ins Projekt läuft …“, „Projekt gespeichert ✓“) und bei „Gesicherte Eingaben“. Das ZIP für die KI nennt bei mehreren Ortsterminen zusätzlich „Weitere Termine“ – es enthält die Fotos aller Termine, stand aber nur mit Termin 1 in den Projektdaten. Dateiformat unverändert.'],
   ['2.7.0', '26.11.2026', 'Mehrere Ortstermine, Fotos bleiben in ihren Unterordnern: FotoKit liest jetzt auch die Fotos in den Unterordnern von „Fotos“ (eine Ebene, z. B. „Bilder Stefan“, „fotos ka 20.08“) – sie bleiben dort liegen und behalten ihren Namen; Ordner mit „_“ oder „.“ vorn zählen nicht. Über den Kacheln steht je Ordner eine Zeile. Hat das Projekt mehr als einen Ortstermin (Projektzentrale „+ Weiterer Ortstermin“), fragt FotoKit je Ordner einmal, zu welchem Termin er gehört – Vorschlag aus dem Datum im Ordnernamen, sonst aus dem Aufnahmedatum; nie ohne Klick. Passt das Datum zu keinem Termin, legt „Anlegen“ ihn in den Projektdaten an (nur den Termin, mit derselben Kennungsregel wie die Projektzentrale). Über den Fotos „Termin 1 · Termin 2 · Alle“, Fotos ohne Termin sind gelb. „Bilddokumentation erstellen“ fragt zuerst „Für welchen Termin?“, das Deckblatt nennt Datum und Bezeichnung des Termins, die PDF trägt das Termindatum im Namen, und FotoKit merkt sich je Termin eine Bilddokumentation – eine neue für Termin 2 lässt die von Termin 1 aktuell. Ändert die Projektzentrale Datum oder Bezeichnung eines Termins, gilt nur dessen Bilddokumentation als geändert (Hinweis über den Fotos). Fotos in Unterordnern werden nicht umbenannt und nie nach „_aussortiert“ verschoben („Weg“ ist dort nur eine Markierung); iPhone-Fotos dort werden im selben Ordner umgewandelt, das Original kommt nach „<Ordner>/_Originale“. „Fotos übernehmen“ entfällt; schon übernommene Fotos fragt FotoKit je Herkunftsordner, auch nach dem Umbenennen (sonst „Herkunft unbekannt“). Ein Projekt ohne Unterordner und mit einem Termin sieht aus wie bisher. Ältere FotoKit-Fassungen ändern eine Projektdatei von 2.7.0 nicht (geschützter Modus).'],
   ['2.6.0', '21.11.2026', 'Probe in LabelKit verschoben: FotoKit merkt sich beim Zuordnen („Gehört zu Probe“), wie die Probe in LabelKit beschrieben war. Wurde dort vor dem Festlegen der Nummern eine Probe gelöscht oder verschoben, zeigt ein Foto sonst still auf eine andere Probe. Jetzt steht oben „⚠ Seit der Zuordnung ist in LabelKit die Probe P4 anders beschrieben …“, auf der Kachel „⚠ P4 in LabelKit geändert“ und in der Fotokarte, wie sie damals und heute heißt – auch wenn die Nummern inzwischen fest sind. Gehört das Foto noch dazu: „✓ Zuordnung stimmt“; sonst die richtige Probe eintragen. FotoKit ändert keine Zuordnung selbst. Neu über den Fotos: „Noch ohne Foto: P2, P5“ – LabelKit-Proben, denen noch kein Foto in der Doku zugeordnet ist (nur Hinweis; Rückstellproben von Bohrkernen zählen nicht). In der Projektdatei kommt je Foto ein zusätzliches Feld dazu, sonst bleibt alles gleich.'],
   ['2.5.0', '20.11.2026', 'Probennummern: Solange in LabelKit noch keine Nummer fest ist (keine Etiketten gedruckt, nichts ans Labor übergeben) und Fotos schon Proben zugeordnet sind, steht oben ein gelber Hinweis – wird in LabelKit eine Probe gelöscht oder verschoben, zeigen die Zuordnungen sonst auf andere Proben. Nur ein Hinweis, nichts gesperrt. Ist ein Foto einer Nummer zugeordnet, die es in LabelKit nicht gibt (z. B. P13 bei 12 Proben), steht „⚠ P13 nicht in LabelKit“ an der Kachel. Behoben: „Jetzt einlesen“ (neue Fotos) öffnete ein anderes Projekt, wenn vorher der Hinweis „In Spektron arbeitest du gerade an …“ gekommen war – jetzt liest der Knopf immer nur den offenen Ordner. Behoben: Die Fußzeile blieb nach dem Tippen bei „Projektspeicherung noch nicht bestätigt“, obwohl gespeichert war; jetzt steht dort „Projekt gespeichert“.'],
@@ -1408,7 +1409,7 @@ async function neueFotosPruefen(){
   if (sig === neueFotosGemeldet || (b.classList.contains('show') && !b.classList.contains('ok'))) return;
   neueFotosGemeldet = sig;
   banner('info', `📷 ${neu.length === 1 ? '1 neues Foto' : neu.length + ' neue Fotos'} im Ordner „${esc(folderLabel())}“, noch nicht in der Liste. Beim Einlesen bleiben alle Beschreibungen, Proben und die Reihenfolge erhalten; neue Fotos kommen ans Ende. <span class="spacer"></span><button id="bNeueFotos">Jetzt einlesen</button>`);
-  $('bNeueFotos').onclick = () => { neueFotosGemeldet = ''; if (!$('btnReload').disabled) ordnerNeuEinlesen(); };   // nur diesen Ordner (A1)
+  $('bNeueFotos').onclick = () => { neueFotosGemeldet = ''; if (!$('btnReload').disabled) ordnerNeuEinlesen(neu); };   // nur diesen Ordner (A1)
 }
 
 /* ---------- settings ---------- */
@@ -3182,12 +3183,12 @@ function kachelZeigen(it, sp){
 /* Zwischenzeile je Abschnitt im Raster („Küche · 4 Fotos“) – so ist das PDF gegliedert. Nur neu zeichnen, wenn sich etwas ändert. */
 let abschnittSig = null;
 function abschnitteZeichnen(an){
-  const gruppen = [];
+  const gruppen = [], ordnerAn = S.items.some(it => it.ordner) || mehrereTermine();   // 2.7.1: Zwischenzeile endet an der Ordnerzeile (Zahl nur für diesen Ordner)
   if (an) S.view.forEach(it => {
     const k = it.discard ? null : it.secEff || '';
     if (k === null) return;
-    const g = gruppen[gruppen.length - 1];
-    if (g && g.k === k) g.n++; else gruppen.push({ k, it, n: 1 });
+    const g = gruppen[gruppen.length - 1], o = ordnerAn ? gruppeVon(it) : '';
+    if (g && g.k === k && g.o === o) g.n++; else gruppen.push({ k, o, it, n: 1 });
   });
   const sig = gruppen.map(g => `${g.it.name}|${g.k}|${g.n}`).join('\n');
   if (sig === abschnittSig) return;
@@ -4060,6 +4061,8 @@ function buildTxt(m, items, now, exp){
   L.push('#'.repeat(70), '', 'PROJEKTDATEN', '');
   const w = Math.max(...META_FIELDS.map(f => f[1].length)) + 2;
   for (const [key, label, , type] of META_FIELDS) L.push(`${(label + ':').padEnd(w)} ${fieldValue(m, key, type) || '–'}`);
+  // 2.7.1: das ZIP enthält die Fotos aller Termine – weitere Ortstermine nennen, sonst steht nur Termin 1 da
+  if (mehrereTermine()) L.push(`${'Weitere Termine:'.padEnd(w)} ${termine().filter(t => t.id !== 't1').map(t => terminDatum(t) + (t.bezeichnung ? ` (${t.bezeichnung})` : '')).join(' · ')}`);
   L.push(`${'Anzahl Bilder:'.padEnd(w)} ${items.length}`);
   L.push(`${'Erstellt am:'.padEnd(w)} ${fmtDate(now)} ${fmtTime(now)}`);
   L.push(`${'Quellordner:'.padEnd(w)} ${S.dir.name}`);
@@ -4953,7 +4956,7 @@ async function recoveryOpened(){
   catch(e){ if (P.session === session) recoveryStatus('Ordnerzuordnung nicht gesichert: '+e.message+'. Lokale Kopien können nur heruntergeladen werden.', true); }
   if (P.session !== session || S.dir !== dir) return;
   R.ready = true;
-  if ($('recoveryStatus').getAttribute('role') !== 'alert') recoveryStatus('Lokale Sitzungssicherung bereit. Vorhandene Kopien bleiben erhalten.');
+  if ($('recoveryStatus').getAttribute('role') !== 'alert') recoveryStatus('Alles bereit – Eingaben werden laufend gesichert.');
 }
 function recoveryChanged(){
   if (!R.ready || R.session !== P.session || P.loading || !S.dir) return;
@@ -4966,7 +4969,7 @@ function recoveryChanged(){
     localStorage.setItem(key, text);
     if (localStorage.getItem(key) !== text) throw new Error('Rücklesen stimmt nicht überein');
     R.error = false;
-    recoveryStatus(P.readOnly ? 'Ungespeicherte Sitzungseingaben lokal gesichert; Projektdatei bleibt geschützt.' : 'Lokale Eingabekopie gesichert; Projektspeicherung noch nicht bestätigt.');
+    recoveryStatus(P.readOnly ? 'Eingaben nur in diesem Browser lokal gesichert – die Projektdatei bleibt geschützt.' : 'Eingaben gesichert – Speichern ins Projekt läuft …');
   }catch(e){ R.error = true; recoveryStatus('Sitzungseingaben NICHT lokal gesichert: '+e.message+'. Fenster geöffnet lassen und Eingaben separat sichern.', true); }
 }
 function recoverySaved(){
@@ -4984,7 +4987,7 @@ function recoverySaved(){
     localStorage.setItem(key, JSON.stringify(record));
     if (JSON.parse(localStorage.getItem(key)).pending !== false) throw new Error('Speicherbestätigung nicht rücklesbar');
     R.unsaved = false; R.baseline = P.lastText; R.shared = JSON.stringify(PJ.data);
-    recoveryStatus('Projekt gespeichert; lokale Eingabekopie zusätzlich erhalten.');
+    recoveryStatus('Projekt gespeichert ✓');
   }catch(e){ R.error = true; recoveryStatus('Lokale Speicherbestätigung fehlgeschlagen: '+e.message+'. Eingabekopie prüfen.', true); }
 }
 async function recoveryCurrentText(dir){
@@ -4999,14 +5002,14 @@ function openRecovery(){
     catch(e){ invalid.push(key+': '+e.message); }
   }}catch(e){ recoveryStatus('Sitzungssicherungen nicht lesbar: '+e.message, true); return; }
   records.sort((a,b) => b.time.localeCompare(a.time));
-  showDialog('<h3>Gesicherte Eingaben (nur dieser Browser)</h3><p>Nur dieses Browserprofil und diese Adresse. Keine Projektsicherung und keine Altclientsperre. Es wird nichts automatisch übernommen oder gelöscht.</p>'+
+  showDialog('<h3>Gesicherte Eingaben (nur dieser Browser)</h3><p>Was in diesem Browser eingetippt wurde, hebt FotoKit hier zusätzlich auf – für den Fall, dass ein Fenster abstürzt. Das ersetzt nicht die Projektdatei. Nichts wird automatisch übernommen oder gelöscht.</p>'+
     (invalid.length ? '<p role="alert">Nicht lesbare Kopien bleiben erhalten: '+esc(invalid.join('; '))+'</p>' : '')+
-    records.map((v,i) => '<p><button data-session-recovery="'+i+'">'+esc(v.project)+' · '+esc(v.time)+' · '+(v.pending ? 'Projektspeicherung unbestätigt' : 'Projekt gespeichert')+'</button></p>').join('')+
+    records.map((v,i) => '<p><button data-session-recovery="'+i+'">'+esc(v.project)+' · '+esc(new Date(v.time).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' }))+' · '+(v.pending ? 'Projektspeicherung unbestätigt' : 'Projekt gespeichert')+'</button></p>').join('')+
     (!records.length ? '<p>Keine lokalen Eingabekopien vorhanden.</p>' : '')+'<button id="rClose">Schließen</button>');
   $('rClose').onclick = closeDialog;
   document.querySelectorAll('[data-session-recovery]').forEach(button => button.onclick = () => {
     const record = records[+button.dataset.sessionRecovery];
-    showDialog('<h3>Sitzungseingaben prüfen</h3><p>Übernehmen ist nur im selben Ordner bei unverändertem Ausgangsstand möglich. Änderungen bleiben im Schutzmodus ausschließlich in der Sitzung.</p><pre id="rPreview" style="white-space:pre-wrap"></pre><p id="rProblem" role="alert"></p><button id="rDownload">Kopie herunterladen</button><button id="rApply">Ausdrücklich in Sitzung übernehmen</button><button id="rBack">Zurück</button>');
+    showDialog('<h3>Gesicherte Eingaben ansehen</h3><p>Übernehmen geht nur im selben Ordner und nur, wenn die Projektdatei seitdem nicht geändert wurde. Im geschützten Modus bleiben die Eingaben nur in diesem Fenster. Unten stehen die gesicherten Daten in technischer Form (für eine Rückmeldung).</p><pre id="rPreview" style="white-space:pre-wrap"></pre><p id="rProblem" role="alert"></p><button id="rDownload">Kopie herunterladen</button><button id="rApply">In dieses Fenster übernehmen</button><button id="rBack">Zurück</button>');
     $('rPreview').textContent = JSON.stringify(record, null, 2);
     $('rBack').onclick = openRecovery;
     $('rDownload').onclick = () => { const url = URL.createObjectURL(new Blob([JSON.stringify(record,null,2)],{type:'application/json'})), a = document.createElement('a'); a.href=url; a.download='FotoKit-Sitzung-'+record.id+'.json'; a.click(); setTimeout(() => URL.revokeObjectURL(url),1000); };
@@ -5037,7 +5040,7 @@ function openRecovery(){
         closeDialog();
         if (Object.keys(state.dialog || {}).length){ openMetaDialog(false); for (const [id,value] of Object.entries(state.dialog)){ const el=$(id); if(el && !el.readOnly){ el.value=value; el.dispatchEvent(new Event('input',{bubbles:true})); } } }
         recoveryChanged();
-        recoveryStatus('Sitzungseingaben ausdrücklich übernommen. Projektstatus separat prüfen.');
+        recoveryStatus('Gesicherte Eingaben übernommen – bitte kurz prüfen, ob alles stimmt.');
       }catch(e){ if ($('rProblem')) $('rProblem').textContent='Wiederaufnahme abgebrochen: '+e.message; recoveryStatus('Wiederaufnahme abgebrochen: '+e.message,true); }
       finally { document.body.inert=inert; S.changing=false; }
     };
@@ -6240,7 +6243,7 @@ $('btnReload').onclick = async () => {
 };
 /** Den offenen Ordner neu einlesen – nie ein anderes Projekt öffnen. „Jetzt einlesen“ (neue Fotos, 2.4.0) ruft nur das
     (Audit 2026-11 A1: über $('btnReload') wechselte es zum Projekt aus dem Hinweis „In Spektron arbeitest du gerade an …“). */
-function ordnerNeuEinlesen(){
+function ordnerNeuEinlesen(neu){
   return withSavedProject('Das erneute Einlesen', async () => {
     S.lastRun = null; hideBanner();
     const note = await loadProject(S.data || S.dir);      // picks up changes a coworker saved meanwhile
@@ -6248,7 +6251,16 @@ function ordnerNeuEinlesen(){
     await loadItems();
     await recoveryOpened(); // N3 recovery hook
     loadBohrkernZuordnung();   // LabelKit-Datei neu lesen (Storno gesetzt/aufgehoben) – im Hintergrund wie beim Öffnen
-    if (note) banner(P.readOnly ? 'err' : 'info', note);
+    if (note){ banner(P.readOnly ? 'err' : 'info', note); return; }
+    /* 2.7.1: „Jetzt einlesen“ bestätigt und sagt, unter welchem Abschnitt nachgereichte Fotos gelandet sind – sie stehen am Ende
+       ihres Ordners und erben dessen letzten Abschnitt (Regel bleibt), das soll niemand erst im PDF merken. Nur Hinweis, nichts geändert. */
+    if (!Array.isArray(neu) || !neu.length) return;
+    const set = new Set(neu), da = S.view.filter(it => set.has(it.name)), geerbt = da.filter(it => it.secInh);
+    if (!da.length) return;
+    const abschnitte = [...new Set(geerbt.map(it => it.secEff))];
+    banner(geerbt.length ? 'info' : 'ok', `✓ ${da.length === 1 ? '1 neues Foto' : da.length + ' neue Fotos'} eingelesen – am Ende ${da.length === 1 ? 'seines' : 'ihres'} Ordners.` +
+      (geerbt.length ? ` ${geerbt.length === da.length ? (da.length === 1 ? 'Es steht' : 'Sie stehen') : geerbt.length + ' davon stehen'} damit im Abschnitt ${abschnitte.map(a => '„' + esc(a) + '“').join(', ')} – gehören sie woanders hin, bei „Raum / Abschnitt“ eintragen. <span class="spacer"></span><button id="bNeuZeigen">Erstes davon zeigen</button>` : ''));
+    if (geerbt.length) $('bNeuZeigen').onclick = () => { const i = S.view.indexOf(geerbt[0]); if (i >= 0) setFocus(i, true); };
   });
 }
 $('sort').onchange = () => {
