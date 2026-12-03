@@ -17,7 +17,7 @@ const http = require('node:http');
 const playwright = require('playwright');
 const browserName = process.argv[2] || 'chromium';
 const root = path.join(__dirname, '..');
-const A = '26.9999 Musterstraße Musterstadt Dr.Ka', B = '26.9998 Nebenweg Musterstadt Ric', C = '26.9997 Einweg Musterstadt Ben', D = '26.9996 Jahresweg Musterstadt Nad';
+const A = '26.9999 Musterstraße Musterstadt Dr.Ka', B = '26.9998 Nebenweg Musterstadt Ric', C = '26.9997 Einweg Musterstadt Ben', D = '26.9996 Jahresweg Musterstadt Nad', E = '26.9995 Dateiweg Musterstadt Ste';
 const PJ = (ortstermin, weitere) => ({ format: 'mosaik-projekt', version: 1, hinweis: 'Gemeinsame Projektdaten', objekt: 'EFH, Musterstraße 1', ortstermin,
   ...(weitere ? { weitereOrtstermine: weitere.map((datum, i) => ({ id: 't' + (i + 2), datum, bezeichnung: '', wer: '' })), ortsterminZaehler: weitere.length + 1 } : {}) });
 const LK = (nr, proben, sonst = {}) => ({ version: '5.7.2', projekt: { nr }, probenStartNr: 1, proben, chloridProben: [], asbestProben: [], sonstigeProben: [], ...sonst });
@@ -60,7 +60,7 @@ let browser, server;
   // C: ein Termin; Probe mit anderem Datum → nie ein Hinweis
   // D: Termine 18.08. (Erstbegehung) und 30.12.2026 (Nachbeprobung); „Bilder Stefan“ ohne Datum im Namen, Aufnahmedatum (EXIF) 20.08.
   //    → nah an Termin 1; „fotos Ka 02.01“ (Fotos vom 30.12.2026, Ordner ohne Jahr) → 02.01.2027, nah an Termin 2 (nicht 02.01.2026)
-  await erste.evaluate(async ([A, B, C, D, pjA, pjB, pjC, pjD, lkA, lkC]) => {
+  await erste.evaluate(async ([A, B, C, D, E, pjA, pjB, pjC, pjD, lkA, lkC]) => {
     const r = await navigator.storage.getDirectory();
     for await (const [n] of r.entries()) await r.removeEntry(n, { recursive: true });
     const sub = async (d, ...ns) => { for (const n of ns) d = await d.getDirectoryHandle(n, { create: true }); return d; };
@@ -85,7 +85,11 @@ let browser, server;
     await put(await sub(pd, '_Spektron'), '_Projekt.json', JSON.stringify(pjD, null, 2) + '\n');
     for (const [o, tag, ns] of [['Bilder Stefan', '2026-08-20', ['IMG_7001.jpg', 'IMG_7002.jpg']], ['fotos Ka 02.01', '2026-12-30', ['IMG_8001.jpg']]]){
       const d = await sub(pd, 'Fotos', o); for (const n of ns) await put(d, n, exif(tag)); }
-  }, [A, B, C, D, PJ('2026-11-18', ['2026-11-27']), PJ('2026-11-25', ['2026-11-27']), PJ('2026-11-18'),
+    // E: Termin 2 vor zwei Tagen (im Browser gerechnet, Zeitzone des Tests); Foto ohne EXIF → nur Dateidatum (heute)
+    const t = new Date(); t.setDate(t.getDate() - 2);
+    const iso = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+    await projekt(E, { format: 'mosaik-projekt', version: 1, ortstermin: '2020-01-15', weitereOrtstermine: [{ id: 't2', datum: iso, bezeichnung: '', wer: '' }], ortsterminZaehler: 2 }, null, '26.9995', [['Bilder Ben', ['IMG_9001.jpg']]]);
+  }, [A, B, C, D, E, PJ('2026-11-18', ['2026-11-27']), PJ('2026-11-25', ['2026-11-27']), PJ('2026-11-18'),
     { ...PJ('2026-08-18', ['2026-12-30']), ortsterminBezeichnung: 'Erstbegehung', weitereOrtstermine: [{ id: 't2', datum: '2026-12-30', bezeichnung: 'Nachbeprobung', wer: '' }] },
     // P1 JJJJ-MM-TT, P2 T.M.JJJJ (ältere LabelKit-Datei) – beide Termin 1; P3 Termin 2; P4 Datum ohne Termin; P5 ohne Datum
     LK('26.9999', [{ _nr: 1, z2: 'EG Küche', z3: 'verrußt', z4: 'Wand', datum: '2026-11-18' }, { _nr: 2, z2: 'EG Flur', z3: 'verrußt', z4: 'Wand', datum: '18.11.2026' }],
@@ -205,14 +209,23 @@ let browser, server;
   await oeffnen(d, 3);
   const erwartet = async (name, text) => { await bis(d, async () => (await frage(d, name).catch(() => '')) === text, name); };
   await erwartet('Bilder Stefan', '– Termin 1 war am 18.08.2026 (Erstbegehung) – gehören die Fotos dazu? (Aufnahmedatum der Fotos: 20.08.2026) Ja, Termin 1 Neuen Termin am 20.08.2026 anlegen');
-  assert.deepEqual(await knoepfe(d, 'Bilder Stefan'), ['*Ja, Termin 1', 'Neuen Termin am 20.08.2026 anlegen']);
+  assert.deepEqual(await knoepfe(d, 'Bilder Stefan'), ['Ja, Termin 1', 'Neuen Termin am 20.08.2026 anlegen'], 'echtes Aufnahmedatum: Frage ja, aber kein Knopf hervorgehoben');
+  assert.deepEqual(await knoepfe(d, 'fotos Ka 02.01'), ['*Ja, Termin 2', 'Neuen Termin am 02.01.2027 anlegen'], 'Ordnername: hervorgehoben');
   await erwartet('fotos Ka 02.01', '– Termin 2 war am 30.12.2026 (Nachbeprobung) – gehören die Fotos dazu? (Datum im Ordnernamen: 02.01.2027) Ja, Termin 2 Neuen Termin am 02.01.2027 anlegen');
   const pjD = await pjText(d, D);
   await kopf(d, 'fotos Ka 02.01').locator('button', { hasText: 'Ja, Termin 2' }).click();
   o = await bis(d, async () => { const x = await fkDatei(d, D); return x && x.ordnerTermine && x.ordnerTermine['fotos Ka 02.01'] && x; }, 'Zuordnung D');
   assert.equal(o.ordnerTermine['fotos Ka 02.01'].termin, 't2');
   assert.equal(await pjText(d, D), pjD, '_Projekt.json unverändert');
-  console.log('OK F1: Aufnahmedatum (EXIF) und Ordnername ohne Jahr um Neujahr → Frage nach dem nahen Termin, Bezeichnung im Satz');
+  console.log('OK F1: Aufnahmedatum (EXIF, ohne Hervorhebung) und Ordnername ohne Jahr um Neujahr → Frage nach dem nahen Termin, Bezeichnung im Satz');
+
+  // Nur Dateidatum (Fotos ohne EXIF, eben geschrieben = heute), Termin 2 vor zwei Tagen → Frage mit Hervorhebung (Dateidatum = meist Kopierdatum)
+  const e = await seite(E);
+  await oeffnen(e, 1);
+  await bis(e, async () => (await knoepfe(e, 'Bilder Ben').catch(() => [])).length === 2, 'Frage Projekt E');
+  assert.match(await frage(e, 'Bilder Ben'), /^– Termin 2 war am \d\d\.\d\d\.\d{4} – gehören die Fotos dazu\? \(Dateidatum der Fotos: \d\d\.\d\d\.\d{4} – unsicher\) Ja, Termin 2 Neuen Termin am /);
+  assert.equal((await knoepfe(e, 'Bilder Ben'))[0], '*Ja, Termin 2');
+  console.log('OK F1: nur Dateidatum → Frage mit „unsicher“, „Ja, Termin 2“ hervorgehoben');
 
   assert.deepEqual(errors, []);
   await browser.close(); server.close();
