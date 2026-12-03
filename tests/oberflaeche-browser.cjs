@@ -239,6 +239,9 @@ let browser, server;
         await page.locator('#fDesc').press('Shift+Enter');
         assert.equal(await page.locator('#pvName').textContent(), selected);
         assert.deepEqual(await beschreibungen(), descriptions);
+        // Shift+Enter hat das vorige Foto gewählt: dessen Vorschau lädt erst (loadPreview nimmt „src“ weg und setzt es nach getFile neu).
+        // Ohne dieses Warten prüfte die Schleife manchmal „Foto sichtbar“, bevor das Bild da war (CI: „1280px: Foto sichtbar“, Wiederholung grün).
+        await page.waitForFunction(() => document.querySelector('#pvImgWrap').getAttribute('aria-busy') === 'false' && document.querySelector('#pvImg').clientHeight > 0);
         // Grenze 761/760 px und zurück: Karte wechselt zwischen rechts und oben
         for (const [w, rechts] of [[1280, true], [761, true], [760, false], [width, false]]) {
           await page.setViewportSize({ width: w, height });
