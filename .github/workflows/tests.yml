@@ -71,6 +71,7 @@ jobs:
       - run: node tests/probe-labelkit.cjs
       - run: node tests/heic-umwandeln.cjs
       - run: node tests/unterordner.cjs
+      - run: node tests/termin-nah.cjs
 
   browser-tests:
     name: Browser tests (${{ matrix.browser }})
@@ -147,6 +148,8 @@ jobs:
         run: node tests/ci-wiederholen.cjs tests/ortstermine-browser.cjs ${{ matrix.browser }}
         env:
           ORTSTERMINE_PFLICHT: '1'
+      - name: 2.7.2 – nearby site visit asks before creating one (F1), hint when photo and sample belong to different visits (F8)
+        run: node tests/ci-wiederholen.cjs tests/termin-nah-browser.cjs ${{ matrix.browser }}
       - name: In der Doku / Weg (one state), order without arrows
         run: node tests/ci-wiederholen.cjs tests/auswahl-browser.cjs ${{ matrix.browser }}
       - name: One-time rename offer before the PDF, LabelKit sample suggestions

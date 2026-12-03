@@ -46,7 +46,10 @@ async function confirmed(description){
  const deadline=Date.now()+15000;
  while(Date.now()<deadline){
   for(const n of await fs.readdir(path.join(tmp,ARCHIVE)).catch(()=>[]))if(n.startsWith('bestaetigt_')){
-   const bytes=await fs.readFile(path.join(tmp,ARCHIVE,n));try{const value=JSON.parse(bytes);if(Object.values(value.bilder).some(v=>v.beschreibung===description))return bytes;}catch{}
+   // FotoKit 2.7.2 (Fehlersuche 12/2026 F13): Zwischen Auflisten und Lesen darf FotoKit ältere Fassungen aufräumen (photoPrune
+   // behält die neuesten 20 Dateien) – eine inzwischen entfernte ältere Datei ist kein Fehler, sie wird übergangen.
+   let bytes;try{bytes=await fs.readFile(path.join(tmp,ARCHIVE,n));}catch(e){if(e.code==='ENOENT')continue;throw e;}
+   try{const value=JSON.parse(bytes);if(Object.values(value.bilder).some(v=>v.beschreibung===description))return bytes;}catch{}
   }
   await new Promise(r=>setTimeout(r,30));
  }

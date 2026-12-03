@@ -20,10 +20,14 @@ const anzeige = n => n.replace(/^(\d{2}\.\d{2,6})\s+/, '$1 · ');   // Kopfband:
 const A = '26.0142 Teststadt', B = '26.0150 Köln & Süd + 50% #Hof';
 
 (async () => {
+  // Echte Dateien für Skripte, Manifest und dessen Icons; jede andere Adresse liefert die Seite (Links der Leiste auf andere Apps).
+  // FotoKit 2.7.2 (Fehlersuche 12/2026 F10): bisher bekam auch „manifest.webmanifest“ die HTML-Seite – Google Chrome (nicht die
+  // Headless-Shell der CI) liest das Manifest und meldet „Manifest: Line: 1, column: 1, Syntax error.“ als Konsolenfehler.
+  const ECHT = {'/project-store.js': 'application/javascript', '/spektron-ordner.js': 'application/javascript', '/ortstermine.js': 'application/javascript',
+    '/manifest.webmanifest': 'application/manifest+json', '/icon-192.png': 'image/png', '/icon-512.png': 'image/png', '/icon.svg': 'image/svg+xml'};
   const server = http.createServer((req, res) => {
-    if(['/project-store.js','/spektron-ordner.js','/ortstermine.js'].includes(new URL(req.url,'http://x').pathname)){
-      res.writeHead(200,{'content-type':'application/javascript'}); res.end(fs.readFileSync(path.join(__dirname,'..',new URL(req.url,'http://x').pathname.slice(1)))); return;
-    }
+    const p = new URL(req.url,'http://x').pathname;
+    if(ECHT[p]){ res.writeHead(200,{'content-type':ECHT[p]}); res.end(fs.readFileSync(path.join(__dirname,'..',p.slice(1)))); return; }
     res.writeHead(200, {'content-type': 'text/html; charset=utf-8'}); res.end(html);
   });
   await new Promise(r => server.listen(0, '127.0.0.1', r));

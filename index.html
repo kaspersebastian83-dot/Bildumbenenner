@@ -113,6 +113,7 @@ main#app{flex:1;flex-direction:column;gap:8px;min-height:0;padding:10px 32px 0} 
 .tnote[hidden]{display:none}
 .tnote.storno{color:var(--warn)}
 .tnote.conflict{color:var(--err)}
+.tnote.termin{color:var(--muted);font-weight:500}   /* 2.7.2 (F8): ruhiger Hinweis, keine Warnung */
 .row.discarded{background:var(--panel2);box-shadow:none}
 .row.discarded .thumb img{filter:grayscale(1);opacity:.4}
 .row.discarded .tdesc{color:var(--muted)}
@@ -543,11 +544,12 @@ body{font-family:var(--sp-font);background:var(--sp-bg);color:var(--sp-text)}
 
 /* ---------- version ---------- */
 const APP_NAME = 'FotoKit';   // display name (technical names – web address, _Bildumbenenner.json, storage keys – stay „Bildumbenenner“)
-const APP_VERSION = '2.7.1';
+const APP_VERSION = '2.7.2';
 // Generated from this HTML's bytes with the build value normalized; no project format change.
-const APP_BUILD = 'sha256:67ea39bce46b548bfb9e2e7f6f23778677a628a4b48124d18ffe481256cd68e4';
-const APP_DATE = '2026-11-30';
+const APP_BUILD = 'sha256:0bbe901570be661638fc85c34dc5322d875d39b4b50cceadc86f93e3ec05e0af';
+const APP_DATE = '2026-12-03';
 const CHANGELOG = [
+  ['2.7.2', '03.12.2026', 'Ortstermin knapp daneben: Steht im Ordnernamen ein Datum, das zu keinem Termin passt, liegt aber ein Termin des Projekts höchstens 3 Tage daneben (z. B. Ordner „fotos Ka 28.11“, Termin 2 am 27.11.), fragt FotoKit jetzt zuerst „Termin 2 war am 27.11.2026 – gehören die Fotos dazu?“. „Ja, Termin 2“ steht vorn und ordnet den Ordner diesem Termin zu – es entsteht kein neuer Termin. Erst der zweite Knopf „Neuen Termin am 28.11.2026 anlegen“ legt einen an wie bisher. Liegen mehrere Termine so nah, gibt es je einen Knopf, der nächste zuerst. Vorher legte ein Klick auf „Anlegen“ den Termin sofort an, und neue Proben in LabelKit bekamen danach still dieses Datum. Neu ist außerdem ein ruhiger Hinweis auf der Kachel, wenn ein Foto einer Probe aus einem anderen Termin zugeordnet ist („P2 ist vom 18.11.2026 (Termin 1), das Foto gehört zu Termin 2“) – nur ein Hinweis, nichts wird gesperrt, nichts kommt in die PDF. Ein Projekt mit einem Ortstermin sieht aus wie bisher.'],
   ['2.7.1', '30.11.2026', 'Durchsicht: Die Zwischenzeile „Abschnitt · n Fotos“ zählt jetzt nur die Fotos dieses Ordners – vorher lief sie über die Ordnerzeile hinweg (z. B. „ohne Abschnitt · 5 Fotos“ über einem Ordner mit 4 Fotos), und der nächste Ordner bekam keine eigene Zeile. „Gesicherte Eingaben“ zeigen Datum und Uhrzeit deutsch (30.11.2026, 12:45) statt im Computerformat. „Jetzt einlesen“ (nachgereichte Fotos) bestätigt jetzt, wie viele Fotos dazugekommen sind, und sagt, in welchem Abschnitt sie gelandet sind – sie stehen am Ende ihres Ordners und erben dessen letzten Abschnitt; mit „Erstes davon zeigen“. Klarere Texte unten in der Fußzeile („Alles bereit – Eingaben werden laufend gesichert“, „Speichern ins Projekt läuft …“, „Projekt gespeichert ✓“) und bei „Gesicherte Eingaben“. Das ZIP für die KI nennt bei mehreren Ortsterminen zusätzlich „Weitere Termine“ – es enthält die Fotos aller Termine, stand aber nur mit Termin 1 in den Projektdaten. Dateiformat unverändert.'],
   ['2.7.0', '26.11.2026', 'Mehrere Ortstermine, Fotos bleiben in ihren Unterordnern: FotoKit liest jetzt auch die Fotos in den Unterordnern von „Fotos“ (eine Ebene, z. B. „Bilder Stefan“, „fotos ka 20.08“) – sie bleiben dort liegen und behalten ihren Namen; Ordner mit „_“ oder „.“ vorn zählen nicht. Über den Kacheln steht je Ordner eine Zeile. Hat das Projekt mehr als einen Ortstermin (Projektzentrale „+ Weiterer Ortstermin“), fragt FotoKit je Ordner einmal, zu welchem Termin er gehört – Vorschlag aus dem Datum im Ordnernamen, sonst aus dem Aufnahmedatum; nie ohne Klick. Passt das Datum zu keinem Termin, legt „Anlegen“ ihn in den Projektdaten an (nur den Termin, mit derselben Kennungsregel wie die Projektzentrale). Über den Fotos „Termin 1 · Termin 2 · Alle“, Fotos ohne Termin sind gelb. „Bilddokumentation erstellen“ fragt zuerst „Für welchen Termin?“, das Deckblatt nennt Datum und Bezeichnung des Termins, die PDF trägt das Termindatum im Namen, und FotoKit merkt sich je Termin eine Bilddokumentation – eine neue für Termin 2 lässt die von Termin 1 aktuell. Ändert die Projektzentrale Datum oder Bezeichnung eines Termins, gilt nur dessen Bilddokumentation als geändert (Hinweis über den Fotos). Fotos in Unterordnern werden nicht umbenannt und nie nach „_aussortiert“ verschoben („Weg“ ist dort nur eine Markierung); iPhone-Fotos dort werden im selben Ordner umgewandelt, das Original kommt nach „<Ordner>/_Originale“. „Fotos übernehmen“ entfällt; schon übernommene Fotos fragt FotoKit je Herkunftsordner, auch nach dem Umbenennen (sonst „Herkunft unbekannt“). Ein Projekt ohne Unterordner und mit einem Termin sieht aus wie bisher. Ältere FotoKit-Fassungen ändern eine Projektdatei von 2.7.0 nicht (geschützter Modus).'],
   ['2.6.0', '21.11.2026', 'Probe in LabelKit verschoben: FotoKit merkt sich beim Zuordnen („Gehört zu Probe“), wie die Probe in LabelKit beschrieben war. Wurde dort vor dem Festlegen der Nummern eine Probe gelöscht oder verschoben, zeigt ein Foto sonst still auf eine andere Probe. Jetzt steht oben „⚠ Seit der Zuordnung ist in LabelKit die Probe P4 anders beschrieben …“, auf der Kachel „⚠ P4 in LabelKit geändert“ und in der Fotokarte, wie sie damals und heute heißt – auch wenn die Nummern inzwischen fest sind. Gehört das Foto noch dazu: „✓ Zuordnung stimmt“; sonst die richtige Probe eintragen. FotoKit ändert keine Zuordnung selbst. Neu über den Fotos: „Noch ohne Foto: P2, P5“ – LabelKit-Proben, denen noch kein Foto in der Doku zugeordnet ist (nur Hinweis; Rückstellproben von Bohrkernen zählen nicht). In der Projektdatei kommt je Foto ein zusätzliches Feld dazu, sonst bleibt alles gleich.'],
@@ -700,6 +702,39 @@ function termine(){
 }
 const mehrereTermine = () => termine().length > 1;
 const terminNach = id => termine().find(t => t.id === id) || null;
+/** 2.7.2 (Fehlersuche 12/2026 F1, Entscheidung 1): Liegt ein vorhandener Termin höchstens so viele Tage neben dem vorgeschlagenen
+    Datum (Ordnername oder Aufnahmedatum), fragt FotoKit zuerst, ob die Fotos zu ihm gehören – „Neuen Termin anlegen“ erst danach.
+    Fotos werden oft erst am nächsten Tag kopiert, der Ordner bekommt das Kopierdatum. Die einzige Stelle mit dieser Zahl. */
+const TERMIN_NAH_TAGE = 3;
+const tagNummer = iso => Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) / 864e5;
+/** Vorhandene Termine, die höchstens TERMIN_NAH_TAGE vom Datum entfernt liegen (nicht am selben Tag – der passt ohnehin), der
+    nächste zuerst; bei gleichem Abstand der mit der kleineren Nummer. Nur Termine mit gültigem Datum. */
+function naheTermine(datum, liste = termine()){
+  if (!OT || !OT.gueltig(datum)) return [];
+  return liste.filter(t => OT.gueltig(t.datum) && t.datum !== datum)
+    .map(t => ({ t, ab: Math.abs(tagNummer(t.datum) - tagNummer(datum)) })).filter(x => x.ab <= TERMIN_NAH_TAGE)
+    .sort((a, b) => a.ab - b.ab || a.t.nr - b.t.nr).map(x => x.t);
+}
+/** 2.7.2 (F8): Probenahmedatum aus LabelKit als JJJJ-MM-TT – LabelKit schreibt JJJJ-MM-TT, ältere Dateien T.M.JJJJ. '' = keins/ungültig. */
+function lkDatumIso(v){
+  const s = typeof v === 'string' ? v.trim() : '', m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(s);
+  const iso = m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : s;
+  return OT && OT.gueltig(iso) ? iso : '';
+}
+/** 2.7.2 (F8, Entscheidung 6 – nur Hinweis): Proben eines Fotos, deren Probenahmedatum zu einem anderen Termin gehört als das Foto.
+    Nur bei mehreren Terminen und nur, wenn beide Seiten bekannt sind: das Foto hat einen Termin, das Datum der Probe passt zu einem
+    Termin. Liegen zwei Termine am selben Tag, gilt die Probe als passend, wenn der Tag des Fotos ihr Tag ist (wie PlanKit, T13).
+    nrs = P-Nummern des Fotos, daten = Map P-Nummer → Datum, wie LabelKit es schreibt. → [{ nr, datum, termin }] (termin = Termin der Probe). */
+function andererTerminProben(fotoTermin, nrs, daten, liste = termine()){
+  if (liste.length < 2 || !fotoTermin || !daten) return [];
+  const ft = liste.find(t => t.id === fotoTermin); if (!ft) return [];
+  const out = [];
+  for (const nr of nrs){
+    const datum = lkDatumIso(daten.get(nr)), pt = datum && liste.find(t => t.datum === datum);
+    if (pt && datum !== ft.datum) out.push({ nr, datum, termin: pt });
+  }
+  return out;
+}
 /** O8: aus welchem Unterordner „Fotos übernehmen“ (bis 2.6.0) ein Foto direkt in „Fotos“ geholt hat. fotoUebernahmen nennt den
     Namen beim Übernehmen (datei, mit Zusatz „_<Kürzel>“/„_<Ordnername>“/„_2“; vorher = Name im Unterordner) und wird nie
     umgeschrieben. Ein danach umbenanntes Foto (auch mehrmals) findet ihn über seinen gemerkten ersten Namen (bilder[…].original,
@@ -2181,9 +2216,21 @@ function ordnerKopf(g){
   const v = gruppenVorschlag(g.id, g.items), passt = v && termine().find(t => t.datum === v.datum);
   const quelle = !v ? '' : v.quelle === 'datum-im-namen' ? 'Datum im Ordnernamen' : v.unsicher ? 'Dateidatum der Fotos – unsicher' : 'Aufnahmedatum der Fotos';
   const kannAnlegen = !P.readOnly && !!S.proj && !!PJ.data && !!OT && !S.ortGewechselt;
+  const nahe = passt || !v ? [] : naheTermine(v.datum);   // 2.7.2 (F1): ein Termin liegt nur wenige Tage daneben → erst fragen
+  const anlegenAus = kannAnlegen ? '' : ' disabled title="Nur mit lesbaren Projektdaten und außerhalb des geschützten Modus"';
   let frage;
   if (passt) frage = `Ortstermin am ${esc(deDate(passt.datum))}${passt.bezeichnung ? ' (' + esc(passt.bezeichnung) + ')' : ''}? <small>(${quelle})</small> <button type="button" data-ja="${esc(g.id)}" data-termin="${esc(passt.id)}" data-quelle="${esc(v.quelle)}"${ro}>Ja</button>`;
-  else if (v) frage = `Neuer Ortstermin am ${esc(deDate(v.datum))}? <small>(${quelle} – passt zu keinem Termin des Projekts)</small> <button type="button" data-anlegen="${esc(g.id)}" data-datum="${esc(v.datum)}" data-quelle="${esc(v.quelle)}"${kannAnlegen ? '' : ' disabled title="Nur mit lesbaren Projektdaten und außerhalb des geschützten Modus"'}>Anlegen</button>`;
+  else if (nahe.length){
+    // Zuordnen zum vorhandenen Termin steht vorn und ist hervorgehoben; „Neuen Termin … anlegen“ erst danach (legt an wie bisher).
+    // Gemerkt wird „hand“: das Datum im Vorschlag ist nicht das des Termins, die Zuordnung hat jemand bestätigt.
+    // „Termin 2 war am 27.11.2026 – gehören die Fotos dazu?“ / „Termin 2 war am 27.11.2026, Termin 1 am 25.11.2026 – … zu einem davon?“
+    const satz = nahe.map((t, i) => `Termin ${t.nr} ${i ? '' : 'war '}am ${esc(deDate(t.datum))}`).join(', ') +
+      (nahe.length === 1 ? ' – gehören die Fotos dazu?' : ' – gehören die Fotos zu einem davon?');
+    frage = `${satz} <small>(${quelle}: ${esc(deDate(v.datum))})</small> ` +
+      nahe.map((t, i) => `<button type="button"${i ? '' : ' class="primary"'} data-ja="${esc(g.id)}" data-termin="${esc(t.id)}" data-quelle="hand" title="${esc(terminText(t))}"${ro}>Ja, Termin ${t.nr}</button>`).join(' ') +
+      ` <button type="button" data-anlegen="${esc(g.id)}" data-datum="${esc(v.datum)}" data-quelle="${esc(v.quelle)}"${anlegenAus}>Neuen Termin am ${esc(deDate(v.datum))} anlegen</button>`;
+  }
+  else if (v) frage = `Neuer Ortstermin am ${esc(deDate(v.datum))}? <small>(${quelle} – passt zu keinem Termin des Projekts)</small> <button type="button" data-anlegen="${esc(g.id)}" data-datum="${esc(v.datum)}" data-quelle="${esc(v.quelle)}"${anlegenAus}>Anlegen</button>`;
   else frage = 'Zu welchem Ortstermin?';
   return { html: html + ` <span class="o-frage">– ${frage}</span> ${wahl('', 'anderer …')}`, offen: true };
 }
@@ -2822,7 +2869,7 @@ function buildRows(){
       const r = document.createElement('div');
       r.className = 'row'; r.tabIndex = -1; r.setAttribute('role', 'listitem');
       r.innerHTML = `<div class="thumb">…</div><label class="pick" title="Haken = kommt in die Bilddokumentation · ohne Haken = Weg (nichts wird gelöscht)"><input type="checkbox" checked><span>in der Doku</span></label><span class="bildnr"></span>
-        <div class="tinfo"><span class="tdesc"></span><span class="tsub"></span><span class="tnote storno" hidden></span><span class="tnote conflict" hidden></span></div>`;
+        <div class="tinfo"><span class="tdesc"></span><span class="tsub"></span><span class="tnote storno" hidden></span><span class="tnote termin" hidden></span><span class="tnote conflict" hidden></span></div>`;
       it.el = r; r._item = it;
       const thumb = r.querySelector('.thumb'); thumb._item = it;
       r.title = 'Klick: beschreiben · Ziehen: Reihenfolge ändern · Doppelklick: Vollbild';
@@ -3177,8 +3224,20 @@ function kachelZeigen(it, sp){
   const an = sp.length || ub.length ? [] : lkAnders(it);
   const so = el.querySelector('.tnote.storno'), soT = sp.length ? `⚠ ${undListe(sp)} storniert` : ub.length ? `⚠ ${undListe(ub)} nicht in LabelKit` : an.length ? `⚠ ${undListe(an.map(a => a.nr))} in LabelKit geändert` : '';
   if (so.textContent !== soT){ so.textContent = soT; so.hidden = !soT; }
+  const tn = el.querySelector('.tnote.termin'), tnT = terminHinweis(it);
+  if (tn.textContent !== tnT){ tn.textContent = tnT; tn.hidden = !tnT; }
   const co = el.querySelector('.tnote.conflict'), coT = it.conflict && !it.discard ? '⚠ Dateiname doppelt' : '';
   if (co.textContent !== coT){ co.textContent = coT; co.hidden = !coT; co.title = it.final; }
+}
+/** 2.7.2 (F8, Entscheidung 6): ruhiger Hinweis auf der Kachel, wenn eine zugeordnete LabelKit-Probe von einem anderen Termin stammt als
+    das Foto – „P2 ist vom 18.11.2026 (Termin 1), das Foto gehört zu Termin 2“. Keine Sperre, keine Rückfrage, nichts in der PDF oder
+    in der Projektdatei (kann gewollt sein, z. B. ein Vergleichsfoto). Nicht für „Weg“-Fotos. '' = kein Hinweis. */
+function terminHinweis(it){
+  if (it.discard || !LK.datei || !it.probe.trim() || !mehrereTermine()) return '';
+  const ft = terminVon(it); if (!ft) return '';
+  const l = andererTerminProben(ft, fotoProben(it.probe, BK.map).filter(p => /^P\d+$/.test(p)), LK.datum);
+  if (!l.length) return '';
+  return l.map((x, i) => `${x.nr} ${i ? '' : 'ist '}vom ${deDate(x.datum)} (Termin ${x.termin.nr})`).join(', ') + `, das Foto gehört zu Termin ${terminNach(ft).nr}`;
 }
 /* Zwischenzeile je Abschnitt im Raster („Küche · 4 Fotos“) – so ist das PDF gegliedert. Nur neu zeichnen, wenn sich etwas ändert. */
 let abschnittSig = null;
@@ -5333,7 +5392,7 @@ async function lkWahl(dir, nr){
 function lkZeileZeigen(text){ const el = $('lkZeile'); if (!el) return; el.textContent = text || ''; el.hidden = !text; }
 async function loadBohrkernZuordnung(){
   const hatteHinweise = LK.storniert.size > 0 || !!LK.datei;   // Storno-, „nicht in LabelKit“- und Nummern-Hinweise des vorigen Projekts
-  BK.map = new Map(); BK.datei = ''; LK.proben = new Map(); LK.storniert = new Set(); LK.datei = ''; LK.nummern = new Set(); LK.fest = false; LK.aktiv = new Set(); LK.rueckstell = new Set();
+  BK.map = new Map(); BK.datei = ''; LK.proben = new Map(); LK.storniert = new Set(); LK.datei = ''; LK.nummern = new Set(); LK.fest = false; LK.aktiv = new Set(); LK.rueckstell = new Set(); LK.datum = new Map();
   // Ohne Projekt (direkt geöffneter Fotoordner): Hinweise aus dem vorigen Projekt gleich wegnehmen
   const proj = S.proj; if (!proj){ if (hatteHinweise) recompute(); return; }
   try{ await lkLesen(proj); } finally { if (S.proj === proj) recompute(); }   // Storno-Hinweise in den Zeilen auffrischen
@@ -5361,7 +5420,7 @@ async function lkLesen(proj){
     BK.map = bohrkernNummern(daten); BK.datei = w.datei.name;
     LK.storniert = new Set(); LK.proben = labelkitProben(daten, LK.storniert); LK.datei = w.datei.name;
     lkMerkenImSpeicher();   // E2
-  }catch(e){ if (S.proj === proj){ BK.map = new Map(); BK.datei = ''; LK.proben = new Map(); LK.storniert = new Set(); LK.datei = ''; LK.nummern = new Set(); LK.fest = false; LK.aktiv = new Set(); LK.rueckstell = new Set(); } }
+  }catch(e){ if (S.proj === proj){ BK.map = new Map(); BK.datei = ''; LK.proben = new Map(); LK.storniert = new Set(); LK.datei = ''; LK.nummern = new Set(); LK.fest = false; LK.aktiv = new Set(); LK.rueckstell = new Set(); LK.datum = new Map(); } }
   finally{ if (S.proj === proj) lkZeileZeigen(zeile); }
 }
 /* ---------- Beschreibung schneller: Vorschläge ----------
@@ -5375,9 +5434,9 @@ async function lkLesen(proj){
       gezählt – ihre Nummer bleibt aber vergeben (zählt bei der fortlaufenden Nummerierung mit). Ist ein Foto noch so einer
       Probe zugeordnet (oder wird die Nummer von Hand eingetippt), zeigt die Zeile einen Hinweis; FotoKit ändert, benennt
       und verschiebt dabei nichts. Storno aufgehoben → die Probe wird beim nächsten Lesen der LabelKit-Datei wieder angeboten. */
-const LK = { proben: new Map(), storniert: new Set(), datei: '', nummern: new Set(), fest: false, aktiv: new Set(), rueckstell: new Set() };
+const LK = { proben: new Map(), storniert: new Set(), datei: '', nummern: new Set(), fest: false, aktiv: new Set(), rueckstell: new Set(), datum: new Map() };   // datum: 2.7.2 (F8) P-Nummer → Probenahmedatum
 function labelkitProben(daten, storniert){
-  const out = new Map(), aktiv = new Set(); LK.nummern = new Set(); LK.fest = false; LK.rueckstell = new Set(); if (!daten || typeof daten !== 'object') return out;
+  const out = new Map(), aktiv = new Set(); LK.nummern = new Set(); LK.fest = false; LK.rueckstell = new Set(); LK.datum = new Map(); if (!daten || typeof daten !== 'object') return out;
   const t = v => String(v == null ? '' : v).replace(/\s+/g, ' ').trim();
   let nr = Number.isSafeInteger(+daten.probenStartNr) && +daten.probenStartNr > 0 ? +daten.probenStartNr : 1;
   for (const [liste, teile] of [['proben', p => [p.z2, p.z3, p.z4]], ['chloridProben', p => [p.z2, p.z3, p.z4]], ['asbestProben', p => [p.z2, p.z3]], ['sonstigeProben', p => [p.z2, p.z3, p.z4]]]){
@@ -5387,6 +5446,7 @@ function labelkitProben(daten, storniert){
       LK.nummern.add('P' + n); if (p.nrFest || p.storniert) LK.fest = true;   // Audit 2026-11 A4: vergebene Nummern, Nummern schon fest?
       if (p.storniert){ if (storniert) storniert.add('P' + n); continue; }   // Nummer bleibt vergeben, Probe wird nicht angeboten
       aktiv.add('P' + n);
+      if (typeof p.datum === 'string' && p.datum.trim()) LK.datum.set('P' + n, p.datum);   // 2.7.2 (F8): Probenahmedatum, wie LabelKit es schreibt (lkDatumIso liest beide Schreibweisen)
       // A18 (Codex): Rückstellproben (Bohrkern) bekommen kein Foto – gleiche Regel wie bohrkernNummern
       if (liste === 'sonstigeProben' && p.matrix === 'Bohrkern' && (String(p.bkStatus || '').trim().toUpperCase() === 'R' || String(p.notiz || '').trim() === BK_RUECKSTELL)) LK.rueckstell.add('P' + n);
       const text = teile(p).map(t).filter(Boolean).join(' ');
@@ -6093,7 +6153,7 @@ const HELP_HTML = `
 <ol>
   <li><b>Projekt öffnen:</b> in der Projektzentrale „Fotos“ – oder oben auf das Projekt bzw. unten „Mehr …“ › „Anderen Ordner öffnen …“. Oben im Kopfband stehen dann Projektnummer und Ort groß, daneben die sechs Schritte. Wurde nur der Ordner <code>Fotos</code> gewählt, steht über den Fotos „Projekt zuordnen …“. Neue Fotos – auch nach einer schon erstellten Bilddokumentation – einfach in den Ordner kopieren: Beim Zurückkommen meldet FotoKit „n neue Fotos“ mit „Jetzt einlesen“ (sonst „Mehr …“ › „Fotos neu einlesen“). Alles Eingetragene bleibt, die neuen Fotos kommen ans Ende; danach die Bilddokumentation einfach neu erstellen. Einlesen liest immer die Fotos des Projekts, an dem gerade in Spektron gearbeitet wird.</li>
   <li><b>Fotos in Unterordnern:</b> Haben Kollegen ihre Fotos in Unterordnern von <code>Fotos</code> abgelegt (z. B. <code>Bilder Stefan</code>, <code>fotos ka 20.08</code>), zeigt FotoKit sie dort, wo sie liegen – nichts wird verschoben oder umbenannt. Über den Kacheln jedes Ordners steht eine Zeile mit seinem Namen. FotoKit liest eine Ebene; Ordner mit „_“ vorn (<code>_aussortiert</code>, <code>_Originale</code>) zählen nicht.</li>
-  <li><b>Mehrere Ortstermine:</b> Ist in der Projektzentrale ein weiterer Ortstermin eingetragen, fragt FotoKit je Ordner einmal, zu welchem Termin er gehört – mit einem Vorschlag aus dem Datum im Ordnernamen (sonst dem Aufnahmedatum): „Ja“ oder „anderer …“. Passt das Datum zu keinem Termin, legt „Anlegen“ ihn in den Projektdaten an. Bis dahin sind die Fotos gelb gestrichelt. Über den Fotos „Termin 1 · Termin 2 · Alle“ – die Bilddokumentation entsteht für den gewählten Termin (oder alle) und trägt dessen Datum.</li>
+  <li><b>Mehrere Ortstermine:</b> Ist in der Projektzentrale ein weiterer Ortstermin eingetragen, fragt FotoKit je Ordner einmal, zu welchem Termin er gehört – mit einem Vorschlag aus dem Datum im Ordnernamen (sonst dem Aufnahmedatum): „Ja“ oder „anderer …“. Liegt ein Termin nur bis zu 3 Tage neben dem Datum, fragt FotoKit zuerst, ob die Fotos zu ihm gehören („Ja, Termin 2“); erst „Neuen Termin … anlegen“ legt einen neuen an. Passt das Datum zu gar keinem Termin, legt „Anlegen“ ihn in den Projektdaten an. Bis dahin sind die Fotos gelb gestrichelt. Gehört ein Foto zu einem anderen Termin als seine Probe, steht ein kleiner Hinweis auf der Kachel. Über den Fotos „Termin 1 · Termin 2 · Alle“ – die Bilddokumentation entsteht für den gewählten Termin (oder alle) und trägt dessen Datum.</li>
   <li><b>Welche Fotos gehören in die Doku?</b> Jede Kachel hat oben links den Haken „in der Doku“. Ohne Haken ist das Foto <b>Weg</b> (abgeblendet, bleibt an seinem Platz, bekommt keine Bildnummer) – dasselbe wie der Knopf „Weg“ in der Fotokarte. Sollen nur wenige Fotos in die Doku: über den Kacheln „Keine“, dann die gewünschten anhaken. „Alle“, „Keine“ und „Umkehren“ lassen sich rückgängig machen. Nichts wird gelöscht.</li>
   <li><b>Beschreiben:</b> Foto anklicken – rechts erscheint die Fotokarte. „Was ist zu sehen?“ eintippen, <kbd>Enter</kbd> springt zum nächsten Foto. Darunter „Gehört zu Probe“ (z. B. „P1“, mehrere mit Komma; die Liste schlägt die Proben aus LabelKit vor) und „Raum / Abschnitt“ (z. B. „Küche“ – gilt für die folgenden Fotos mit und wird im PDF eine Zwischenüberschrift; im Raster steht je Abschnitt eine Trennzeile). Gelb umrandete Kacheln haben noch keine Beschreibung – unten „n Fotos ohne Beschreibung“ springt zum nächsten. In LabelKit stornierte Proben bietet FotoKit nicht an; ist ein Foto noch so einer Probe zugeordnet, steht ein Hinweis auf der Kachel und in der Karte, und vor PDF und ZIP fragt FotoKit nach – ordne es dann einer anderen Probe zu oder lege es mit „Weg“ beiseite.</li>
   <li><b>Reihenfolge:</b> Die Reihenfolge der Kacheln ist die Reihenfolge im PDF (Bild 1, 2, 3 …). Kachel ziehen oder in der Fotokarte „◂ Früher“ / „Später ▸“. „Mehr …“ › „Sortierung …“ ordnet nach Dateiname, Aufnahmedatum, Abschnitt (Begehung) oder Probe (P1, P2 … – Fotos ohne Probe ans Ende, bei mehreren Proben zählt die erste). Schiefe Fotos mit „↻ Drehen“ (gilt nur für PDF und ZIP).</li>

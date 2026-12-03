@@ -2,11 +2,18 @@
 
 Projektfotos beschreiben, sortieren und umbenennen – und daraus eine Bilddokumentation als PDF (oder ein ZIP für eine KI) erstellen.
 
-**App öffnen:** https://kaspersebastian83-dot.github.io/Bildumbenenner/ · aktuelle Version **2.6.0** (Änderungen in der App unter der Versionsnummer) · Schritt für Schritt im [Handbuch](https://kaspersebastian83-dot.github.io/aidkit/#app-fotokit)
+**App öffnen:** https://kaspersebastian83-dot.github.io/Bildumbenenner/ · aktuelle Version **2.7.2** (Änderungen in der App unter der Versionsnummer) · Schritt für Schritt im [Handbuch](https://kaspersebastian83-dot.github.io/aidkit/#app-fotokit)
 
 Schritt ② der Büro-App-Suite **Spektron** (Projektzentrale, LabelKit, FotoKit, PlanKit, BelegKit, SpesenKit; Übersicht im [README der Projektzentrale](https://github.com/kaspersebastian83-dot/Projektzentrale#readme)).
 
 Die Webadresse, die Projektdatei `_Bildumbenenner.json` und die gespeicherten Einstellungen behalten den alten Namen – so funktionieren bestehende Projekte, Lesezeichen und installierte Apps weiter. Die aktuelle Version steht oben links in der blauen Kopfzeile (Klick darauf: Änderungen, Problem melden). Daneben öffnet „? Kurzanleitung“ (oder F1) die Kurzanleitung – auch zum Ausdrucken.
+
+## Neu in 2.7.2 · 03.12.2026 – Ortstermin knapp daneben (Fehlersuche Dezember 2026, Lauf 1)
+
+Befunde F1, F8, F10, F12, F13 in `claude/spektron-bugrun-2026-12-1-feld-befunde.md` (Spektron-Projekt), Entscheidungen 1 und 6 (Basti, 03.12.2026).
+- **F1 – erst fragen, dann anlegen:** Passt das Datum eines Ordners (Name, sonst Aufnahmedatum) zu keinem Termin, liegt aber ein Termin höchstens `TERMIN_NAH_TAGE` = 3 Tage daneben, steht in der Ordnerzeile „Termin 2 war am 27.11.2026 – gehören die Fotos dazu?“ mit **„Ja, Termin 2“** vorn (hervorgehoben; ordnet nur zu, `ordnerTermine[…].vorschlag: "hand"`, `_Projekt.json` bleibt unberührt) und danach „Neuen Termin am 28.11.2026 anlegen“ (wie bisher „Anlegen“: Kennung nach O13, Liste und Zähler in einem Schreibvorgang). Mehrere nahe Termine: je ein Knopf, der nächste zuerst. Kein Termin in der Nähe: wie bisher.
+- **F8 – Hinweis auf der Kachel:** Ist ein Foto einer LabelKit-Probe zugeordnet, deren Probenahmedatum (JJJJ-MM-TT oder T.M.JJJJ) zu einem anderen Termin gehört als das Foto: „P2 ist vom 18.11.2026 (Termin 1), das Foto gehört zu Termin 2“ – ruhig, keine Sperre, nichts in PDF oder Projektdatei. Nur bei mehr als einem Termin und nur, wenn beide Seiten bekannt sind.
+- **Tests:** neu `tests/termin-nah-browser.cjs`; `leiste-browser` liefert das echte Manifest (F10), `sperre-belegt-browser` misst ab Beginn des Speicherns (F12), `n2-speichersicherheit-browser` übergeht ältere, inzwischen aufgeräumte Fassungen (F13). Projektdatei-Format unverändert.
 
 ## Neu in 2.7.0 · 26.11.2026 – Fotos bleiben in ihren Unterordnern, mehrere Ortstermine
 
