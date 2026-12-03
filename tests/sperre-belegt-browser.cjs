@@ -38,8 +38,9 @@ const BELEGT = 'Das Projekt ist gerade in einem anderen Spektron-Fenster belegt 
     // Nur der 20-s-Zeitgeber der Projekt-Sperre wird verkürzt; jede Anforderung wird mitgezählt.
     await ctx.addInitScript(kurz => {
       const st = window.setTimeout.bind(window);
-      window.__sperrUhren = 0;
-      window.setTimeout = (f, ms, ...a) => { if (ms === 20000){ window.__sperrUhren++; ms = kurz; } return st(f, ms, ...a); };
+      window.__sperrUhren = 0; window.__sperrStart = null;
+      // __sperrStart: wann die erste 20-s-Grenze nach dem Zurücksetzen gestellt wurde = wann das Speichern auf die Sperre zu warten begann
+      window.setTimeout = (f, ms, ...a) => { if (ms === 20000){ window.__sperrUhren++; if (window.__sperrStart === null) window.__sperrStart = performance.now(); ms = kurz; } return st(f, ms, ...a); };
     }, KURZ);
     const page = ctx.pages()[0] || await ctx.newPage();
     page.on('pageerror', e => errors.push(e.message));
@@ -81,16 +82,20 @@ const BELEGT = 'Das Projekt ist gerade in einem anderen Spektron-Fenster belegt 
     await zweites.goto(base);   // zweites FotoKit-Fenster (Startseite); die Sperre nimmt der Test dort direkt
     const halten = () => zweites.evaluate(proj => new Promise(ok => { navigator.locks.request('mosaik:projekt:' + proj, () => new Promise(r => { window.__frei = r; ok(); })); }), PROJ);
     const freigeben = () => zweites.evaluate(() => window.__frei());
-    const meldung = () => page.waitForFunction(t => (document.querySelector('#banner.err')?.textContent || '').includes(t), BELEGT, { timeout: KURZ + 8000 });
+    // Zeitpunkt der Meldung im Fenster selbst festhalten (nicht erst, wenn der Test wieder an der Reihe ist)
+    const meldung = () => page.waitForFunction(t => { const da = (document.querySelector('#banner.err')?.textContent || '').includes(t); if (da && window.__meldungZeit == null) window.__meldungZeit = performance.now(); return da; }, BELEGT, { timeout: KURZ + 8000 });
 
     // 1) Eingabe speichern, während das andere Fenster die Sperre hält → nach dem Limit Meldung, nichts geschrieben
     const vorher = await projekt();
     await halten();
+    // FotoKit 2.7.2 (Fehlersuche 12/2026 F12): Gemessen wird ab dem Beginn des Speicherns – der Zeitgeber wird schon beim Schließen
+    // des Deckblatt-Dialogs gestellt. Vorher startete die Stoppuhr erst nach dem Dialog; unter Last fehlten ihr ~0,5 s („zu früh“).
+    await page.evaluate(() => { window.__sperrStart = null; window.__meldungZeit = null; });
     await deckblatt('EFH, Lokal 3');
-    const start = Date.now();
     await meldung();
-    const dauer = Date.now() - start;
-    assert.ok(dauer >= KURZ - 100, 'Meldung erst nach dem Limit (' + dauer + ' ms)');
+    const dauer = await page.evaluate(() => window.__meldungZeit - window.__sperrStart);
+    assert.ok(Number.isFinite(dauer), 'Beginn des Speicherns erfasst');
+    assert.ok(dauer >= KURZ - 100, 'Meldung erst nach dem Limit (' + Math.round(dauer) + ' ms ab Beginn des Speicherns)');
     assert.ok(await page.evaluate(() => window.__sperrUhren) >= 1, 'die 20-s-Grenze (ProjectStore.WARTEN) wurde gestellt');
     assert.match(await page.locator('#banner').textContent(), /Gemeinsame Projektdaten \(„_Projekt\.json“\) nicht gespeichert: Das Projekt ist gerade in einem anderen Spektron-Fenster belegt/);
     assert.match(await page.locator('#banner').textContent(), /Deine Eingaben sind weiterhin geöffnet/);
