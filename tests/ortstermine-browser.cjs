@@ -127,7 +127,9 @@ let browser, server, schritt = 'Start';
     for (const n of weg.slice(0, -1)) d = await d.getDirectoryHandle(n);
     return await (await (await d.getFileHandle(weg[weg.length - 1])).getFile()).text(); }, [projekt, weg]); }
     catch (e){ if (i > 30 || !/NotReadable|NotFound/.test(e.message)) throw e; await pg.waitForTimeout(100); } } };
-  const fkDatei = async (pg, projekt) => { try { return JSON.parse(await lies(pg, projekt, 'Fotos', '_Bildumbenenner.json')); } catch (e){ if (/NotFound/.test(e.message)) return null; throw e; } };
+  // Leere Datei = wird gerade zum ersten Mal angelegt (photoCommit: „A first creation can expose an empty file before its stream is
+  // committed“) – wie „noch nicht da“ behandeln, nicht als kaputtes JSON (2.7.2: einmal rot in Schritt 1, Wiederholung grün).
+  const fkDatei = async (pg, projekt) => { try { const t = await lies(pg, projekt, 'Fotos', '_Bildumbenenner.json'); return t === '' ? null : JSON.parse(t); } catch (e){ if (/NotFound/.test(e.message)) return null; throw e; } };
   const pjDatei = async (pg, projekt) => JSON.parse(await lies(pg, projekt, '_Projekt.json'));
   const bis = async (pg, fn, was) => { for (let i = 0; i < 80; i++){ const v = await fn(); if (v) return v; await pg.waitForTimeout(100); } assert.fail('zu lange gewartet: ' + was + ' (' + schritt + ')'); };
   const ruhig = pg => pg.waitForFunction(() => !document.body.inert && !document.querySelector('#overlay').classList.contains('show') && !/Lese Ordner/.test(document.getElementById('banner').textContent));
