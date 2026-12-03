@@ -252,6 +252,9 @@ let browser, server, schritt = 'Start';
     assert.equal((await fkDatei(fk, HAUPT)).ordnerTermine['Nachtrag 2026-10-08'], undefined, 'ohne Termin keine Zuordnung');
     // danach neu gelesen: der Termin der Projektzentrale ist da, ein zweiter Klick legt t7 an
     await bis(fk, async () => (await fk.locator('#terminWahl button').count()) === 6, 'FotoKit hat neu gelesen');
+    // 2.7.2 (F1): t6 (09.10.) liegt einen Tag neben dem Ordnerdatum → erst die Frage, „Neuen Termin am 08.10.2026 anlegen“ legt an
+    // (anlegen() klickt den Knopf mit „Anlegen“/„anlegen“ – Playwrights hasText unterscheidet Groß-/Kleinschreibung nicht)
+    assert.match(await kopf(fk, 'Nachtrag 2026-10-08').locator('.o-frage').textContent(), /^– Termin \d war am 09\.10\.2026 – gehören die Fotos dazu\?.*Neuen Termin am 08\.10\.2026 anlegen$/s);
     await anlegen(fk, 'Nachtrag 2026-10-08');
     p = await pjDatei(fk, HAUPT);
     assert.deepEqual(p.weitereOrtstermine.map(t => t.id), ['t2', 't3', 't5', 't6', 't7']); assert.equal(p.ortsterminZaehler, 7);
