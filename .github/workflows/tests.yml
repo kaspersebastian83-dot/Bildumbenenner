@@ -150,6 +150,8 @@ jobs:
           ORTSTERMINE_PFLICHT: '1'
       - name: 2.7.2 – nearby site visit asks before creating one (F1), hint when photo and sample belong to different visits (F8)
         run: node tests/ci-wiederholen.cjs tests/termin-nah-browser.cjs ${{ matrix.browser }}
+      - name: 2.8.0 – full screen view (browse, zoom, pan, rotate, in der Doku) and tile size
+        run: node tests/ci-wiederholen.cjs tests/vollbild-browser.cjs ${{ matrix.browser }}
       - name: In der Doku / Weg (one state), order without arrows
         run: node tests/ci-wiederholen.cjs tests/auswahl-browser.cjs ${{ matrix.browser }}
       - name: One-time rename offer before the PDF, LabelKit sample suggestions

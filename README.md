@@ -2,11 +2,20 @@
 
 Projektfotos beschreiben, sortieren und umbenennen – und daraus eine Bilddokumentation als PDF (oder ein ZIP für eine KI) erstellen.
 
-**App öffnen:** https://kaspersebastian83-dot.github.io/Bildumbenenner/ · aktuelle Version **2.7.2** (Änderungen in der App unter der Versionsnummer) · Schritt für Schritt im [Handbuch](https://kaspersebastian83-dot.github.io/aidkit/#app-fotokit)
+**App öffnen:** https://kaspersebastian83-dot.github.io/Bildumbenenner/ · aktuelle Version **2.8.0** (Änderungen in der App unter der Versionsnummer) · Schritt für Schritt im [Handbuch](https://kaspersebastian83-dot.github.io/aidkit/#app-fotokit)
 
 Schritt ② der Büro-App-Suite **Spektron** (Projektzentrale, LabelKit, FotoKit, PlanKit, BelegKit, SpesenKit; Übersicht im [README der Projektzentrale](https://github.com/kaspersebastian83-dot/Projektzentrale#readme)).
 
 Die Webadresse, die Projektdatei `_Bildumbenenner.json` und die gespeicherten Einstellungen behalten den alten Namen – so funktionieren bestehende Projekte, Lesezeichen und installierte Apps weiter. Die aktuelle Version steht oben links in der blauen Kopfzeile (Klick darauf: Änderungen, Problem melden). Daneben öffnet „? Kurzanleitung“ (oder F1) die Kurzanleitung – auch zum Ausdrucken.
+
+## Neu in 2.8.0 · 09.12.2026 – Fotos groß ansehen (Vollbild zum Blättern und Zoomen, Kachelgröße)
+
+Wunsch aus dem Büro: Auf den kleinen Kacheln ist nicht alles zu erkennen, der Projektordner war deshalb nebenher offen. Entscheidung Dr. S (09.12.2026): Variante A (Vollbild ausbauen) zusammen mit B (Kachelgröße).
+- **Knopf ⛶ auf jeder Kachel** (unten rechts im Bild, `.vb-knopf`; liegt im `.thumb`, `makeThumb` hängt ihn nach dem Bild wieder an). Wählt das Foto und öffnet das Vollbild. Weiter auch per Doppelklick auf die Kachel, Klick auf das Foto der Fotokarte und neu Taste <kbd>V</kbd> auf der Kachel. Der Knopf ist kein eigener Tabstopp und startet kein Ziehen.
+- **Vollbild** (`#lightbox`, `role="dialog"`): zeigt immer das gewählte Foto (`S.focus`) und nimmt das schon geladene Vorschaubild der Fotokarte (`S.pvFuer`), liest die Datei also nicht ein zweites Mal. Kopfzeile „Bild n (Foto i von N)“, Beschreibung, Probe, Raum, Dateiname. ‹ › bzw. ←/→ blättern (wie ein Klick auf die Kachel). Zoom per Klick ins Foto (eingepasst → mindestens 100 %, sonst zurück), Mausrad (um den Mauszeiger), +/−, „100 %“ (Taste 1) und „Einpassen“ (Taste 0); bis 400 %, kleine Fotos werden eingepasst nie über 100 % vergrößert. Ziehen verschiebt, zwei Finger zoomen (Touch). „Drehen“ (Taste R) und „in der Doku“ wirken wie in der Fotokarte (bleiben beim Foto, kein Sprung zum nächsten). Esc, „Schließen“ oder Klick neben das eingepasste Foto schließt; der Fokus geht zurück (bzw. auf die Kachel des Fotos). Tab bleibt im Vollbild; Enter, Alt+X und F1 wirken nicht im Hintergrund. Vorher: ein Bild ohne Blättern und Zoom, jeder Klick schloss.
+- **Kachelgröße** „Kacheln: Klein · Mittel · Groß“ rechts in der Zeile „In der Doku“ (`#kachelGroesse`): Klein mind. 140 px, Mittel wie bisher, Groß mind. 300 px breit. Nur Ansicht, gemerkt im Browser (`localStorage` `fk-kachelgroesse`), nicht in der Projektdatei.
+- **Schärfere Vorschaubilder:** Kacheln werden 640 statt 320 px breit gerechnet (`THUMB_BREITE`).
+- Tests: neu `tests/vollbild-browser.cjs` (in CI). Projektdatei, PDF und ZIP unverändert.
 
 ## Neu in 2.7.2 · 03.12.2026 – Ortstermin knapp daneben (Fehlersuche Dezember 2026, Lauf 1)
 
