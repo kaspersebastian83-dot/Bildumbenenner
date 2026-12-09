@@ -160,7 +160,7 @@ let browser, server, schritt = 'Start';
   await beschreiben(fk, 'Fotos B/IMG_0001.jpg', 'Flur Wand');
   await fk.locator('#fProbe').fill('P1'); await fk.locator('#fProbe').press('Tab');
   let j = await bis(fk, async () => { const x = await fkDatei(fk, HAUPT); return x && x.bilder['Fotos B/IMG_0001.jpg']?.probe === 'P1' && x; }, 'gespeichert');
-  assert.match(j.version, /^2\.7\.\d+$/);   // geschrieben von 2.7.x (Patch-Stände ändern das Format nicht)
+  assert.match(j.version, /^2\.([7-9]|\d{2,})\.\d+$/);   // geschrieben von 2.7.0 oder neuer (2.8.0 ändert das Format nicht)
   assert.equal(j.bilder['Bilder A/IMG_0001.jpg'].beschreibung, 'Küche Decke verrußt');
   assert.equal(j.bilder['Fotos B/IMG_0001.jpg'].beschreibung, 'Flur Wand', 'gleicher Dateiname in anderem Ordner = eigener Eintrag');
   for (const k of ['ordnerTermine', 'bilddokus', 'dokuGeaendertJe']) assert.equal(j[k], undefined, k + ' nur bei mehr als einem Termin');
@@ -734,6 +734,9 @@ let browser, server, schritt = 'Start';
   assert.deepEqual((await kacheln(fx)).sort(), ['fotos ka 20.08/B1.jpg', 'fotos ka 20.08/B2.jpg', 'fotos ka 20.08/B3.jpg', 'fotos ka 20.08/B4.jpg', 'fotos ka 20.08/B5.jpg'], 'Fenster 1 zeigt Termin 2');
   const fy = await seite('/fk/index.html', WECHSEL);   // zweites Fenster, dasselbe Projekt
   await oeffnen(fy); await ruhig(fy); await fy.waitForFunction(() => document.querySelectorAll('#list .row').length === 8);
+  // 2.8.0: Kurz nach dem Öffnen zeichnet FotoKit die Ordnerzeilen einmal neu (auch auf 2.7.2) – erst wählen, wenn die Zeile 300 ms
+  // dieselbe bleibt, sonst trifft die Auswahl die alte, schon entfernte Zeile und kommt nie an (Wackler „zu lange gewartet“).
+  await fy.evaluate(() => new Promise(fertig => { let alt = null, seit = 0; const t = setInterval(() => { const k = document.querySelector('#list .fk-ordner select'); if (k !== alt){ alt = k; seit = 0; } else if ((seit += 50) >= 300){ clearInterval(t); fertig(); } }, 50); }));
   await kopf(fy, 'fotos ka 20.08').locator('select').selectOption('t1');   // dort: der Ordner gehört zu Termin 1
   await bis(fy, async () => (await fkDatei(fy, WECHSEL)).ordnerTermine['fotos ka 20.08'].termin === 't1', 'Zuordnung im zweiten Fenster gespeichert');
   await fokus(fx);   // Fenster 1 führt zusammen
@@ -760,8 +763,8 @@ let browser, server, schritt = 'Start';
     const vorher = await lies(fk, BESTAND, 'Fotos', '_Bildumbenenner.json');
     const alt = await seite('/fk26/index.html', BESTAND);
     assert.match(await alt.title(), /FotoKit 2\.6\.0/);
-    await oeffnen(alt); await alt.waitForFunction(() => !document.body.inert && document.querySelectorAll('#list .row').length === 4 && /2\.7\.\d+/.test(document.getElementById('banner').textContent));
-    assert.match(await alt.locator('#banner').textContent(), /neuere oder nicht unterstützte FotoKit-Version \(2\.7\.\d+\)/);
+    await oeffnen(alt); await alt.waitForFunction(() => !document.body.inert && document.querySelectorAll('#list .row').length === 4 && /2\.\d+\.\d+/.test(document.getElementById('banner').textContent));
+    assert.match(await alt.locator('#banner').textContent(), /neuere oder nicht unterstützte FotoKit-Version \(2\.\d+\.\d+\)/);
     await alt.locator('#list .row').nth(0).locator('.tinfo').click(); await alt.locator('#fDesc').fill('darf nicht ankommen'); await alt.locator('#fDesc').press('Tab');
     await alt.waitForTimeout(1200);
     assert.equal(await lies(alt, BESTAND, 'Fotos', '_Bildumbenenner.json'), vorher, 'FotoKit 2.6.0 schreibt die Datei von 2.7.0 nicht (R1)');
@@ -783,7 +786,7 @@ let browser, server, schritt = 'Start';
       await pg.click('#btnPdf'); await pg.locator('#zOk').waitFor(); if (await pg.locator('#pRename').count()) await pg.locator('#pRename').uncheck();
       await pg.click('#zOk'); await pg.waitForFunction(() => /PDF erstellt/.test(document.getElementById('banner').textContent));
       await pg.waitForTimeout(1200);
-      const norm = t => t.replace(/"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z"/g, '"<Zeit>"').replace(/"version": "2\.[67]\.\d+"/g, '"version": "<Version>"').replace(/FotoKit 2\.[67]\.\d+/g, 'FotoKit <Version>');
+      const norm = t => t.replace(/"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z"/g, '"<Zeit>"').replace(/"version": "2\.[6-9]\.\d+"/g, '"version": "<Version>"').replace(/FotoKit 2\.[6-9]\.\d+/g, 'FotoKit <Version>');
       const r = { fk: norm(await lies(pg, EINFACH, 'Fotos', '_Bildumbenenner.json')), pj: norm(await lies(pg, EINFACH, '_Projekt.json')) };
       await pg.close(); return r;
     };
