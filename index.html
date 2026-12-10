@@ -287,9 +287,47 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-b
 #ohneFoto[hidden]{display:none}
 .lk-stimmt{margin-top:6px;font:inherit;font-size:12px;font-weight:600;padding:3px 10px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--sp-text,inherit);cursor:pointer}
 #banner .repBtn{font-size:12px;padding:2px 9px;margin-left:auto}
-#lightbox{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;z-index:2147483003;cursor:zoom-out}
-#lightbox.show{display:flex}
-#lightbox img{max-width:98vw;max-height:96vh;object-fit:contain}
+/* 2.8.0: Vollbild zum Blättern und Zoomen (Kopfzeile, Bühne, Pfeile, Leiste unten) */
+#lightbox{position:fixed;inset:0;background:#0b0f13;display:none;z-index:2147483003;color:#fff;outline:none}
+#lightbox.show{display:block}
+#lightbox button{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:8px;height:36px;padding:0 12px;font:inherit;font-size:14px;cursor:pointer}
+#lightbox button:hover:not(:disabled){background:rgba(255,255,255,.18);border-color:#fff}
+#lightbox button:disabled{opacity:.35;cursor:default}
+#lightbox button:focus-visible,#lightbox .lb-doku:focus-within{outline:3px solid #fff;outline-offset:2px}
+.lb-kopf{position:absolute;left:0;right:0;top:0;height:50px;display:flex;align-items:center;gap:14px;padding:0 14px 0 18px;background:rgba(0,0,0,.55);font-size:15px;z-index:2}
+.lb-kopf b{flex:none;font-size:16px}
+.lb-kopf #lbText{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#e9eef2}
+.lb-kopf #lbZu{flex:none}
+#lbBuehne{position:absolute;left:0;right:0;top:50px;bottom:62px;overflow:hidden;touch-action:none;cursor:zoom-in}
+#lbBuehne.gross{cursor:grab}
+#lbBuehne.zieht{cursor:grabbing}
+#lbRahmen{position:absolute;left:0;top:0;transform-origin:0 0}
+#lbRahmen img{position:absolute;left:0;top:0;max-width:none;max-height:none;user-select:none;-webkit-user-drag:none}
+#lbLeer{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center;font-size:16px;color:#c9d6df}
+#lbLeer[hidden]{display:none}
+#lightbox .lb-pfeil{position:absolute;top:calc(50% - 6px);transform:translateY(-50%);width:56px;height:56px;padding:0;border-radius:50%;font-size:30px;line-height:1;background:rgba(0,0,0,.45);z-index:2}
+#lbVor{left:16px}
+#lbNach{right:16px}
+.lb-leiste{position:absolute;left:0;right:0;bottom:0;height:62px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;padding:0 12px;background:rgba(0,0,0,.55);font-size:14px;z-index:2}
+#lbProzent{min-width:58px;text-align:center;font-variant-numeric:tabular-nums}
+.lb-leiste .lb-luecke{width:16px}
+.lb-doku{display:flex;align-items:center;gap:6px;height:36px;padding:0 12px;border:1px solid rgba(255,255,255,.35);border-radius:8px;cursor:pointer}
+.lb-doku input{width:18px;height:18px;margin:0;cursor:pointer}
+.lb-hinweis{position:absolute;right:14px;bottom:70px;padding:4px 8px;border-radius:6px;background:rgba(0,0,0,.45);font-size:12px;color:#ffffffb8;z-index:2;pointer-events:none}
+@media (max-width:640px){ .lb-hinweis{display:none} #lightbox .lb-pfeil{width:44px;height:44px;font-size:24px} .lb-leiste{height:auto;min-height:62px;padding:6px 8px} #lbBuehne{bottom:96px} }
+/* 2.8.0: Knopf „Vollbild“ auf der Kachel, Kachelgröße */
+.vb-knopf{position:absolute;right:6px;bottom:6px;z-index:1;width:34px;height:34px;padding:0;border-radius:50%;border:none;background:rgba(23,34,44,.8);color:#fff;font-size:17px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:zoom-in;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.vb-knopf::before{content:"⛶"}
+.vb-knopf:hover{background:var(--sp-app-dunkel)}
+.vb-knopf:focus-visible{outline:3px solid #fff;outline-offset:1px}
+#kachelGroesse{display:inline-flex;align-items:center;gap:6px;margin-left:auto}
+#kachelGroesse .kg-lbl{color:var(--muted);font-size:13px}
+#kachelGroesse .kg-seg{display:inline-flex;border:1.5px solid var(--sp-app-dunkel);border-radius:8px;overflow:hidden}
+#pickBar #kachelGroesse button{height:30px;padding:0 10px;border:none;border-radius:0;background:var(--panel);color:var(--sp-app-dunkel);font-size:13px;font-weight:600}
+#pickBar #kachelGroesse button+button{border-left:1px solid var(--sp-app-dunkel)}
+#pickBar #kachelGroesse button[aria-pressed="true"]{background:var(--sp-app-dunkel);color:#fff}
+#list.kachel-k{grid-template-columns:repeat(auto-fill,minmax(min(140px,100%),1fr))}
+#list.kachel-g{grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr))}
 #overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:2147483002}   /* über dem Kopfband (Leiste v3) */
 #overlay.show{display:flex}
 .dialog{background:var(--panel);border-radius:10px;padding:20px 22px;width:min(720px,94vw);max-height:86vh;display:flex;flex-direction:column;gap:12px;border:1px solid var(--line)}
@@ -409,6 +447,7 @@ body{font-family:var(--sp-font);background:var(--sp-bg);color:var(--sp-text)}
         <button id="pickNone" title="Alle Fotos auf „Weg“ – danach die gewünschten anhaken">Keine</button>
         <button id="pickInvert" title="In der Doku ↔ Weg tauschen">Umkehren</button>
         <span class="hint">Haken = kommt in die Bilddokumentation. Ohne Haken = Weg.</span>
+        <span id="kachelGroesse" role="group" aria-label="Kachelgröße"><span class="kg-lbl">Kacheln:</span><span class="kg-seg"><button type="button" data-kg="k" title="Kleine Kacheln – mehr Fotos auf einen Blick">Klein</button><button type="button" data-kg="m" title="Kacheln wie bisher">Mittel</button><button type="button" data-kg="g" title="Große Kacheln – mehr zu erkennen, weniger Fotos auf einen Blick">Groß</button></span></span>
       </div>
       <div id="ohneFoto" role="status" hidden></div>
       <div id="list" role="list"></div>
@@ -511,7 +550,23 @@ body{font-family:var(--sp-font);background:var(--sp-bg);color:var(--sp-text)}
 
 <datalist id="secList"></datalist>
 <datalist id="probeList"></datalist>
-<div id="lightbox"><img id="lbImg" alt=""></div>
+<div id="lightbox" role="dialog" aria-modal="true" aria-label="Foto im Vollbild" tabindex="-1">
+  <div class="lb-kopf"><b id="lbNr"></b><span id="lbText"></span><button id="lbZu" type="button" title="Vollbild schließen (Esc)">✕ Schließen</button></div>
+  <div id="lbBuehne"><div id="lbRahmen"><img id="lbImg" alt="" draggable="false"></div><div id="lbLeer" hidden></div></div>
+  <button id="lbVor" class="lb-pfeil" type="button" title="Voriges Foto (←)" aria-label="Voriges Foto">‹</button>
+  <button id="lbNach" class="lb-pfeil" type="button" title="Nächstes Foto (→)" aria-label="Nächstes Foto">›</button>
+  <div class="lb-hinweis">Klick ins Foto oder Mausrad: zoomen · Ziehen: verschieben · ← → blättern · Esc: schließen</div>
+  <div class="lb-leiste" role="group" aria-label="Ansicht">
+    <button id="lbFit" type="button" title="Ganzes Foto zeigen (Taste 0)">Einpassen</button>
+    <button id="lbMinus" type="button" title="Verkleinern (Taste −)" aria-label="Verkleinern">−</button>
+    <span id="lbProzent" aria-live="polite"></span>
+    <button id="lbPlus" type="button" title="Vergrößern (Taste +)" aria-label="Vergrößern">+</button>
+    <button id="lb100" type="button" title="Originalgröße: ein Bildpunkt des Fotos = ein Bildpunkt am Bildschirm (Taste 1)">100 %</button>
+    <span class="lb-luecke"></span>
+    <button id="lbDreh" type="button" title="Rechts drehen (Taste R) – wirkt wie „Drehen“ in der Fotokarte">↻ Drehen</button>
+    <label class="lb-doku" title="Haken = kommt in die Bilddokumentation · ohne Haken = Weg (nichts wird gelöscht)"><input id="lbDoku" type="checkbox"><span>in der Doku</span></label>
+  </div>
+</div>
 <div id="overlay"><div class="dialog" id="dialog"></div></div>
 
 <script src="spektron-ordner.js"></script>
@@ -544,11 +599,12 @@ body{font-family:var(--sp-font);background:var(--sp-bg);color:var(--sp-text)}
 
 /* ---------- version ---------- */
 const APP_NAME = 'FotoKit';   // display name (technical names – web address, _Bildumbenenner.json, storage keys – stay „Bildumbenenner“)
-const APP_VERSION = '2.7.2';
+const APP_VERSION = '2.8.0';
 // Generated from this HTML's bytes with the build value normalized; no project format change.
-const APP_BUILD = 'sha256:23bcb53fdefb7f972e947e123148d1ec07017909c7c69c9ded77a01fddd47e9c';
-const APP_DATE = '2026-12-03';
+const APP_BUILD = 'sha256:48d95fceba8b8cd8e4eabbfbf3b9c0e89aa6b10df4d4938a71c642ec76677b55';
+const APP_DATE = '2026-12-09';
 const CHANGELOG = [
+  ['2.8.0', '09.12.2026', 'Fotos groß ansehen: Jede Kachel hat unten rechts einen Knopf ⛶ (oder Doppelklick, Taste V). Er öffnet das Foto im Vollbild in voller Auflösung – der Projektordner muss nicht mehr nebenher offen sein. Im Vollbild blättert man mit ‹ › oder den Pfeiltasten durch die Fotos; ein Klick ins Foto, das Mausrad oder + / − zoomt hinein (bis 400 %, „100 %“ = Originalgröße), Ziehen verschiebt den Ausschnitt, „Einpassen“ zeigt wieder das ganze Foto. Oben stehen Bildnummer, Beschreibung, Probe und Raum; unten „Drehen“ und „in der Doku“ – beides wirkt wie in der Fotokarte. Esc, „Schließen“ oder ein Klick neben das Foto schließt. Neu über den Fotos: „Kacheln: Klein · Mittel · Groß“ – Groß zeigt die Fotos etwa doppelt so groß; der Browser merkt sich die Wahl. Die Vorschaubilder sind dafür schärfer gerechnet. An Projektdatei, PDF und ZIP ändert sich nichts.'],
   ['2.7.2', '03.12.2026', 'Ortstermin knapp daneben: Steht im Ordnernamen ein Datum (sonst gilt das Aufnahmedatum der Fotos), das zu keinem Termin passt, liegt aber ein Termin des Projekts höchstens 3 Tage daneben (z. B. Ordner „fotos Ka 28.11“, Termin 2 am 27.11.), fragt FotoKit jetzt zuerst „Termin 2 war am 27.11.2026 – gehören die Fotos dazu?“. „Ja, Termin 2“ steht vorn und ordnet den Ordner diesem Termin zu – es entsteht kein neuer Termin (hervorgehoben, außer das Datum stammt aus dem Aufnahmedatum der Fotos selbst: dann kann es ebenso gut ein eigener Termin sein). Erst der zweite Knopf „Neuen Termin am 28.11.2026 anlegen“ legt einen an wie bisher. Liegen mehrere Termine so nah, gibt es je einen Knopf, der nächste zuerst. Vorher legte ein Klick auf „Anlegen“ den Termin sofort an, und neue Proben in LabelKit bekamen danach still dieses Datum. Neu ist außerdem ein ruhiger Hinweis auf der Kachel, wenn ein Foto einer Probe aus einem anderen Termin zugeordnet ist („P2 ist vom 18.11.2026 (Termin 1), das Foto gehört zu Termin 2“) – nur ein Hinweis, nichts wird gesperrt, nichts kommt in die PDF. Ein Projekt mit einem Ortstermin sieht aus wie bisher.'],
   ['2.7.1', '30.11.2026', 'Durchsicht: Die Zwischenzeile „Abschnitt · n Fotos“ zählt jetzt nur die Fotos dieses Ordners – vorher lief sie über die Ordnerzeile hinweg (z. B. „ohne Abschnitt · 5 Fotos“ über einem Ordner mit 4 Fotos), und der nächste Ordner bekam keine eigene Zeile. „Gesicherte Eingaben“ zeigen Datum und Uhrzeit deutsch (30.11.2026, 12:45) statt im Computerformat. „Jetzt einlesen“ (nachgereichte Fotos) bestätigt jetzt, wie viele Fotos dazugekommen sind, und sagt, in welchem Abschnitt sie gelandet sind – sie stehen am Ende ihres Ordners und erben dessen letzten Abschnitt; mit „Erstes davon zeigen“. Klarere Texte unten in der Fußzeile („Alles bereit – Eingaben werden laufend gesichert“, „Speichern ins Projekt läuft …“, „Projekt gespeichert ✓“) und bei „Gesicherte Eingaben“. Das ZIP für die KI nennt bei mehreren Ortsterminen zusätzlich „Weitere Termine“ – es enthält die Fotos aller Termine, stand aber nur mit Termin 1 in den Projektdaten. Dateiformat unverändert.'],
   ['2.7.0', '26.11.2026', 'Mehrere Ortstermine, Fotos bleiben in ihren Unterordnern: FotoKit liest jetzt auch die Fotos in den Unterordnern von „Fotos“ (eine Ebene, z. B. „Bilder Stefan“, „fotos ka 20.08“) – sie bleiben dort liegen und behalten ihren Namen; Ordner mit „_“ oder „.“ vorn zählen nicht. Über den Kacheln steht je Ordner eine Zeile. Hat das Projekt mehr als einen Ortstermin (Projektzentrale „+ Weiterer Ortstermin“), fragt FotoKit je Ordner einmal, zu welchem Termin er gehört – Vorschlag aus dem Datum im Ordnernamen, sonst aus dem Aufnahmedatum; nie ohne Klick. Passt das Datum zu keinem Termin, legt „Anlegen“ ihn in den Projektdaten an (nur den Termin, mit derselben Kennungsregel wie die Projektzentrale). Über den Fotos „Termin 1 · Termin 2 · Alle“, Fotos ohne Termin sind gelb. „Bilddokumentation erstellen“ fragt zuerst „Für welchen Termin?“, das Deckblatt nennt Datum und Bezeichnung des Termins, die PDF trägt das Termindatum im Namen, und FotoKit merkt sich je Termin eine Bilddokumentation – eine neue für Termin 2 lässt die von Termin 1 aktuell. Ändert die Projektzentrale Datum oder Bezeichnung eines Termins, gilt nur dessen Bilddokumentation als geändert (Hinweis über den Fotos). Fotos in Unterordnern werden nicht umbenannt und nie nach „_aussortiert“ verschoben („Weg“ ist dort nur eine Markierung); iPhone-Fotos dort werden im selben Ordner umgewandelt, das Original kommt nach „<Ordner>/_Originale“. „Fotos übernehmen“ entfällt; schon übernommene Fotos fragt FotoKit je Herkunftsordner, auch nach dem Umbenennen (sonst „Herkunft unbekannt“). Ein Projekt ohne Unterordner und mit einem Termin sieht aus wie bisher. Ältere FotoKit-Fassungen ändern eine Projektdatei von 2.7.0 nicht (geschützter Modus).'],
@@ -634,7 +690,7 @@ const verCmp = (a, b) => { const x = verNum(a), y = verNum(b); for (let i = 0; i
 const $ = id => document.getElementById(id);
 const IMG_EXT = ['jpg','jpeg','png','webp','gif','bmp','tif','tiff','heic','heif'];
 const PREVIEWABLE = ['jpg','jpeg','png','webp','gif','bmp'];
-const S = { dir:null, proj:null, onlyDesc:false, items:[], view:[], otherNames:new Set(), focus:-1, lastRun:null, busy:false, changing:false, pvToken:0, pvUrl:null,
+const S = { dir:null, proj:null, onlyDesc:false, items:[], view:[], otherNames:new Set(), focus:-1, lastRun:null, busy:false, changing:false, pvToken:0, pvUrl:null, pvFuer:null,
   unlesbar:new Set(), tiefer:[], herkunft:new Map(), ansicht:'alle', dokuTerminAnders:[] };   // 2.7.0: nicht lesbare/tiefere Unterordner, Herkunft (O8), gezeigter Termin
 const DISCARD_DIR = '_aussortiert';
 const TMP_PREFIX = 'umb-tmp_';
@@ -1545,7 +1601,7 @@ function rotate(it, delta){
   const r = (rotOf(it) + delta + 360) % 360;
   if (r) ROT[it.name] = r; else delete ROT[it.name];
   saveRot(); applyRotThumb(it);
-  if (S.view[S.focus] === it){ fitPreview(); updatePreviewMeta(); }
+  if (S.view[S.focus] === it){ fitPreview(); updatePreviewMeta(); if (lbOffen()) lbBild(); }
 }
 window.addEventListener('resize', () => { fitPreview(); if ($('lightbox').classList.contains('show')) fitLightbox(); });
 
@@ -2886,17 +2942,25 @@ function buildRows(){
         <div class="tinfo"><span class="tdesc"></span><span class="tsub"></span><span class="tnote storno" hidden></span><span class="tnote termin" hidden></span><span class="tnote conflict" hidden></span></div>`;
       it.el = r; r._item = it;
       const thumb = r.querySelector('.thumb'); thumb._item = it;
-      r.title = 'Klick: beschreiben · Ziehen: Reihenfolge ändern · Doppelklick: Vollbild';
+      r.title = 'Klick: beschreiben · Ziehen: Reihenfolge ändern · Doppelklick oder ⛶: Vollbild';
+      // 2.8.0: sichtbarer Knopf „Vollbild“ unten rechts auf dem Bild (liegt im .thumb, makeThumb hängt ihn nach dem Bild wieder an)
+      const vb = document.createElement('button');
+      vb.type = 'button'; vb.className = 'vb-knopf'; vb.tabIndex = -1;   // Zeichen ⛶ per CSS – der Text der Kachel (.thumb) bleibt unverändert
+      vb.title = 'Vollbild – blättern und zoomen (Taste V)'; vb.setAttribute('aria-label', 'Vollbild: ' + it.name);
+      vb.addEventListener('mousedown', e => e.stopPropagation());   // kein Ziehen der Kachel vom Knopf aus
+      vb.addEventListener('click', e => { e.stopPropagation(); const i = S.view.indexOf(it); if (i < 0) return; setFocus(i, false); openLightbox(); });
+      vb.addEventListener('dblclick', e => e.stopPropagation());
+      it.vb = vb; thumb.appendChild(vb);
       r.setAttribute('aria-label', it.name);
       r.addEventListener('click', e => { if (e.target.closest('.pick')) return; setFocus(S.view.indexOf(it), true); });
-      r.addEventListener('dblclick', e => { if (!e.target.closest('.pick')) openLightbox(); });
+      r.addEventListener('dblclick', e => { if (!e.target.closest('.pick, .vb-knopf')) openLightbox(); });
       r.addEventListener('keydown', listKey);
       const pk = r.querySelector('.pick input');
       pk.setAttribute('aria-label', 'In die Bilddokumentation: ' + it.name);
       pk.tabIndex = -1;   // ein Tabstopp je Kachel genügt – Leertaste auf der Kachel setzt/nimmt den Haken
       pk.addEventListener('change', () => setDiscard([it], !pk.checked));
       // Ziehen: die ganze Kachel (außer dem Haken); Einfügemarke links oder rechts
-      r.addEventListener('mousedown', e => { r.draggable = !e.target.closest('.pick'); });
+      r.addEventListener('mousedown', e => { r.draggable = !e.target.closest('.pick, .vb-knopf'); });
       r.addEventListener('mouseup', () => { r.draggable = false; });
       r.addEventListener('dragstart', e => {
         if (e.target !== r) return;
@@ -2940,7 +3004,7 @@ function nachbarVertikal(i, dir){
   return best;
 }
 function listKey(e){
-  if (e.target !== e.currentTarget || S.busy || $('overlay').classList.contains('show')) return;
+  if (e.target !== e.currentTarget || S.busy || $('overlay').classList.contains('show') || lbOffen()) return;
   const i = S.view.indexOf(e.currentTarget._item);   // die Kachel mit dem Tastaturfokus (kann von der gewählten abweichen)
   if (i < 0) return;
   if (i !== S.focus) setFocus(i, false);
@@ -2951,6 +3015,7 @@ function listKey(e){
   else if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){ j = nachbarVertikal(i, e.key === 'ArrowDown' ? 1 : -1); if (j === null) j = i; }
   else if (e.key === 'Home') j = 0; else if (e.key === 'End') j = S.view.length - 1;
   else if (e.key === 'Enter'){ e.preventDefault(); $('fDesc').focus(); return; }
+  else if (e.key === 'v' || e.key === 'V'){ e.preventDefault(); openLightbox(); return; }   // 2.8.0: Vollbild
   else if (e.key === ' '){ e.preventDefault(); const it = S.view[i]; if (it) setDiscard([it], !it.discard); return; }
   if (j === null) return;
   e.preventDefault();
@@ -3001,6 +3066,19 @@ function sammel(fn, was){
 $('pickAll').onclick = () => sammel(() => false, 'Alle in die Doku');
 $('pickNone').onclick = () => sammel(() => true, 'Alle auf „Weg“ – jetzt die gewünschten anhaken');
 $('pickInvert').onclick = () => sammel(it => !it.discard, 'Umgekehrt');
+/* 2.8.0: Kachelgröße Klein · Mittel · Groß – nur Ansicht, gilt für diesen Browser (nicht in der Projektdatei); Mittel = wie bisher */
+const KACHEL_GROESSE = 'fk-kachelgroesse';
+function kachelGroesseSetzen(g, merken){
+  if (!['k', 'm', 'g'].includes(g)) g = 'm';
+  const list = $('list');
+  list.classList.toggle('kachel-k', g === 'k'); list.classList.toggle('kachel-g', g === 'g');
+  document.querySelectorAll('#kachelGroesse [data-kg]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.kg === g)));
+  if (merken) store.set(KACHEL_GROESSE, g);
+  S.items.forEach(it => { if (it.el && rotOf(it)) applyRotThumb(it); });   // gedrehte Vorschaubilder an die neue Kachel anpassen
+  const it = S.view[S.focus]; if (merken && it && it.el) it.el.scrollIntoView({ block: 'nearest' });
+}
+document.querySelectorAll('#kachelGroesse [data-kg]').forEach(b => { b.onclick = () => kachelGroesseSetzen(b.dataset.kg, true); });
+kachelGroesseSetzen(store.get(KACHEL_GROESSE, 'm'), false);
 /* Vor PDF und ZIP (1.31): Fotos, die noch einer in LabelKit stornierten Probe zugeordnet sind, stünden in der Doku weiter
    unter dieser Probe. Nur fragen – Zuordnungen bleiben, wie sie sind. Gilt auch im geschützten Modus. */
 function stornoFotos(){
@@ -3096,6 +3174,7 @@ function saveDiscards(){
 }
 
 let thumbQueue = [], thumbActive = 0;
+const THUMB_BREITE = 640;
 function queueThumb(it){ if (it.thumbState) return; it.thumbState = 1; thumbQueue.push(it); pumpThumbs(); }
 async function pumpThumbs(){
   while (thumbActive < 3 && thumbQueue.length){
@@ -3109,13 +3188,15 @@ async function makeThumb(it){
   if (!PREVIEWABLE.includes(ext)){
     if (HEIC_EXT.includes(ext)){ box.textContent = 'iPhone-Foto – noch nicht umgewandelt'; box.classList.add('heic'); }
     else box.textContent = ext.toUpperCase();
+    if (it.vb) box.appendChild(it.vb);
     return;
   }
   try{
     const f = await it.handle.getFile();
     let url;
     try{
-      const bmp = await createImageBitmap(f, { resizeWidth: 320, resizeQuality: 'medium', imageOrientation: 'from-image' });
+      // 2.8.0: 640 statt 320 px breit – scharf auch bei „Groß“ (300 px und mehr) und auf hochauflösenden Bildschirmen
+      const bmp = await createImageBitmap(f, { resizeWidth: THUMB_BREITE, resizeQuality: 'medium', imageOrientation: 'from-image' });
       const c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height;
       c.getContext('2d').drawImage(bmp, 0, 0); bmp.close && bmp.close();
       const blob = await new Promise(res => c.toBlob(res, 'image/jpeg', 0.8));
@@ -3123,8 +3204,9 @@ async function makeThumb(it){
     }catch(e){ url = URL.createObjectURL(f); }
     it.thumbUrl = url;
     box.innerHTML = ''; const img = new Image(); img.src = url; img.alt = ''; img.draggable = false; box.appendChild(img);
+    if (it.vb) box.appendChild(it.vb);
     applyRotThumb(it);
-  }catch(e){ box.textContent = '⚠'; }
+  }catch(e){ box.textContent = '⚠'; if (it.vb) box.appendChild(it.vb); }
 }
 
 /* ---------- name computation ---------- */
@@ -3333,7 +3415,7 @@ async function loadPreview(it){
   updatePreviewMeta();
   const img = $('pvImg'), box = $('pvImgWrap');
   img.onload = img.onerror = null;
-  img.removeAttribute('src');
+  img.removeAttribute('src'); S.pvFuer = null;   // 2.8.0: für welches Foto das Vorschaubild geladen ist (Vollbild nutzt es mit)
   if (S.pvUrl){ URL.revokeObjectURL(S.pvUrl); S.pvUrl = null; }
   const ext = it.ext.slice(1).toLowerCase();
   box.setAttribute('aria-busy', 'false');
@@ -3345,12 +3427,13 @@ async function loadPreview(it){
     if (tok !== S.pvToken) return;
     S.pvUrl = URL.createObjectURL(f);
     img.style.cssText = ''; img.alt = it.name;
-    img.onload = () => { if (tok === S.pvToken){ box.setAttribute('aria-busy', 'false'); it.dim = `${img.naturalWidth} × ${img.naturalHeight} px`; fitPreview(); updatePreviewMeta(); } };
-    img.onerror = () => { if (tok === S.pvToken){ box.setAttribute('aria-busy', 'false'); img.alt = 'Datei nicht lesbar'; } };
+    img.onload = () => { if (tok === S.pvToken){ box.setAttribute('aria-busy', 'false'); it.dim = `${img.naturalWidth} × ${img.naturalHeight} px`; S.pvFuer = it; fitPreview(); updatePreviewMeta(); if (lbOffen()) lbBild(); } };
+    img.onerror = () => { if (tok === S.pvToken){ box.setAttribute('aria-busy', 'false'); img.alt = 'Datei nicht lesbar'; if (lbOffen()) lbBild(); } };
     img.src = S.pvUrl;
   }catch(e){
     if (tok !== S.pvToken) return;
     box.setAttribute('aria-busy', 'false'); img.removeAttribute('src'); img.alt = 'Datei nicht lesbar';
+    if (lbOffen()) lbBild();
   }
 }
 function updatePreviewMeta(){
@@ -3373,6 +3456,7 @@ function updatePreviewMeta(){
   $('pvLater').disabled = S.focus >= S.view.length - 1 || S.busy;
   $('pvRotR').disabled = !canRotate(it);
   karteFuellen(false);
+  if (lbOffen()) lbKopf();   // 2.8.0: Kopfzeile des Vollbilds (Beschreibung, Bildnummer, Weg) mitziehen
 }
 $('pvDiscard').onclick = () => { const it = S.view[S.focus]; if (it) toggleDiscard(it); };
 $('pvRotR').onclick = () => rotate(S.view[S.focus], 90);
@@ -3402,13 +3486,192 @@ $('pvImgWrap').onclick = openLightbox;
   $('fSec').setAttribute('aria-describedby', 'fSecStatus');
 }
 
-function fitLightbox(){ const it = S.view[S.focus]; fitRotated($('lbImg'), innerWidth * 0.98, innerHeight * 0.96, it ? rotOf(it) : 0); }
-function openLightbox(){
-  if (!$('pvImg').getAttribute('src')) return;
-  const lb = $('lbImg'); lb.style.cssText = ''; lb.onload = fitLightbox; lb.src = $('pvImg').src;
-  $('lightbox').classList.add('show'); if (lb.complete) fitLightbox();
+/* ---------- 2.8.0: Vollbild zum Blättern und Zoomen ----------
+   Zeigt immer das gewählte Foto (S.focus) – dieselbe Datei wie das Vorschaubild der Fotokarte, also kein zweites Lesen.
+   Blättern wählt das Foto wie ein Klick auf die Kachel; „Drehen“ und „in der Doku“ wirken wie in der Fotokarte.
+   Maßstab s: 1 = Originalgröße (ein Bildpunkt des Fotos = ein CSS-Pixel), fit = ganzes Foto sichtbar (höchstens 1). */
+const LB = { s: 1, x: 0, y: 0, fit: 1, w: 0, h: 0, zeiger: new Map(), start: null, pinch: null, vorher: null };
+const LB_MAX = 4;   // bis 400 %
+const lbOffen = () => $('lightbox').classList.contains('show');
+const lbMax = () => Math.max(LB_MAX, LB.fit);
+const lbEingepasst = () => LB.s <= LB.fit + 1e-6;
+function lbMasse(){ const b = $('lbBuehne'); return [b.clientWidth, b.clientHeight]; }
+function lbBegrenzen(){
+  const [cw, ch] = lbMasse(), w = LB.w * LB.s, h = LB.h * LB.s;
+  LB.x = w <= cw ? (cw - w) / 2 : Math.min(0, Math.max(cw - w, LB.x));
+  LB.y = h <= ch ? (ch - h) / 2 : Math.min(0, Math.max(ch - h, LB.y));
 }
-$('lightbox').onclick = () => $('lightbox').classList.remove('show');
+function lbAnwenden(){
+  $('lbRahmen').style.transform = `translate(${LB.x}px,${LB.y}px) scale(${LB.s})`;
+  $('lbProzent').textContent = LB.w ? Math.round(LB.s * 100) + ' %' : '';
+  $('lbBuehne').classList.toggle('gross', !!LB.w && !lbEingepasst());
+  $('lbFit').disabled = !LB.w || lbEingepasst();
+  $('lbMinus').disabled = !LB.w || lbEingepasst();
+  $('lbPlus').disabled = !LB.w || LB.s >= lbMax() - 1e-6;
+  $('lb100').disabled = !LB.w || Math.abs(LB.s - 1) < 1e-6;
+  const a = document.activeElement;   // abgeschalteter Knopf hatte den Fokus → im Vollbild bleiben
+  if (lbOffen() && (!a || a === document.body || a.disabled)) $('lightbox').focus({ preventScroll: true });
+}
+function lbEinpassen(){
+  const [cw, ch] = lbMasse();
+  if (!LB.w || !cw || !ch) return lbAnwenden();
+  LB.fit = Math.min(cw / LB.w, ch / LB.h, 1);
+  LB.s = LB.fit; lbBegrenzen(); lbAnwenden();
+}
+/** Zoom auf Maßstab s; der Punkt (px, py) der Bühne bleibt stehen (ohne Punkt: die Mitte). */
+function lbZoom(s, px, py){
+  if (!LB.w) return;
+  const [cw, ch] = lbMasse();
+  if (px == null){ px = cw / 2; py = ch / 2; }
+  s = Math.min(lbMax(), Math.max(LB.fit, s));
+  LB.x = px - (px - LB.x) * s / LB.s; LB.y = py - (py - LB.y) * s / LB.s; LB.s = s;
+  lbBegrenzen(); lbAnwenden();
+}
+/** Kopfzeile und Knöpfe für das gewählte Foto */
+function lbKopf(){
+  const it = S.view[S.focus], n = S.view.length;
+  if (!it) return;
+  $('lbNr').textContent = `${it.discard ? 'Weg' : 'Bild ' + it.docNr} (Foto ${S.focus + 1} von ${n})`;
+  const d = it.desc.trim(), p = it.probe.trim(), sec = (it.secEff || it.sec || '').trim();
+  const pT = !p ? '' : /^p?\d+[a-z]?$/i.test(p) ? 'Probe ' + p.replace(/^p/i, '') : (/[,;\/]/.test(p) ? 'Proben ' : 'Probe ') + p;
+  const t = [d || (it.discard ? '' : 'Beschreibung fehlt'), pT, sec, it.name].filter(Boolean).join(' · ');
+  $('lbText').textContent = t; $('lbText').title = t;
+  $('lbVor').disabled = S.focus <= 0;
+  $('lbNach').disabled = S.focus >= n - 1;
+  $('lbDreh').disabled = !canRotate(it);
+  $('lbDoku').checked = !it.discard;
+}
+/** Foto in die Bühne: Maße vom Vorschaubild der Fotokarte, sobald es für dieses Foto geladen ist; sonst ein Hinweis. */
+function lbBild(){
+  const it = S.view[S.focus];
+  if (!it) return closeLightbox();
+  lbKopf();
+  const img = $('lbImg'), pv = $('pvImg'), leer = $('lbLeer'), rahmen = $('lbRahmen');
+  if (S.pvFuer !== it || !pv.naturalWidth){
+    img.removeAttribute('src'); LB.w = LB.h = 0; rahmen.hidden = true; leer.hidden = false;
+    const ext = it.ext.slice(1).toLowerCase();
+    leer.textContent = !PREVIEWABLE.includes(ext) ? (HEIC_EXT.includes(ext) ? 'iPhone-Foto (HEIC) – noch nicht umgewandelt, darum keine Vorschau. Über den Fotos: „iPhone-Fotos umwandeln“.' : 'Keine Vorschau für ' + ext.toUpperCase())
+      : pv.alt === 'Datei nicht lesbar' ? 'Datei nicht lesbar' : 'Foto wird geladen …';
+    return lbAnwenden();
+  }
+  leer.hidden = true; rahmen.hidden = false;
+  if (img.src !== pv.src) img.src = pv.src;
+  const nw = pv.naturalWidth, nh = pv.naturalHeight, deg = rotOf(it), swap = deg % 180 !== 0;
+  LB.w = swap ? nh : nw; LB.h = swap ? nw : nh;
+  rahmen.style.width = LB.w + 'px'; rahmen.style.height = LB.h + 'px';
+  img.style.width = nw + 'px'; img.style.height = nh + 'px';
+  img.style.left = (LB.w - nw) / 2 + 'px'; img.style.top = (LB.h - nh) / 2 + 'px';
+  img.style.transform = deg ? `rotate(${deg}deg)` : '';
+  lbEinpassen();
+}
+function fitLightbox(){
+  if (!lbOffen() || !LB.w) return;
+  const [cw, ch] = lbMasse(), war = lbEingepasst();
+  LB.fit = Math.min(cw / LB.w, ch / LB.h, 1);
+  LB.s = war ? LB.fit : Math.max(LB.s, LB.fit);
+  lbBegrenzen(); lbAnwenden();
+}
+function openLightbox(){
+  const it = S.view[S.focus]; if (!it) return;
+  if (!lbOffen()){
+    LB.vorher = document.activeElement;
+    $('lightbox').classList.add('show');
+    $('lightbox').focus({ preventScroll: true });
+  }
+  lbBild();
+}
+function closeLightbox(){
+  if (!lbOffen()) return;
+  $('lightbox').classList.remove('show');
+  LB.zeiger.clear(); LB.start = LB.pinch = null; $('lbBuehne').classList.remove('zieht');
+  $('lbImg').removeAttribute('src'); LB.w = LB.h = 0;
+  // zurück, wo man war – kam man von einer Kachel (Knopf ⛶, Doppelklick, Taste V), auf die jetzt gewählte Kachel
+  const z = LB.vorher, it = S.view[S.focus]; LB.vorher = null;
+  if (z && z.isConnected && z !== document.body && !(z.closest && z.closest('.row'))) z.focus({ preventScroll: true });
+  else if (it && it.el) it.el.focus({ preventScroll: true });
+}
+function lbBlaettern(d){
+  const j = S.focus + d;
+  if (j < 0 || j >= S.view.length) return;
+  setFocus(j, false); lbBild();
+}
+{
+  const bu = $('lbBuehne');
+  bu.addEventListener('wheel', e => {
+    if (!LB.w) return;
+    e.preventDefault();
+    const r = bu.getBoundingClientRect(), dy = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 300 : 1);
+    lbZoom(LB.s * Math.exp(-dy * 0.0015), e.clientX - r.left, e.clientY - r.top);
+  }, { passive: false });
+  bu.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    try{ bu.setPointerCapture(e.pointerId); }catch(_){}
+    LB.zeiger.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (LB.zeiger.size === 1) LB.start = { x: e.clientX, y: e.clientY, lx: LB.x, ly: LB.y, bewegt: false };
+    else if (LB.zeiger.size === 2){ const [a, b] = [...LB.zeiger.values()]; LB.pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), s: LB.s }; LB.start = null; }
+  });
+  bu.addEventListener('pointermove', e => {
+    if (!LB.zeiger.has(e.pointerId)) return;
+    LB.zeiger.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (LB.pinch){   // zwei Finger: zoomen um die Mitte zwischen den Fingern
+      if (LB.zeiger.size !== 2) return;
+      const [a, b] = [...LB.zeiger.values()], d = Math.hypot(a.x - b.x, a.y - b.y), r = bu.getBoundingClientRect();
+      if (LB.pinch.d > 0) lbZoom(LB.pinch.s * d / LB.pinch.d, (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top);
+      return;
+    }
+    const st = LB.start; if (!st) return;
+    const dx = e.clientX - st.x, dy = e.clientY - st.y;
+    if (!st.bewegt && Math.hypot(dx, dy) > 5) st.bewegt = true;
+    if (st.bewegt && !lbEingepasst()){ LB.x = st.lx + dx; LB.y = st.ly + dy; lbBegrenzen(); lbAnwenden(); bu.classList.add('zieht'); }
+  });
+  const los = (e, abbruch) => {
+    if (!LB.zeiger.has(e.pointerId)) return;
+    LB.zeiger.delete(e.pointerId);
+    bu.classList.remove('zieht');
+    if (LB.pinch){ if (!LB.zeiger.size) LB.pinch = null; LB.start = null; return; }
+    const st = LB.start; LB.start = null;
+    if (abbruch || !st || st.bewegt) return;
+    // Klick ins Foto: eingepasst → näher heran (mindestens 100 %), sonst zurück aufs ganze Foto. Daneben (eingepasst): schließen.
+    const r = bu.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
+    const imFoto = LB.w && px >= LB.x && px <= LB.x + LB.w * LB.s && py >= LB.y && py <= LB.y + LB.h * LB.s;
+    if (!imFoto){ if (lbEingepasst()) closeLightbox(); return; }
+    if (lbEingepasst()) lbZoom(Math.min(lbMax(), Math.max(1, LB.fit * 2)), px, py); else lbEinpassen();
+  };
+  bu.addEventListener('pointerup', e => los(e, false));
+  bu.addEventListener('pointercancel', e => los(e, true));
+  $('lbZu').onclick = closeLightbox;
+  $('lbVor').onclick = () => lbBlaettern(-1);
+  $('lbNach').onclick = () => lbBlaettern(1);
+  $('lbFit').onclick = lbEinpassen;
+  $('lbMinus').onclick = () => lbZoom(LB.s / 1.25);
+  $('lbPlus').onclick = () => lbZoom(LB.s * 1.25);
+  $('lb100').onclick = () => lbZoom(1);
+  $('lbDreh').onclick = () => rotate(S.view[S.focus], 90);
+  $('lbDoku').onchange = () => { const it = S.view[S.focus]; if (it) setDiscard([it], !$('lbDoku').checked); lbKopf(); };
+  // auf dem Dokument: auch wenn der Fokus kurz außerhalb liegt (z. B. ein eben gedrückter Knopf wird abgeschaltet)
+  document.addEventListener('keydown', e => {
+    if (!lbOffen() || e.defaultPrevented) return;
+    const lb = $('lightbox');
+    if (e.key === 'Tab'){   // Tastatur bleibt im Vollbild
+      const f = [...lb.querySelectorAll('button, input')].filter(x => !x.disabled && x.offsetParent !== null);
+      if (!f.length) return;
+      const i = f.indexOf(document.activeElement);
+      if (e.shiftKey && i <= 0){ e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && (i < 0 || i === f.length - 1)){ e.preventDefault(); f[0].focus(); }
+      return;
+    }
+    if (e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')){ e.preventDefault(); return; }   // nicht „Zurück“ im Browser
+    if (e.altKey || e.ctrlKey || e.metaKey || e.isComposing) return;
+    const k = e.key;
+    if (k === 'ArrowLeft' || k === 'ArrowRight'){ e.preventDefault(); lbBlaettern(k === 'ArrowLeft' ? -1 : 1); }
+    else if (k === '+' || k === '='){ e.preventDefault(); lbZoom(LB.s * 1.25); }
+    else if (k === '-'){ e.preventDefault(); lbZoom(LB.s / 1.25); }
+    else if (k === '0'){ e.preventDefault(); lbEinpassen(); }
+    else if (k === '1'){ e.preventDefault(); lbZoom(1); }
+    else if (k === 'r' || k === 'R'){ e.preventDefault(); rotate(S.view[S.focus], 90); }
+    else if ((k === 'Enter' || k === ' ') && !(e.target.closest && e.target.closest('#lightbox button, #lightbox input'))) e.preventDefault();
+  });
+}
 
 function onKey(e){
   if (e.defaultPrevented || e.isComposing || e.keyCode === 229 || S.busy || S.changing ||
@@ -3460,8 +3723,8 @@ document.addEventListener('keydown', e => {
   e.preventDefault(); setFocus(S.focus + (e.key === 'ArrowLeft' ? -1 : 1), false);
 });
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape'){ $('lightbox').classList.remove('show'); if ($('overlay').classList.contains('show') && $('hClose')) closeDialog(); }
-  if (e.key === 'F1'){ e.preventDefault(); if (!$('overlay').classList.contains('show')) openHelp(); }
+  if (e.key === 'Escape'){ if (lbOffen()){ closeLightbox(); return; } if ($('overlay').classList.contains('show') && $('hClose')) closeDialog(); }
+  if (e.key === 'F1'){ e.preventDefault(); if (!$('overlay').classList.contains('show') && !lbOffen()) openHelp(); }
 });
 
 /* ---------- renaming ---------- */
@@ -6171,6 +6434,7 @@ const HELP_HTML = `
   <li><b>Fotos in Unterordnern:</b> Haben Kollegen ihre Fotos in Unterordnern von <code>Fotos</code> abgelegt (z. B. <code>Bilder Stefan</code>, <code>fotos ka 20.08</code>), zeigt FotoKit sie dort, wo sie liegen – nichts wird verschoben oder umbenannt. Über den Kacheln jedes Ordners steht eine Zeile mit seinem Namen. FotoKit liest eine Ebene; Ordner mit „_“ vorn (<code>_aussortiert</code>, <code>_Originale</code>) zählen nicht.</li>
   <li><b>Mehrere Ortstermine:</b> Ist in der Projektzentrale ein weiterer Ortstermin eingetragen, fragt FotoKit je Ordner einmal, zu welchem Termin er gehört – mit einem Vorschlag aus dem Datum im Ordnernamen (sonst dem Aufnahmedatum): „Ja“ oder „anderer …“. Liegt ein Termin höchstens ${TERMIN_NAH_TAGE} Tage vor oder nach diesem Datum, fragt FotoKit zuerst, ob die Fotos zu ihm gehören („Ja, Termin 2“); erst „Neuen Termin … anlegen“ legt einen neuen an. Passt das Datum zu gar keinem Termin, legt „Anlegen“ ihn in den Projektdaten an. Bis dahin sind die Fotos gelb gestrichelt. Gehört ein Foto zu einem anderen Termin als seine Probe, steht ein kleiner Hinweis auf der Kachel. Über den Fotos „Termin 1 · Termin 2 · Alle“ – die Bilddokumentation entsteht für den gewählten Termin (oder alle) und trägt dessen Datum.</li>
   <li><b>Welche Fotos gehören in die Doku?</b> Jede Kachel hat oben links den Haken „in der Doku“. Ohne Haken ist das Foto <b>Weg</b> (abgeblendet, bleibt an seinem Platz, bekommt keine Bildnummer) – dasselbe wie der Knopf „Weg“ in der Fotokarte. Sollen nur wenige Fotos in die Doku: über den Kacheln „Keine“, dann die gewünschten anhaken. „Alle“, „Keine“ und „Umkehren“ lassen sich rückgängig machen. Nichts wird gelöscht.</li>
+  <li><b>Foto groß ansehen:</b> Knopf <b>⛶</b> unten rechts auf der Kachel (oder Doppelklick, Taste <kbd>V</kbd>) öffnet das Foto im <b>Vollbild</b> in voller Auflösung. Mit ‹ › oder den Pfeiltasten durch die Fotos blättern; ein Klick ins Foto oder das Mausrad zoomt hinein, Ziehen verschiebt den Ausschnitt, „Einpassen“ zeigt wieder das ganze Foto. „Drehen“ und „in der Doku“ unten wirken wie in der Fotokarte. <kbd>Esc</kbd> schließt. Über den Fotos stellt <b>„Kacheln: Klein · Mittel · Groß“</b> die Größe der Kacheln ein (merkt sich der Browser).</li>
   <li><b>Beschreiben:</b> Foto anklicken – rechts erscheint die Fotokarte. „Was ist zu sehen?“ eintippen, <kbd>Enter</kbd> springt zum nächsten Foto. Darunter „Gehört zu Probe“ (z. B. „P1“, mehrere mit Komma; die Liste schlägt die Proben aus LabelKit vor) und „Raum / Abschnitt“ (z. B. „Küche“ – gilt für die folgenden Fotos mit und wird im PDF eine Zwischenüberschrift; im Raster steht je Abschnitt eine Trennzeile). Gelb umrandete Kacheln haben noch keine Beschreibung – unten „n Fotos ohne Beschreibung“ springt zum nächsten. In LabelKit stornierte Proben bietet FotoKit nicht an; ist ein Foto noch so einer Probe zugeordnet, steht ein Hinweis auf der Kachel und in der Karte, und vor PDF und ZIP fragt FotoKit nach – ordne es dann einer anderen Probe zu oder lege es mit „Weg“ beiseite.</li>
   <li><b>Reihenfolge:</b> Die Reihenfolge der Kacheln ist die Reihenfolge im PDF (Bild 1, 2, 3 …). Kachel ziehen oder in der Fotokarte „◂ Früher“ / „Später ▸“. „Mehr …“ › „Sortierung …“ ordnet nach Dateiname, Aufnahmedatum, Abschnitt (Begehung) oder Probe (P1, P2 … – Fotos ohne Probe ans Ende, bei mehreren Proben zählt die erste). Schiefe Fotos mit „↻ Drehen“ (gilt nur für PDF und ZIP).</li>
   <li><b>Bilddokumentation erstellen →</b> (unten rechts): Im Dialog zuerst das <b>Deckblatt</b> – Anlagen-Nr., Objekt, Schadenereignis, Schadendatum, Ortstermin, Sachverständiger. Was in der Projektzentrale schon eingetragen ist, steht hier bereits; gelb = Pflicht (leere Felder werden im PDF weggelassen). Unter „Einstellungen“: Bildqualität (Standard reicht für Druck und Bildschirm, „E-Mail“ für kleinste Dateien, „Detail“ zum starken Hineinzoomen), Bilder je Seite, max. Dateigröße (Teile ≤ 14 MB), neuer Abschnitt auf neuer Seite, nur Fotos mit Beschreibung. Das PDF liegt danach im Ordner <code>Fotos</code> als <code>Bilddokumentation_26.0123_Köln_2026-10-19.pdf</code> (ältere Dateien werden nie überschrieben). Bei mehreren Ortsterminen fragt der Dialog zuerst „Für welchen Termin?“; der Name trägt dann das Datum des Termins, das Deckblatt Datum und Bezeichnung, und FotoKit merkt sich je Termin eine Bilddokumentation.</li>
@@ -6195,7 +6459,7 @@ const HELP_HTML = `
   <tr><td><kbd>Alt+X</kbd></td><td>Weg / zurückholen</td></tr>
   <tr><td><kbd>Alt+←</kbd> / <kbd>Alt+→</kbd></td><td>Foto eine Stelle früher / später</td></tr>
   <tr><td><kbd>Alt+R</kbd> / <kbd>Alt+Shift+R</kbd></td><td>rechts / links drehen</td></tr>
-  <tr><td>Klick auf das große Foto</td><td>Vollbild (<kbd>Esc</kbd> schließt)</td></tr>
+  <tr><td><kbd>V</kbd>, ⛶ auf der Kachel, Doppelklick oder Klick auf das Foto in der Fotokarte</td><td>Vollbild: <kbd>←</kbd> <kbd>→</kbd> blättern, Klick ins Foto / Mausrad / <kbd>+</kbd> <kbd>−</kbd> zoomen, Ziehen verschiebt, <kbd>0</kbd> einpassen, <kbd>1</kbd> 100 %, <kbd>R</kbd> drehen, <kbd>Esc</kbd> schließt</td></tr>
   <tr><td><kbd>F1</kbd></td><td>diese Kurzanleitung</td></tr>
 </table>
 <h4>Gut zu wissen</h4>
