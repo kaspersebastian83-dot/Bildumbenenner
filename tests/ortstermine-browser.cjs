@@ -786,7 +786,7 @@ let browser, server, schritt = 'Start';
       await pg.click('#btnPdf'); await pg.locator('#zOk').waitFor(); if (await pg.locator('#pRename').count()) await pg.locator('#pRename').uncheck();
       await pg.click('#zOk'); await pg.waitForFunction(() => /PDF erstellt/.test(document.getElementById('banner').textContent));
       await pg.waitForTimeout(1200);
-      const norm = t => t.replace(/"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z"/g, '"<Zeit>"').replace(/"version": "2\.[6-9]\.\d+"/g, '"version": "<Version>"').replace(/FotoKit 2\.[6-9]\.\d+/g, 'FotoKit <Version>');
+      const norm = t => t.replace(/"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z"/g, '"<Zeit>"').replace(/"version": "2\.(?:[6-9]|[1-9]\d)\.\d+"/g, '"version": "<Version>"').replace(/FotoKit 2\.(?:[6-9]|[1-9]\d)\.\d+/g, 'FotoKit <Version>');
       const r = { fk: norm(await lies(pg, EINFACH, 'Fotos', '_Bildumbenenner.json')), pj: norm(await lies(pg, EINFACH, '_Projekt.json')) };
       await pg.close(); return r;
     };

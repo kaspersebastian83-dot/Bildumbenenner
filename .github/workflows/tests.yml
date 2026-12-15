@@ -69,6 +69,7 @@ jobs:
       - run: node tests/bilddoku-deckblatt.cjs
       - run: node tests/storno-proben.cjs
       - run: node tests/probe-labelkit.cjs
+      - run: node tests/asbest-nummern.cjs
       - run: node tests/heic-umwandeln.cjs
       - run: node tests/unterordner.cjs
       - run: node tests/termin-nah.cjs
