@@ -605,7 +605,7 @@ body{font-family:var(--sp-font);background:var(--sp-bg);color:var(--sp-text)}
 const APP_NAME = 'FotoKit';   // display name (technical names – web address, _Bildumbenenner.json, storage keys – stay „Bildumbenenner“)
 const APP_VERSION = '2.10.0';
 // Generated from this HTML's bytes with the build value normalized; no project format change.
-const APP_BUILD = 'sha256:e4db54b800de200148c61acd929f2b69a248840736d8626c96a985fda6edec26';
+const APP_BUILD = 'sha256:bc7526b133bad0108dc2965ee227218c171c6a640c205a352bb27e7967b213a9';
 const APP_DATE = '2026-12-15';
 const CHANGELOG = [
   ['2.10.0', '15.12.2026', 'Eigene Asbest-Nummern: Führt LabelKit (ab 5.12.0) die Asbestproben eines Projekts als A1, A2 …, kennt FotoKit sie auch so. „A1“ oder „Probe A1“ im Feld Probe-Nr. ist dann die Asbestprobe A1 – mit Vorschlag aus LabelKit, Hinweis bei unbekannter oder stornierter Nummer und dem gemerkten LabelKit-Text wie bei P-Nummern. Fotos aus AsbestKit bekommen „A1, A2“ statt P-Nummern. PAK, Chlorid und Sonstige bleiben P1, P2 … Ohne A-Nummern in LabelKit alles wie bisher.'],
@@ -5638,7 +5638,10 @@ function bohrkernNummern(daten){
 }
 /** Probe-Nr. eines Fotos → Probennummern; Bohrkern-IDs über die LabelKit-Zuordnung, Unbekanntes bleibt wie geschrieben. */
 const fotoProben = (text, bk) => [...new Set(String(text || '').split(/[,;\/]+/).map(x => x.trim()).filter(Boolean)
-  .flatMap(x => { const p = normProbe(x); return (!/^P\d+[a-z]?$/.test(p) && !(typeof LK !== 'undefined' && LK.asbestA && /^A\d+$/.test(p)) && bk && (bk.get(p) || bk.get(x.toUpperCase()))) || [p]; }))];
+  .flatMap(x => {
+    // 2.10.0: „A5“ ist nur mit eigenen Asbest-Nummern eine Probe; sonst bleibt der Text wie bis 2.9.0 (Bohrkern „A01“ ≠ „A1“)
+    const aModus = typeof LK !== 'undefined' && LK.asbestA, n = normProbe(x), p = (!aModus && /^A\d+$/.test(n)) ? x.toUpperCase() : n;
+    return (!/^P\d+[a-z]?$/.test(p) && !(aModus && /^A\d+$/.test(p)) && bk && bk.get(p)) || [p]; }))];
 const BK = { map: new Map(), datei: '' };
 /* Welche LabelKit-Datei gehört zum Projekt? Gleiche Regel wie LabelKit 5.1.0 (eigeneProjektdatei/projektdateienLesen) und PlanKit 2.1.0
    (Audit m1): eigen = Name (NFC, ohne Rand-Leerzeichen) beginnt mit der Projektnummer, danach keine Ziffer (auch alte Namen mit Datum).

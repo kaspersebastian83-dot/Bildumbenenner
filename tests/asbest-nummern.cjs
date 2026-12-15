@@ -54,4 +54,11 @@ ok('Bohrkern-ID „A1“ bleibt Bohrkern, solange LabelKit keine A-Nummern hat',
   setLK(lk());
   assert.deepEqual(P(fotoProben('A1', bk)), ['A1'], 'mit A-Nummern ist „A1“ die Asbestprobe');
 });
+ok('ohne A-Nummern: Bohrkern „A01“ und „A1“ bleiben verschieden (wie bis 2.9.0)', () => {
+  const bk = new Map([['A1', ['P9']], ['A01', ['P10']]]);
+  setLK(lk({ asbestNummern: undefined }));
+  assert.deepEqual(P(fotoProben('A01', bk)), ['P10']);
+  assert.deepEqual(P(fotoProben('A1', bk)), ['P9']);
+  assert.deepEqual(P(fotoProben('a01')), ['A01'], 'unbekannt: Text wie geschrieben');
+});
 console.log(`${n} Prüfungen eigene Asbest-Nummern bestanden`);
