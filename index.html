@@ -603,11 +603,12 @@ body{font-family:var(--sp-font);background:var(--sp-bg);color:var(--sp-text)}
 
 /* ---------- version ---------- */
 const APP_NAME = 'FotoKit';   // display name (technical names – web address, _Bildumbenenner.json, storage keys – stay „Bildumbenenner“)
-const APP_VERSION = '2.9.0';
+const APP_VERSION = '2.10.0';
 // Generated from this HTML's bytes with the build value normalized; no project format change.
-const APP_BUILD = 'sha256:ce8bb67028372f98a21859f328510a83ccb048650874bebf1542660cbb77e763';
-const APP_DATE = '2026-12-09';
+const APP_BUILD = 'sha256:e4db54b800de200148c61acd929f2b69a248840736d8626c96a985fda6edec26';
+const APP_DATE = '2026-12-15';
 const CHANGELOG = [
+  ['2.10.0', '15.12.2026', 'Eigene Asbest-Nummern: Führt LabelKit (ab 5.12.0) die Asbestproben eines Projekts als A1, A2 …, kennt FotoKit sie auch so. „A1“ oder „Probe A1“ im Feld Probe-Nr. ist dann die Asbestprobe A1 – mit Vorschlag aus LabelKit, Hinweis bei unbekannter oder stornierter Nummer und dem gemerkten LabelKit-Text wie bei P-Nummern. Fotos aus AsbestKit bekommen „A1, A2“ statt P-Nummern. PAK, Chlorid und Sonstige bleiben P1, P2 … Ohne A-Nummern in LabelKit alles wie bisher.'],
   ['2.9.0', '15.12.2026', 'Fotos aus AsbestKit zuordnen: Fotos, die in AsbestKit „Vor Ort“ aufgenommen wurden, heißen z. B. „99.9002_AsbestKit_ab12c_E3_Foto_01.jpg“ und kommen mit der Probenahme-Datei in den Ordner Fotos. Hat LabelKit die Probenahme übernommen, erkennt FotoKit, zu welchen Asbestproben das Foto gehört. Über den Fotos steht dann „n Fotos aus AsbestKit gehören zu Proben in LabelKit“ mit „Beschreibung und Probe übernehmen“: Ein Klick trägt bei diesen Fotos die Beschreibung (Raum, Bauteil) und die Probe-Nr. (z. B. „P3, P4“) ein – nur in leere Felder, Eingetragenes bleibt. Ohne den Klick ändert FotoKit nichts.'],
   ['2.8.0', '09.12.2026', 'Fotos groß ansehen: Jede Kachel hat unten rechts einen Knopf ⛶ (oder Doppelklick, Taste V). Er öffnet das Foto im Vollbild in voller Auflösung – der Projektordner muss nicht mehr nebenher offen sein. Im Vollbild blättert man mit ‹ › oder den Pfeiltasten durch die Fotos; ein Klick ins Foto, das Mausrad oder + / − zoomt hinein (bis 400 %, „100 %“ = Originalgröße), Ziehen verschiebt den Ausschnitt, „Einpassen“ zeigt wieder das ganze Foto. Oben stehen Bildnummer, Beschreibung, Probe und Raum; unten „Drehen“ und „in der Doku“ – beides wirkt wie in der Fotokarte. Esc, „Schließen“ oder ein Klick neben das Foto schließt. Neu über den Fotos: „Kacheln: Klein · Mittel · Groß“ – Groß zeigt die Fotos etwa doppelt so groß; der Browser merkt sich die Wahl. Die Vorschaubilder sind dafür schärfer gerechnet. An Projektdatei, PDF und ZIP ändert sich nichts.'],
   ['2.7.2', '03.12.2026', 'Ortstermin knapp daneben: Steht im Ordnernamen ein Datum (sonst gilt das Aufnahmedatum der Fotos), das zu keinem Termin passt, liegt aber ein Termin des Projekts höchstens 3 Tage daneben (z. B. Ordner „fotos Ka 28.11“, Termin 2 am 27.11.), fragt FotoKit jetzt zuerst „Termin 2 war am 27.11.2026 – gehören die Fotos dazu?“. „Ja, Termin 2“ steht vorn und ordnet den Ordner diesem Termin zu – es entsteht kein neuer Termin (hervorgehoben, außer das Datum stammt aus dem Aufnahmedatum der Fotos selbst: dann kann es ebenso gut ein eigener Termin sein). Erst der zweite Knopf „Neuen Termin am 28.11.2026 anlegen“ legt einen an wie bisher. Liegen mehrere Termine so nah, gibt es je einen Knopf, der nächste zuerst. Vorher legte ein Klick auf „Anlegen“ den Termin sofort an, und neue Proben in LabelKit bekamen danach still dieses Datum. Neu ist außerdem ein ruhiger Hinweis auf der Kachel, wenn ein Foto einer Probe aus einem anderen Termin zugeordnet ist („P2 ist vom 18.11.2026 (Termin 1), das Foto gehört zu Termin 2“) – nur ein Hinweis, nichts wird gesperrt, nichts kommt in die PDF. Ein Projekt mit einem Ortstermin sieht aus wie bisher.'],
@@ -1020,7 +1021,7 @@ const kanonisch = v => JSON.stringify(v, (k, x) => x && typeof x === 'object' &&
 /** E2 (Audit Lauf 5): „extra“ ohne die beim Zuordnen gemerkte LabelKit-Beschreibung (lk) – die steht nicht in der Bilddoku. */
 const ohneLk = x => Object.fromEntries(Object.entries(x || {}).map(([n, v]) => { if (!v || typeof v !== 'object') return [n, v]; const { lk, ...r } = v; return [n, r]; }));
 /** E2: Form des Feldes „probeLabelKit“ je Bild ({"P4": "EG Küche Heizkörper"}); anders geformt bleibt es als unbekanntes Feld stehen. */
-function lkGueltig(v){ return !!v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).length > 0 && Object.entries(v).every(([k, t]) => /^P\d+$/.test(k) && typeof t === 'string' && t.length <= 500); }
+function lkGueltig(v){ return !!v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).length > 0 && Object.entries(v).every(([k, t]) => /^[PA]\d+$/.test(k) && typeof t === 'string' && t.length <= 500); }
 const dokuInhalt = d => kanonisch(DOKU_KINDS.map(k => k === 'discard' ? [...(d[k] || [])].sort() : k === 'extra' ? ohneLk(d[k]) : d[k] === undefined ? (k === 'order' ? [] : {}) : d[k]));
 /** Termin-Zuordnungen (je Ordner und je Foto) – sie bestimmen, welche Fotos in die Doku eines Termins gehören; „am“/„vorschlag“ zählen nicht. */
 const zuordnungInhalt = d => kanonisch([
@@ -3336,7 +3337,7 @@ function kachelZeigen(it, sp){
 function terminHinweis(it){
   if (it.discard || !LK.datei || !it.probe.trim() || !mehrereTermine()) return '';
   const ft = terminVon(it); if (!ft) return '';
-  const l = andererTerminProben(ft, fotoProben(it.probe, BK.map).filter(p => /^P\d+$/.test(p)), LK.datum);
+  const l = andererTerminProben(ft, fotoProben(it.probe, BK.map).filter(p => IST_NR.test(p)), LK.datum);
   if (!l.length) return '';
   const je = new Map(); for (const x of l){ const k = x.datum + '|' + x.termin.nr; if (!je.has(k)) je.set(k, { ...x, nrs: [] }); je.get(k).nrs.push(x.nr); }
   // „P2 ist vom 18.11.2026 (Termin 1)“, „P1 und P2 sind vom …“; mehrere Tage: „…, P4 vom …“
@@ -5611,8 +5612,12 @@ function openProblem(){
 const LAB_DIR = 'Laborergebnisse';
 const normProbe = s => {
   const t = String(s || '').trim(), m = /^(?:p|probe)?\s*-?\s*0*(\d+)\s*([a-z]?)$/i.exec(t);
-  return m ? 'P' + m[1] + m[2].toLowerCase() : t.toUpperCase();
+  if (m) return 'P' + m[1] + m[2].toLowerCase();
+  const a = /^(?:probe\s*)?a\s*-?\s*0*([1-9]\d*)$/i.exec(t);   // 2.10.0: eigene Asbest-Nummern (LabelKit 5.12.0) „A5“, „Probe A5“ → A5
+  return a ? 'A' + a[1] : t.toUpperCase();
 };
+/** 2.10.0: Probennummer aus LabelKit – „P5“ oder (eigene Asbest-Nummern, LabelKit 5.12.0) „A5“ */
+const IST_NR = /^[PA]\d+$/;
 /* Bohrkerne: Auf Fotos steht die Kern-ID (z. B. „EG-WZ-B-7“) oder Segment-ID („EG-WZ-B-7-T2“), im Laborbericht „Probe n“.
    Die Zuordnung kommt aus der LabelKit-Projektdatei dieses Projekts (lkWahl, Regel wie LabelKit 5.1): Kern-ID → alle analysierten
    Segmente, Segment-ID → genau dieses. Rückstellproben haben keinen Laborwert und zählen nicht. Gleiche Regel in PlanKit (annex.ts). */
@@ -5633,7 +5638,7 @@ function bohrkernNummern(daten){
 }
 /** Probe-Nr. eines Fotos → Probennummern; Bohrkern-IDs über die LabelKit-Zuordnung, Unbekanntes bleibt wie geschrieben. */
 const fotoProben = (text, bk) => [...new Set(String(text || '').split(/[,;\/]+/).map(x => x.trim()).filter(Boolean)
-  .flatMap(x => { const p = normProbe(x); return (!/^P\d+[a-z]?$/.test(p) && bk && bk.get(p)) || [p]; }))];
+  .flatMap(x => { const p = normProbe(x); return (!/^P\d+[a-z]?$/.test(p) && !(typeof LK !== 'undefined' && LK.asbestA && /^A\d+$/.test(p)) && bk && (bk.get(p) || bk.get(x.toUpperCase()))) || [p]; }))];
 const BK = { map: new Map(), datei: '' };
 /* Welche LabelKit-Datei gehört zum Projekt? Gleiche Regel wie LabelKit 5.1.0 (eigeneProjektdatei/projektdateienLesen) und PlanKit 2.1.0
    (Audit m1): eigen = Name (NFC, ohne Rand-Leerzeichen) beginnt mit der Projektnummer, danach keine Ziffer (auch alte Namen mit Datum).
@@ -5677,7 +5682,7 @@ async function lkWahl(dir, nr){
 function lkZeileZeigen(text){ const el = $('lkZeile'); if (!el) return; el.textContent = text || ''; el.hidden = !text; }
 async function loadBohrkernZuordnung(){
   const hatteHinweise = LK.storniert.size > 0 || !!LK.datei;   // Storno-, „nicht in LabelKit“- und Nummern-Hinweise des vorigen Projekts
-  BK.map = new Map(); BK.datei = ''; LK.proben = new Map(); LK.storniert = new Set(); LK.datei = ''; LK.nummern = new Set(); LK.fest = false; LK.aktiv = new Set(); LK.rueckstell = new Set(); LK.datum = new Map(); LK.ak = new Map();
+  BK.map = new Map(); BK.datei = ''; LK.proben = new Map(); LK.storniert = new Set(); LK.datei = ''; LK.nummern = new Set(); LK.fest = false; LK.aktiv = new Set(); LK.rueckstell = new Set(); LK.datum = new Map(); LK.ak = new Map(); LK.asbestA = false;
   // Ohne Projekt (direkt geöffneter Fotoordner): Hinweise aus dem vorigen Projekt gleich wegnehmen
   const proj = S.proj; if (!proj){ if (hatteHinweise) recompute(); return; }
   try{ await lkLesen(proj); } finally { if (S.proj === proj) recompute(); }   // Storno-Hinweise in den Zeilen auffrischen
@@ -5705,7 +5710,7 @@ async function lkLesen(proj){
     BK.map = bohrkernNummern(daten); BK.datei = w.datei.name;
     LK.storniert = new Set(); LK.proben = labelkitProben(daten, LK.storniert); LK.datei = w.datei.name;
     lkMerkenImSpeicher();   // E2
-  }catch(e){ if (S.proj === proj){ BK.map = new Map(); BK.datei = ''; LK.proben = new Map(); LK.storniert = new Set(); LK.datei = ''; LK.nummern = new Set(); LK.fest = false; LK.aktiv = new Set(); LK.rueckstell = new Set(); LK.datum = new Map(); LK.ak = new Map(); } }
+  }catch(e){ if (S.proj === proj){ BK.map = new Map(); BK.datei = ''; LK.proben = new Map(); LK.storniert = new Set(); LK.datei = ''; LK.nummern = new Set(); LK.fest = false; LK.aktiv = new Set(); LK.rueckstell = new Set(); LK.datum = new Map(); LK.ak = new Map(); LK.asbestA = false; } }
   finally{ if (S.proj === proj) lkZeileZeigen(zeile); }
 }
 /* ---------- Beschreibung schneller: Vorschläge ----------
@@ -5719,19 +5724,21 @@ async function lkLesen(proj){
       gezählt – ihre Nummer bleibt aber vergeben (zählt bei der fortlaufenden Nummerierung mit). Ist ein Foto noch so einer
       Probe zugeordnet (oder wird die Nummer von Hand eingetippt), zeigt die Zeile einen Hinweis; FotoKit ändert, benennt
       und verschiebt dabei nichts. Storno aufgehoben → die Probe wird beim nächsten Lesen der LabelKit-Datei wieder angeboten. */
-const LK = { proben: new Map(), storniert: new Set(), datei: '', nummern: new Set(), fest: false, aktiv: new Set(), rueckstell: new Set(), datum: new Map(), ak: new Map() };   // ak: 2.9.0 „Kennung|Einheit“ → Asbestproben aus AsbestKit   // datum: 2.7.2 (F8) P-Nummer → Probenahmedatum
+const LK = { proben: new Map(), storniert: new Set(), datei: '', nummern: new Set(), fest: false, aktiv: new Set(), rueckstell: new Set(), datum: new Map(), ak: new Map(), asbestA: false };   // asbestA: 2.10.0 eigene Asbest-Nummern A1, A2 … (LabelKit 5.12.0, asbestNummern "A")   // ak: 2.9.0 „Kennung|Einheit“ → Asbestproben aus AsbestKit   // datum: 2.7.2 (F8) P-Nummer → Probenahmedatum
 function labelkitProben(daten, storniert){
-  const out = new Map(), aktiv = new Set(); LK.nummern = new Set(); LK.fest = false; LK.rueckstell = new Set(); LK.datum = new Map(); LK.ak = new Map(); if (!daten || typeof daten !== 'object') return out;
+  const out = new Map(), aktiv = new Set(); LK.nummern = new Set(); LK.fest = false; LK.rueckstell = new Set(); LK.datum = new Map(); LK.ak = new Map(); LK.asbestA = false; if (!daten || typeof daten !== 'object') return out;
   const t = v => String(v == null ? '' : v).replace(/\s+/g, ' ').trim();
-  let nr = Number.isSafeInteger(+daten.probenStartNr) && +daten.probenStartNr > 0 ? +daten.probenStartNr : 1;
+  let nr = Number.isSafeInteger(+daten.probenStartNr) && +daten.probenStartNr > 0 ? +daten.probenStartNr : 1, aNr = 1;
+  LK.asbestA = daten.asbestNummern === 'A';   // 2.10.0: Asbest im eigenen Kreis A1, A2 … (zählt den P-Kreis nicht weiter)
   for (const [liste, teile] of [['proben', p => [p.z2, p.z3, p.z4]], ['chloridProben', p => [p.z2, p.z3, p.z4]], ['asbestProben', p => [p.z2, p.z3]], ['sonstigeProben', p => [p.z2, p.z3, p.z4]]]){
     for (const p of Array.isArray(daten[liste]) ? daten[liste] : []){
-      if (!p || typeof p !== 'object'){ nr++; continue; }
-      const n = Number.isSafeInteger(+p._nr) && +p._nr > 0 ? +p._nr : nr; nr = n + 1;
-      LK.nummern.add('P' + n); if (p.nrFest || p.storniert) LK.fest = true;   // Audit 2026-11 A4: vergebene Nummern, Nummern schon fest?
-      if (p.storniert){ if (storniert) storniert.add('P' + n); continue; }   // Nummer bleibt vergeben, Probe wird nicht angeboten
-      aktiv.add('P' + n);
-      if (typeof p.datum === 'string' && p.datum.trim()) LK.datum.set('P' + n, p.datum);   // 2.7.2 (F8): Probenahmedatum, wie LabelKit es schreibt (lkDatumIso liest beide Schreibweisen)
+      const kA = LK.asbestA && liste === 'asbestProben', v = kA ? 'A' : 'P';
+      if (!p || typeof p !== 'object'){ if (kA) aNr++; else nr++; continue; }
+      const n = Number.isSafeInteger(+p._nr) && +p._nr > 0 ? +p._nr : (kA ? aNr : nr); if (kA) aNr = n + 1; else nr = n + 1;
+      LK.nummern.add(v + n); if (p.nrFest || p.storniert) LK.fest = true;   // Audit 2026-11 A4: vergebene Nummern, Nummern schon fest?
+      if (p.storniert){ if (storniert) storniert.add(v + n); continue; }   // Nummer bleibt vergeben, Probe wird nicht angeboten
+      aktiv.add(v + n);
+      if (typeof p.datum === 'string' && p.datum.trim()) LK.datum.set(v + n, p.datum);   // 2.7.2 (F8): Probenahmedatum, wie LabelKit es schreibt (lkDatumIso liest beide Schreibweisen)
       // A18 (Codex): Rückstellproben (Bohrkern) bekommen kein Foto – gleiche Regel wie bohrkernNummern
       if (liste === 'sonstigeProben' && p.matrix === 'Bohrkern' && (String(p.bkStatus || '').trim().toUpperCase() === 'R' || String(p.notiz || '').trim() === BK_RUECKSTELL)) LK.rueckstell.add('P' + n);
       const text = teile(p).map(t).filter(Boolean).join(' ');
@@ -5739,10 +5746,10 @@ function labelkitProben(daten, storniert){
       if (liste === 'asbestProben' && p.asbestKit && typeof p.asbestKit === 'object' && typeof p.asbestKit.datei === 'string' && Number.isSafeInteger(+p.asbestKit.einheit)){
         const key = p.asbestKit.datei.trim().slice(-5).toLowerCase() + '|' + (+p.asbestKit.einheit);
         if (!LK.ak.has(key)) LK.ak.set(key, []);
-        LK.ak.get(key).push({ nr: 'P' + n, mp: +p.asbestKit.mp || 0, text: [p.z2, String(p.z3 == null ? '' : p.z3).replace(/\s*\(Mischprobe \d+\/\d+\)\s*$/, '')].map(t).filter(Boolean).join(' ') });
+        LK.ak.get(key).push({ nr: v + n, mp: +p.asbestKit.mp || 0, text: [p.z2, String(p.z3 == null ? '' : p.z3).replace(/\s*\(Mischprobe \d+\/\d+\)\s*$/, '')].map(t).filter(Boolean).join(' ') });
       }
       // text: gekürzt für Vorschläge; voll: ganzer Text für den Vergleich beim Zuordnen (E2, Codex: eine Änderung nach Zeichen 120 zählt auch)
-      if (text) out.set('P' + n, { text: text.slice(0, 120), voll: text.slice(0, 500), raum: t(p.z2) });
+      if (text) out.set(v + n, { text: text.slice(0, 120), voll: text.slice(0, 500), raum: t(p.z2) });
     }
   }
   if (storniert) for (const k of aktiv) storniert.delete(k);   // gleiche Nummer auch als gültige Probe: kein Storno-Hinweis
@@ -5756,7 +5763,7 @@ function labelkitProben(daten, storniert){
 const unbekannteProben = text => {
   if (!LK.datei) return [];
   const bk = new Set([].concat(...BK.map.values()));
-  return fotoProben(text, BK.map).filter(p => /^P\d+$/.test(p) && !LK.nummern.has(p) && !bk.has(p));
+  return fotoProben(text, BK.map).filter(p => (/^P\d+$/.test(p) || (LK.asbestA && /^A\d+$/.test(p))) && !LK.nummern.has(p) && !bk.has(p));
 };
 /** Audit 2026-11 A4: Zeile, solange in LabelKit noch keine Nummer fest ist und Fotos Proben zugeordnet sind – nur Hinweis, keine Sperre. */
 function nrZeileZeigen(){
@@ -5778,7 +5785,7 @@ function nrZeileZeigen(){
 /** Vergleich wie ein Mensch liest: Leerraum, Groß-/Kleinschreibung und Unicode-Form zählen nicht. */
 const lkSchluessel = t => String(t || '').normalize('NFC').replace(/\s+/g, ' ').trim().toLocaleLowerCase('de');
 /** P-Nummern, die im Feld „Gehört zu Probe“ stehen (Bohrkern-IDs nicht: die kommen aus LabelKit selbst und verschieben sich nicht). */
-const lkNummern = text => fotoProben(text).filter(p => /^P\d+$/.test(p));
+const lkNummern = text => fotoProben(text).filter(p => IST_NR.test(p));
 /** Gemerkte Texte nachführen: Nummern, die nicht mehr dastehen, fallen weg; neue bekommen den aktuellen LabelKit-Text.
     Ein schon gemerkter Text bleibt – genau der ist der Vergleich. true = geändert. */
 function lkMerken(it){
@@ -5900,7 +5907,7 @@ function vorschlagKandidaten(it){
 function vorschlagFuer(it, getippt){
   const g = getippt.normalize('NFC'), k = g.toLocaleLowerCase('de').trim();
   if (k.length < 2) return '';
-  const nr = /^p\d+[a-z]?$/i.test(g.trim()) ? normProbe(g) : '';
+  const nr = /^[pa]\d+[a-z]?$/i.test(g.trim()) ? normProbe(g) : '';
   if (nr && LK.proben.has(nr)) return g.trim() + ' ' + LK.proben.get(nr).text;
   for (const v of vorschlagKandidaten(it)) if (v.length > g.length && v.toLocaleLowerCase('de').startsWith(g.toLocaleLowerCase('de'))) return g + v.slice(g.length);
   return '';
@@ -5908,7 +5915,7 @@ function vorschlagFuer(it, getippt){
 /** Beschreibung beginnt mit einer bekannten LabelKit-Probe und Probe-Nr. ist leer → Nummer ins Feld Probe-Nr., Rest bleibt Beschreibung. */
 function probeAusBeschreibung(it){
   if (!cfg.probe || it.discard || (it.probe || '').trim()) return false;
-  const m = /^\s*(p\d+[a-z]?)\s+(\S[\s\S]*)$/i.exec(it.desc || ''); if (!m) return false;
+  const m = /^\s*([pa]\d+[a-z]?)\s+(\S[\s\S]*)$/i.exec(it.desc || ''); if (!m) return false;
   const nr = normProbe(m[1]); if (!LK.proben.has(nr)) return false;
   it.probe = nr; it.desc = m[2].trim();
   if (S.view[S.focus] === it){ $('fProbe').value = it.probe; $('fDesc').value = it.desc; }
@@ -6109,7 +6116,7 @@ function labTables(rep, o){
   }
   const known = new Set(rep.proben.map(p => p.label));
   for (const [pn, ns] of photos) if (!known.has(pn)) warn.push(`Probe-Nr. ${pn} (Bild ${ns.join(', ')}) kommt im Prüfbericht nicht vor.` +
-    (/^P\d/.test(pn) ? '' : BK.datei ? ` Als Bohrkern-ID in LabelKit (${BK.datei}) nicht gefunden.` : ' Bohrkern-IDs werden über die LabelKit-Datei in „Laboraufträge“ zugeordnet – dort liegt keine.'));
+    (/^[PA]\d/.test(pn) ? '' : BK.datei ? ` Als Bohrkern-ID in LabelKit (${BK.datei}) nicht gefunden.` : ' Bohrkern-IDs werden über die LabelKit-Datei in „Laboraufträge“ zugeordnet – dort liegt keine.'));
   const tables = [], noPhoto = [];
   let tno = +o.startNr || 1;
   for (const g of groups.values()){
@@ -6235,7 +6242,7 @@ function ergebnisAlsRep(text, quelle){
     if (area && !pr.flaeche) pr.flaeche = `${area.result} ${area.unit}`.trim();
     for (const l of lines) if (l !== area && !pr.lines.some(x => x.param === l.param && x.unit === l.unit)) pr.lines.push({ ...l, order: pr.lines.length });
   }
-  const zahl = l => { const m = /^P(\d+)/.exec(l); return m ? +m[1] : 1e9; };
+  const zahl = l => { const m = /^([PA])(\d+)/.exec(l); return m ? +m[2] + (m[1] === 'A' ? 1e6 : 0) : 1e9; };   // 2.10.0: P vor A
   const proben = [...nachLabel.values()].sort((a, b) => zahl(a.label) - zahl(b.label) || a.label.localeCompare(b.label));
   proben.forEach((p, i) => { p.order = i + 1; });
   if (!proben.length) throw new Error('In ResultKit wurden noch keine Proben mit Messwerten übernommen.');

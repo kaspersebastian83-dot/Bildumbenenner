@@ -2,11 +2,19 @@
 
 Projektfotos beschreiben, sortieren und umbenennen – und daraus eine Bilddokumentation als PDF (oder ein ZIP für eine KI) erstellen.
 
-**App öffnen:** https://kaspersebastian83-dot.github.io/Bildumbenenner/ · aktuelle Version **2.9.0** (Änderungen in der App unter der Versionsnummer) · Schritt für Schritt im [Handbuch](https://kaspersebastian83-dot.github.io/aidkit/#app-fotokit)
+**App öffnen:** https://kaspersebastian83-dot.github.io/Bildumbenenner/ · aktuelle Version **2.10.0** (Änderungen in der App unter der Versionsnummer) · Schritt für Schritt im [Handbuch](https://kaspersebastian83-dot.github.io/aidkit/#app-fotokit)
 
 Schritt ② der Büro-App-Suite **Spektron** (Projektzentrale, LabelKit, FotoKit, PlanKit, BelegKit, SpesenKit; Übersicht im [README der Projektzentrale](https://github.com/kaspersebastian83-dot/Projektzentrale#readme)).
 
 Die Webadresse, die Projektdatei `_Bildumbenenner.json` und die gespeicherten Einstellungen behalten den alten Namen – so funktionieren bestehende Projekte, Lesezeichen und installierte Apps weiter. Die aktuelle Version steht oben links in der blauen Kopfzeile (Klick darauf: Änderungen, Problem melden). Daneben öffnet „? Kurzanleitung“ (oder F1) die Kurzanleitung – auch zum Ausdrucken.
+
+## Neu in 2.10.0 · 15.12.2026 – eigene Asbest-Nummern A1, A2 …
+
+LabelKit 5.12.0 kann die Asbestproben eines Projekts in einem eigenen Kreis führen (`asbestNummern: "A"` oben in der Datei). FotoKit liest
+sie dann als `A1`, `A2` … (`labelkitProben`, `LK.asbestA`), `normProbe` macht aus „A5“/„Probe A5“ den Schlüssel `A5`, und alle Prüfungen,
+die bisher nur `P<n>` kannten (unbekannte/stornierte Nummer, gemerkter LabelKit-Text `probeLabelKit`, Vorschlag, anderer Termin,
+Ergebnistabelle), nehmen `A<n>` mit. Eine Bohrkern-ID „A1“ bleibt Bohrkern, solange LabelKit keine A-Nummern hat. Test:
+`node tests/asbest-nummern.cjs`. Ohne das Feld alles wie bisher.
 
 ## Neu in 2.9.0 · 15.12.2026 – Fotos aus AsbestKit zuordnen
 
