@@ -2,11 +2,18 @@
 
 Projektfotos beschreiben, sortieren und umbenennen – und daraus eine Bilddokumentation als PDF (oder ein ZIP für eine KI) erstellen.
 
-**App öffnen:** https://kaspersebastian83-dot.github.io/Bildumbenenner/ · aktuelle Version **2.8.0** (Änderungen in der App unter der Versionsnummer) · Schritt für Schritt im [Handbuch](https://kaspersebastian83-dot.github.io/aidkit/#app-fotokit)
+**App öffnen:** https://kaspersebastian83-dot.github.io/Bildumbenenner/ · aktuelle Version **2.9.0** (Änderungen in der App unter der Versionsnummer) · Schritt für Schritt im [Handbuch](https://kaspersebastian83-dot.github.io/aidkit/#app-fotokit)
 
 Schritt ② der Büro-App-Suite **Spektron** (Projektzentrale, LabelKit, FotoKit, PlanKit, BelegKit, SpesenKit; Übersicht im [README der Projektzentrale](https://github.com/kaspersebastian83-dot/Projektzentrale#readme)).
 
 Die Webadresse, die Projektdatei `_Bildumbenenner.json` und die gespeicherten Einstellungen behalten den alten Namen – so funktionieren bestehende Projekte, Lesezeichen und installierte Apps weiter. Die aktuelle Version steht oben links in der blauen Kopfzeile (Klick darauf: Änderungen, Problem melden). Daneben öffnet „? Kurzanleitung“ (oder F1) die Kurzanleitung – auch zum Ausdrucken.
+
+## Neu in 2.9.0 · 15.12.2026 – Fotos aus AsbestKit zuordnen
+
+Wunsch Dr. S: In AsbestKit „Vor Ort“ direkt fotografieren, die Fotos sollen automatisch der Probe zugeordnet werden. Entscheidung 15.12.2026: AsbestKit 1.14.0 nimmt die Fotos auf, FotoKit ordnet sie zu.
+- **Erkennen:** AsbestKit nennt seine Fotos `<Projekt-Nr>_AsbestKit_<Kennung>_E<Einheit>_Foto_<NN>.jpg` (Kennung = letzte 5 Zeichen der `id` der Übergabedatei). LabelKit merkt sich bei „Aus AsbestKit übernehmen“ je Asbestprobe `asbestKit = {datei, einheit, mp, von}`. FotoKit liest daraus beim Lesen der LabelKit-Datei, welche Proben zu „Kennung + Einheit“ gehören (`LK.ak`); stornierte Proben zählen nicht.
+- **Zeile über den Fotos** (`#akZeile`): „📷 n Fotos aus AsbestKit gehören zu den Proben P1, P2 und P3 in LabelKit.“ mit **„Beschreibung und Probe übernehmen“**. Erst der Klick trägt ein: Beschreibung = Raum und Bauteil aus LabelKit (ohne „(Mischprobe 1/3)“), Probe-Nr. = alle Mischproben der Einheit („P2, P3“). Nur leere Felder werden gefüllt, Eingetragenes bleibt; wie sonst merkt sich FotoKit dabei den LabelKit-Text (E2). Wird ein Feld später geleert, erscheint die Zeile wieder. Im geschützten Modus keine Zeile.
+- Projektdatei, PDF und ZIP unverändert. Test: `tests/asbestkit-fotos-browser.cjs` (CI).
 
 ## Neu in 2.8.0 · 09.12.2026 – Fotos groß ansehen (Vollbild zum Blättern und Zoomen, Kachelgröße)
 
