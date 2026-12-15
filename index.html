@@ -283,6 +283,9 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-b
 #ordnerZeile[hidden]{display:none}
 #lkAndersZeile{padding:10px 16px;border-bottom:1px solid var(--line);font-size:13px;background:color-mix(in srgb,var(--warn) 18%,var(--panel))}
 #lkAndersZeile[hidden]{display:none}
+/* 2.9.0: Fotos aus AsbestKit */
+#akZeile{padding:8px 16px;border-bottom:1px solid var(--line);font-size:13px;background:color-mix(in srgb,var(--sp-app) 10%,var(--panel));display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#akZeile[hidden]{display:none}
 #ohneFoto{font-size:13px;color:var(--muted);padding:2px 0 6px}
 #ohneFoto[hidden]{display:none}
 .lk-stimmt{margin-top:6px;font:inherit;font-size:12px;font-weight:600;padding:3px 10px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--sp-text,inherit);cursor:pointer}
@@ -418,6 +421,7 @@ body{font-family:var(--sp-font);background:var(--sp-bg);color:var(--sp-text)}
 <div id="lkZeile" role="status" hidden></div>
 <div id="nrZeile" role="status" hidden></div>
 <div id="lkAndersZeile" role="status" hidden></div>
+<div id="akZeile" role="status" hidden><span></span> <button type="button" class="sp-knopf sp-knopf-app" id="bAkUebernehmen">Beschreibung und Probe übernehmen</button></div>
 <div id="ordnerZeile" role="status" hidden></div>
 
 <div id="empty">
@@ -599,11 +603,12 @@ body{font-family:var(--sp-font);background:var(--sp-bg);color:var(--sp-text)}
 
 /* ---------- version ---------- */
 const APP_NAME = 'FotoKit';   // display name (technical names – web address, _Bildumbenenner.json, storage keys – stay „Bildumbenenner“)
-const APP_VERSION = '2.8.0';
+const APP_VERSION = '2.9.0';
 // Generated from this HTML's bytes with the build value normalized; no project format change.
 const APP_BUILD = 'sha256:48d95fceba8b8cd8e4eabbfbf3b9c0e89aa6b10df4d4938a71c642ec76677b55';
 const APP_DATE = '2026-12-09';
 const CHANGELOG = [
+  ['2.9.0', '15.12.2026', 'Fotos aus AsbestKit zuordnen: Fotos, die in AsbestKit „Vor Ort“ aufgenommen wurden, heißen z. B. „99.9002_AsbestKit_ab12c_E3_Foto_01.jpg“ und kommen mit der Probenahme-Datei in den Ordner Fotos. Hat LabelKit die Probenahme übernommen, erkennt FotoKit, zu welchen Asbestproben das Foto gehört. Über den Fotos steht dann „n Fotos aus AsbestKit gehören zu Proben in LabelKit“ mit „Beschreibung und Probe übernehmen“: Ein Klick trägt bei diesen Fotos die Beschreibung (Raum, Bauteil) und die Probe-Nr. (z. B. „P3, P4“) ein – nur in leere Felder, Eingetragenes bleibt. Ohne den Klick ändert FotoKit nichts.'],
   ['2.8.0', '09.12.2026', 'Fotos groß ansehen: Jede Kachel hat unten rechts einen Knopf ⛶ (oder Doppelklick, Taste V). Er öffnet das Foto im Vollbild in voller Auflösung – der Projektordner muss nicht mehr nebenher offen sein. Im Vollbild blättert man mit ‹ › oder den Pfeiltasten durch die Fotos; ein Klick ins Foto, das Mausrad oder + / − zoomt hinein (bis 400 %, „100 %“ = Originalgröße), Ziehen verschiebt den Ausschnitt, „Einpassen“ zeigt wieder das ganze Foto. Oben stehen Bildnummer, Beschreibung, Probe und Raum; unten „Drehen“ und „in der Doku“ – beides wirkt wie in der Fotokarte. Esc, „Schließen“ oder ein Klick neben das Foto schließt. Neu über den Fotos: „Kacheln: Klein · Mittel · Groß“ – Groß zeigt die Fotos etwa doppelt so groß; der Browser merkt sich die Wahl. Die Vorschaubilder sind dafür schärfer gerechnet. An Projektdatei, PDF und ZIP ändert sich nichts.'],
   ['2.7.2', '03.12.2026', 'Ortstermin knapp daneben: Steht im Ordnernamen ein Datum (sonst gilt das Aufnahmedatum der Fotos), das zu keinem Termin passt, liegt aber ein Termin des Projekts höchstens 3 Tage daneben (z. B. Ordner „fotos Ka 28.11“, Termin 2 am 27.11.), fragt FotoKit jetzt zuerst „Termin 2 war am 27.11.2026 – gehören die Fotos dazu?“. „Ja, Termin 2“ steht vorn und ordnet den Ordner diesem Termin zu – es entsteht kein neuer Termin (hervorgehoben, außer das Datum stammt aus dem Aufnahmedatum der Fotos selbst: dann kann es ebenso gut ein eigener Termin sein). Erst der zweite Knopf „Neuen Termin am 28.11.2026 anlegen“ legt einen an wie bisher. Liegen mehrere Termine so nah, gibt es je einen Knopf, der nächste zuerst. Vorher legte ein Klick auf „Anlegen“ den Termin sofort an, und neue Proben in LabelKit bekamen danach still dieses Datum. Neu ist außerdem ein ruhiger Hinweis auf der Kachel, wenn ein Foto einer Probe aus einem anderen Termin zugeordnet ist („P2 ist vom 18.11.2026 (Termin 1), das Foto gehört zu Termin 2“) – nur ein Hinweis, nichts wird gesperrt, nichts kommt in die PDF. Ein Projekt mit einem Ortstermin sieht aus wie bisher.'],
   ['2.7.1', '30.11.2026', 'Durchsicht: Die Zwischenzeile „Abschnitt · n Fotos“ zählt jetzt nur die Fotos dieses Ordners – vorher lief sie über die Ordnerzeile hinweg (z. B. „ohne Abschnitt · 5 Fotos“ über einem Ordner mit 4 Fotos), und der nächste Ordner bekam keine eigene Zeile. „Gesicherte Eingaben“ zeigen Datum und Uhrzeit deutsch (30.11.2026, 12:45) statt im Computerformat. „Jetzt einlesen“ (nachgereichte Fotos) bestätigt jetzt, wie viele Fotos dazugekommen sind, und sagt, in welchem Abschnitt sie gelandet sind – sie stehen am Ende ihres Ordners und erben dessen letzten Abschnitt; mit „Erstes davon zeigen“. Klarere Texte unten in der Fußzeile („Alles bereit – Eingaben werden laufend gesichert“, „Speichern ins Projekt läuft …“, „Projekt gespeichert ✓“) und bei „Gesicherte Eingaben“. Das ZIP für die KI nennt bei mehreren Ortsterminen zusätzlich „Weitere Termine“ – es enthält die Fotos aller Termine, stand aber nur mit Termin 1 in den Projektdaten. Dateiformat unverändert.'],
@@ -3276,7 +3281,7 @@ function recompute(){
   abschnitteZeichnen(secs.size > 0);
   ordnerZeichnen(); terminWahlZeigen();   // 2.7.0: Kopfzeile je Ordner, Auswahl des Termins
   nrZeileZeigen();   // Audit 2026-11 A4
-  lkAndersZeileZeigen(); ohneFotoZeigen();   // Audit 2026-11 Lauf 5: E2, A18
+  lkAndersZeileZeigen(); ohneFotoZeigen(); akZeileZeigen();   // Audit 2026-11 Lauf 5: E2, A18; 2.9.0 AsbestKit
   const ohne = S.view.filter(it => !it.discard && !it.desc.trim()).length, drin = S.view.length - discarded;
   const ohneTermin = mehrereTermine() ? S.view.filter(it => !terminVon(it)).length : 0;
   const teile = [];
@@ -3358,6 +3363,7 @@ function abschnitteZeichnen(an){
   }
 }
 $('bLkStimmt').addEventListener('click', () => lkBestaetigen(S.cur));   // E2
+$('bAkUebernehmen').addEventListener('click', akUebernehmen);   // 2.9.0
 $('stats').addEventListener('click', e => {
   if (!e.target.closest('#btnOhne')) return;
   const n = S.view.length;
@@ -5671,7 +5677,7 @@ async function lkWahl(dir, nr){
 function lkZeileZeigen(text){ const el = $('lkZeile'); if (!el) return; el.textContent = text || ''; el.hidden = !text; }
 async function loadBohrkernZuordnung(){
   const hatteHinweise = LK.storniert.size > 0 || !!LK.datei;   // Storno-, „nicht in LabelKit“- und Nummern-Hinweise des vorigen Projekts
-  BK.map = new Map(); BK.datei = ''; LK.proben = new Map(); LK.storniert = new Set(); LK.datei = ''; LK.nummern = new Set(); LK.fest = false; LK.aktiv = new Set(); LK.rueckstell = new Set(); LK.datum = new Map();
+  BK.map = new Map(); BK.datei = ''; LK.proben = new Map(); LK.storniert = new Set(); LK.datei = ''; LK.nummern = new Set(); LK.fest = false; LK.aktiv = new Set(); LK.rueckstell = new Set(); LK.datum = new Map(); LK.ak = new Map();
   // Ohne Projekt (direkt geöffneter Fotoordner): Hinweise aus dem vorigen Projekt gleich wegnehmen
   const proj = S.proj; if (!proj){ if (hatteHinweise) recompute(); return; }
   try{ await lkLesen(proj); } finally { if (S.proj === proj) recompute(); }   // Storno-Hinweise in den Zeilen auffrischen
@@ -5699,7 +5705,7 @@ async function lkLesen(proj){
     BK.map = bohrkernNummern(daten); BK.datei = w.datei.name;
     LK.storniert = new Set(); LK.proben = labelkitProben(daten, LK.storniert); LK.datei = w.datei.name;
     lkMerkenImSpeicher();   // E2
-  }catch(e){ if (S.proj === proj){ BK.map = new Map(); BK.datei = ''; LK.proben = new Map(); LK.storniert = new Set(); LK.datei = ''; LK.nummern = new Set(); LK.fest = false; LK.aktiv = new Set(); LK.rueckstell = new Set(); LK.datum = new Map(); } }
+  }catch(e){ if (S.proj === proj){ BK.map = new Map(); BK.datei = ''; LK.proben = new Map(); LK.storniert = new Set(); LK.datei = ''; LK.nummern = new Set(); LK.fest = false; LK.aktiv = new Set(); LK.rueckstell = new Set(); LK.datum = new Map(); LK.ak = new Map(); } }
   finally{ if (S.proj === proj) lkZeileZeigen(zeile); }
 }
 /* ---------- Beschreibung schneller: Vorschläge ----------
@@ -5713,9 +5719,9 @@ async function lkLesen(proj){
       gezählt – ihre Nummer bleibt aber vergeben (zählt bei der fortlaufenden Nummerierung mit). Ist ein Foto noch so einer
       Probe zugeordnet (oder wird die Nummer von Hand eingetippt), zeigt die Zeile einen Hinweis; FotoKit ändert, benennt
       und verschiebt dabei nichts. Storno aufgehoben → die Probe wird beim nächsten Lesen der LabelKit-Datei wieder angeboten. */
-const LK = { proben: new Map(), storniert: new Set(), datei: '', nummern: new Set(), fest: false, aktiv: new Set(), rueckstell: new Set(), datum: new Map() };   // datum: 2.7.2 (F8) P-Nummer → Probenahmedatum
+const LK = { proben: new Map(), storniert: new Set(), datei: '', nummern: new Set(), fest: false, aktiv: new Set(), rueckstell: new Set(), datum: new Map(), ak: new Map() };   // ak: 2.9.0 „Kennung|Einheit“ → Asbestproben aus AsbestKit   // datum: 2.7.2 (F8) P-Nummer → Probenahmedatum
 function labelkitProben(daten, storniert){
-  const out = new Map(), aktiv = new Set(); LK.nummern = new Set(); LK.fest = false; LK.rueckstell = new Set(); LK.datum = new Map(); if (!daten || typeof daten !== 'object') return out;
+  const out = new Map(), aktiv = new Set(); LK.nummern = new Set(); LK.fest = false; LK.rueckstell = new Set(); LK.datum = new Map(); LK.ak = new Map(); if (!daten || typeof daten !== 'object') return out;
   const t = v => String(v == null ? '' : v).replace(/\s+/g, ' ').trim();
   let nr = Number.isSafeInteger(+daten.probenStartNr) && +daten.probenStartNr > 0 ? +daten.probenStartNr : 1;
   for (const [liste, teile] of [['proben', p => [p.z2, p.z3, p.z4]], ['chloridProben', p => [p.z2, p.z3, p.z4]], ['asbestProben', p => [p.z2, p.z3]], ['sonstigeProben', p => [p.z2, p.z3, p.z4]]]){
@@ -5729,6 +5735,12 @@ function labelkitProben(daten, storniert){
       // A18 (Codex): Rückstellproben (Bohrkern) bekommen kein Foto – gleiche Regel wie bohrkernNummern
       if (liste === 'sonstigeProben' && p.matrix === 'Bohrkern' && (String(p.bkStatus || '').trim().toUpperCase() === 'R' || String(p.notiz || '').trim() === BK_RUECKSTELL)) LK.rueckstell.add('P' + n);
       const text = teile(p).map(t).filter(Boolean).join(' ');
+      // 2.9.0: Asbestprobe aus AsbestKit (LabelKit 5.9: asbestKit = {datei: id der Übergabedatei, einheit, mp, von}) – für Fotos aus AsbestKit
+      if (liste === 'asbestProben' && p.asbestKit && typeof p.asbestKit === 'object' && typeof p.asbestKit.datei === 'string' && Number.isSafeInteger(+p.asbestKit.einheit)){
+        const key = p.asbestKit.datei.trim().slice(-5).toLowerCase() + '|' + (+p.asbestKit.einheit);
+        if (!LK.ak.has(key)) LK.ak.set(key, []);
+        LK.ak.get(key).push({ nr: 'P' + n, mp: +p.asbestKit.mp || 0, text: [p.z2, String(p.z3 == null ? '' : p.z3).replace(/\s*\(Mischprobe \d+\/\d+\)\s*$/, '')].map(t).filter(Boolean).join(' ') });
+      }
       // text: gekürzt für Vorschläge; voll: ganzer Text für den Vergleich beim Zuordnen (E2, Codex: eine Änderung nach Zeichen 120 zählt auch)
       if (text) out.set('P' + n, { text: text.slice(0, 120), voll: text.slice(0, 500), raum: t(p.z2) });
     }
@@ -5820,6 +5832,38 @@ function ohneFotoProben(){
   if (!aktiv.some(it => it.probe.trim())) return [];
   const mit = new Set(aktiv.flatMap(it => fotoProben(it.probe, BK.map)));
   return [...LK.aktiv].filter(p => !mit.has(p) && !LK.rueckstell.has(p)).sort((a, b) => a.localeCompare(b, 'de', { numeric: true }));
+}
+/* 2.9.0 Fotos aus AsbestKit (Wunsch Dr. S 15.12.2026): AsbestKit 1.14.0 nennt seine Fotos <Nr>_AsbestKit_<Kennung>_E<Einheit>_Foto_<NN>.<Endung>,
+   Kennung = letzte 5 Zeichen der id der Übergabedatei. LabelKit merkt sich diese id je übernommener Asbestprobe (asbestKit.datei/einheit).
+   FotoKit schlägt daraus Beschreibung (Raum, Bauteil – ohne „(Mischprobe 1/3)“) und Probe-Nr. (alle nicht stornierten Mischproben der Einheit) vor.
+   Übernommen wird nur mit Klick und nur in leere Felder – wie überall in FotoKit ändert nichts eine Zuordnung von selbst. */
+const AK_FOTO = /_AsbestKit_([a-z0-9]{5})_E(\d+)_Foto_\d+\.[a-z0-9]+$/i;
+function akVorschlag(it){
+  if (!it || it.discard || !LK.datei || !LK.ak || !LK.ak.size) return null;
+  const m = AK_FOTO.exec(String(it.name || '').normalize('NFC')); if (!m) return null;
+  const l = (LK.ak.get(m[1].toLowerCase() + '|' + (+m[2])) || []).slice().sort((a, b) => a.mp - b.mp || a.nr.localeCompare(b.nr, 'de', { numeric: true }));
+  if (!l.length) return null;
+  return { probe: l.map(x => x.nr).join(', '), desc: l[0].text };
+}
+const akOffen = () => S.proj && !P.readOnly ? (S.items || []).filter(it => { const v = akVorschlag(it); return v && ((!it.desc.trim() && v.desc) || !it.probe.trim()); }) : [];
+function akZeileZeigen(){
+  const el = $('akZeile'); if (!el) return;
+  const o = akOffen(), nrs = [...new Set(o.flatMap(it => fotoProben(akVorschlag(it).probe)))].sort((a, b) => a.localeCompare(b, 'de', { numeric: true }));
+  const t = o.length ? `📷 ${o.length === 1 ? '1 Foto' : o.length + ' Fotos'} aus AsbestKit ${o.length === 1 ? 'gehört' : 'gehören'} zu ${nrs.length === 1 ? 'Probe ' + nrs[0] : 'den Proben ' + undListe(nrs.slice(0, 8)) + (nrs.length > 8 ? ' …' : '')} in LabelKit.` : '';
+  const sp = el.querySelector('span'); if (sp.textContent !== t) sp.textContent = t;
+  el.hidden = !t;
+}
+function akUebernehmen(){
+  if (P.readOnly) return;
+  let n = 0;
+  for (const it of akOffen()){
+    const v = akVorschlag(it);
+    if (!it.desc.trim() && v.desc){ it.desc = v.desc; n++; }
+    if (!it.probe.trim()){ it.probe = v.probe; n++; }
+  }
+  if (!n) return;
+  const f = S.view[S.focus]; if (f){ $('fProbe').value = f.probe; $('fDesc').value = f.desc; }
+  recompute(); saveDrafts(); saveExtra(); updatePreviewMeta();
 }
 function ohneFotoZeigen(){
   const el = $('ohneFoto'); if (!el) return;
