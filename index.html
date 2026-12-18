@@ -626,7 +626,7 @@ body{font-family:var(--sp-font);background:var(--sp-bg);color:var(--sp-text)}
 const APP_NAME = 'FotoKit';   // display name (technical names – web address, _Bildumbenenner.json, storage keys – stay „Bildumbenenner“)
 const APP_VERSION = '2.11.0';
 // Generated from this HTML's bytes with the build value normalized; no project format change.
-const APP_BUILD = 'sha256:c5db48e4cd81177ee7f4de609792d4017ce31df37e1e8fd3c9df1370555f89af';
+const APP_BUILD = 'sha256:411d45d4e76e72e937a8bae76d28596cd312482f429df75c602f516f925b1748';
 const APP_DATE = '2026-12-18';
 const CHANGELOG = [
   ['2.11.0', '18.12.2026', 'Fotos vom Handy: Neu gibt es die Handy-App „FotoKit Vor Ort“ (dieselbe Adresse, Seite vorort.html). Dort fotografiert man, tippt gleich danach Raum und Beschreibung ein (oder diktiert sie), auf Wunsch die Probe-Nr., und sichert alles als eine ZIP-Datei – z. B. in OneDrive. Am PC in FotoKit: „Mehr …“ › „Fotos vom Handy einlesen …“ und die ZIP wählen. FotoKit prüft die Projekt-Nr., zeigt die Fotos vorher an und legt sie in Originalgröße in einen eigenen Unterordner von „Fotos“ (z. B. „Handy 18.12.2026“, je Aufnahmetag) – dort bleiben sie liegen. Beschreibung und Probe-Nr. stehen danach schon an den Kacheln; eingetragen wird nur in leere Felder. Dieselbe ZIP noch einmal einlesen legt keine Fotos doppelt an.'],
@@ -5975,23 +5975,35 @@ async function handyPlan(file){
     fotos.push({ e, datei, ordner: handyOrdner(f.aufgenommen), text: handyText(f), probe: String(f.probe == null ? '' : f.probe).trim() });
   }
   if (!fotos.length) throw new Error(fehlt.length ? 'Die Fotos fehlen in der ZIP – wurde sie ganz heruntergeladen?' : 'In der ZIP sind keine Fotos.');
-  // schon da? (gleicher Name, gleiche Größe im Zielordner) – gleicher Name, andere Größe: neuer Name „…_2.jpg“
+  /* schon im Projekt? Nach dem Inhalt, nicht nach dem Namen (Codex #101): gleiche Größe → SHA-256 vergleichen, über alle Fotos der Liste –
+     auch wenn eines inzwischen umbenannt ist; ein in FotoKit umgewandeltes iPhone-Foto über die Prüfsumme seines Originals (heic.sha256).
+     Neue Fotos mit einem Namen, den es im Zielordner schon gibt: „…_2.jpg“. */
+  const nachGroesse = new Map();
+  for (const it of S.items || []) if (it.handle && Number.isFinite(it.size)){ if (!nachGroesse.has(it.size)) nachGroesse.set(it.size, []); nachGroesse.get(it.size).push(it); }
+  const nachHeic = new Map(Object.entries((P.data && P.data.imageExtensions) || {}).filter(([, v]) => v && v.heic && typeof v.heic.sha256 === 'string').map(([n, v]) => [v.heic.sha256, n]));
+  const hashVon = new Map(), itemHash = async it => { if (!hashVon.has(it)) hashVon.set(it, (async () => { try{ return await sha256(await (await it.handle.getFile()).arrayBuffer()); }catch(e){ return ''; } })()); return hashVon.get(it); };
+  for (const f of fotos){
+    const kand = nachGroesse.get(f.e.groesse) || [], heic = /\.hei[cf]$/i.test(f.datei);
+    if (!kand.length && !(heic && nachHeic.size)) continue;
+    const h = await sha256(await (await zipEintrag(file, f.e)).arrayBuffer());
+    for (const it of kand) if (await itemHash(it) === h){ f.schonDa = true; f.vorhanden = it.name; break; }
+    if (!f.schonDa && heic && nachHeic.has(h)){ f.schonDa = true; f.vorhanden = nachHeic.get(h); }
+  }
   const ordnerDa = new Map();
-  for (const o of new Set(fotos.map(f => f.ordner))){
-    const namen = new Map();
-    try{ const h = await S.dir.getDirectoryHandle(o); for await (const x of h.values()) if (x.kind === 'file') namen.set(x.name.normalize('NFC'), x); }catch(e){}
+  for (const o of new Set(fotos.filter(f => !f.schonDa).map(f => f.ordner))){
+    const namen = new Set();
+    try{ const h = await S.dir.getDirectoryHandle(o); for await (const x of h.values()) namen.add(x.name.normalize('NFC')); }catch(e){}
     ordnerDa.set(o, namen);
   }
   for (const f of fotos){
-    const da = ordnerDa.get(f.ordner), h = da.get(f.datei);
-    if (h){
-      let groesse = -1; try{ groesse = (await h.getFile()).size; }catch(e){}
-      if (groesse === f.e.groesse){ f.schonDa = true; continue; }
+    if (f.schonDa) continue;
+    const da = ordnerDa.get(f.ordner);
+    if (da.has(f.datei)){
       const p = f.datei.lastIndexOf('.'), stamm = f.datei.slice(0, p), end = f.datei.slice(p);
       let i = 2; while (da.has(`${stamm}_${i}${end}`.normalize('NFC'))) i++;
       f.datei = `${stamm}_${i}${end}`;
     }
-    da.set(f.datei.normalize('NFC'), null);
+    da.add(f.datei.normalize('NFC'));
   }
   return { file, d, zipNr, projNr, fotos, fehlt };
 }
@@ -6009,7 +6021,7 @@ function handyDialog(plan){
   if (schon) z.push(`<div class="hz-info">${schon === plan.fotos.length ? 'Alle Fotos sind' : schon + ' Foto' + (schon === 1 ? ' ist' : 's sind')} schon im Projekt – sie werden nicht noch einmal angelegt${schon === plan.fotos.length ? '; leere Beschreibungen werden ergänzt' : ''}.</div>`);
   z.push(`<div>→ Ziel: Ordner ${ordner.map(o => `<b>Fotos/${esc(o)}</b>`).join(', ')} – die Fotos bleiben dort liegen. Beschreibung und Probe-Nr. werden nur in leere Felder eingetragen.</div>`);
   $('hzPruef').innerHTML = z.join('');
-  const zeilen = plan.fotos.map((f, i) => `<tr${f.schonDa ? ' class="hz-da"' : ''}><td><img data-i="${i}" alt="" width="48" height="36"></td><td>${esc(f.datei)}${f.schonDa ? ' <small>(schon da)</small>' : ''}</td><td>${f.text ? esc(f.text) : '<span class="hz-leer">ohne Beschreibung</span>'}</td><td>${esc(f.probe)}</td></tr>`);
+  const zeilen = plan.fotos.map((f, i) => `<tr${f.schonDa ? ' class="hz-da"' : ''}><td><img data-i="${i}" alt="" width="48" height="36"></td><td>${esc(f.datei)}${f.schonDa ? ` <small>(schon da${f.vorhanden && f.vorhanden !== fotoSchluessel(f.ordner, f.datei) ? ': ' + esc(f.vorhanden) : ''})</small>` : ''}</td><td>${f.text ? esc(f.text) : '<span class="hz-leer">ohne Beschreibung</span>'}</td><td>${esc(f.probe)}</td></tr>`);
   $('hzTabelle').innerHTML = `<tr><th></th><th>Datei</th><th>Beschreibung</th><th>Probe</th></tr>` + zeilen.join('');
   $('hzLos').textContent = neu.length ? `${neu.length} Foto${neu.length === 1 ? '' : 's'} einlesen` : 'Beschreibungen ergänzen';
   $('dlgHandy').showModal();
@@ -6055,7 +6067,7 @@ async function handyEinlesen(plan){
   let nDesc = 0, nProbe = 0;
   const nachName = new Map((S.items || []).map(it => [String(it.name).normalize('NFC'), it])), da = [];
   for (const f of plan.fotos){
-    const it = nachName.get(fotoSchluessel(f.ordner, f.datei).normalize('NFC')); if (!it) continue;
+    const it = nachName.get((f.vorhanden || fotoSchluessel(f.ordner, f.datei)).normalize('NFC')); if (!it) continue;
     da.push(it);
     if (P.readOnly) continue;
     if (f.text && !it.desc.trim()){ it.desc = f.text; nDesc++; }

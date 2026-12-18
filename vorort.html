@@ -115,6 +115,11 @@ label.gross,label.vo-naechstes{position:relative}
 .fehler{color:var(--sp-err);font-weight:700}
 .vo-hilfe ol{padding-left:20px;line-height:1.5}
 .vo-hilfe li{margin-bottom:6px}
+/* Fehler beim Speichern: immer auf dem gerade sichtbaren Bildschirm (Codex #101) */
+.vo-hinweis{position:fixed;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));z-index:30;display:flex;gap:10px;align-items:center;background:#fdecea;border:1.5px solid var(--sp-err);color:#7a1c12;border-radius:12px;padding:12px 14px;font-weight:600;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+.vo-hinweis[hidden]{display:none}
+.vo-hinweis span{flex:1}
+.vo-hinweis button{width:40px;height:40px;border:0;background:transparent;font-size:20px;color:inherit;cursor:pointer;flex:none}
 @media (min-width:700px){ .foto{height:44vh} }
 </style>
 </head>
@@ -133,6 +138,8 @@ label.gross,label.vo-naechstes{position:relative}
   <div id="liste" role="list"></div>
   <p class="hin" id="listeHin">Die Fotos bleiben nur auf diesem Handy, bis sie als ZIP gesichert sind.</p>
 </main>
+
+<div id="hinweis" class="vo-hinweis" role="alert" hidden><span></span><button type="button" aria-label="Hinweis schließen">✕</button></div>
 
 <footer class="vo-fuss" id="fuss">
   <span class="sp-pille" id="pille">Noch keine Fotos</span>
@@ -220,7 +227,10 @@ function laden(){
   try{ const o = JSON.parse(localStorage.getItem(SPEICHER) || 'null'); if (o && Array.isArray(o.fotos)) return o; }catch(e){}
   return { nr: '', uid: '', zaehler: 0, fotos: [], gesichert: '' };
 }
-function sichere(){ try{ localStorage.setItem(SPEICHER, JSON.stringify(V)); }catch(e){ meldung('Speichern auf dem Handy ging nicht – ist der Speicher voll?', true); } }
+function sichere(){ try{ localStorage.setItem(SPEICHER, JSON.stringify(V)); return true; }catch(e){ fehlerZeigen('Speichern auf dem Handy ging nicht – ist der Speicher voll? Bitte jetzt „Als ZIP →“ sichern und Platz schaffen.'); return false; } }
+/* Fehler bleiben sichtbar, bis sie weggetippt werden – egal, welcher Bildschirm gerade offen ist */
+function fehlerZeigen(t){ const h = $('hinweis'); h.querySelector('span').textContent = t; h.hidden = false; }
+$('hinweis').querySelector('button').onclick = () => { $('hinweis').hidden = true; };
 function uid(){ if (!V.uid){ V.uid = 'fh-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7); sichere(); } return V.uid; }
 const kennung = () => uid().slice(-5);
 const nrNorm = s => String(s || '').trim().replace(/,/g, '.').replace(/\s+/g, '');
@@ -276,7 +286,7 @@ async function fotosDazu(files){
     const klein = await vorschau(f);
     try{
       await tx('readwrite', s => s.add({ key: fKey(nr), uid: V.uid, nr, typ: f.type || 'image/jpeg', blob: f, klein, zeit: zeit.toISOString() }));
-    }catch(e){ V.zaehler--; meldung('Foto konnte nicht gespeichert werden – ist der Speicher des Handys voll?', true); break; }
+    }catch(e){ V.zaehler--; fehlerZeigen(`Foto ${neu.length ? neu.length + 1 + ' ' : ''}konnte nicht gespeichert werden – ist der Speicher des Handys voll? Bitte Platz schaffen und das Foto noch einmal aufnehmen.`); break; }
     const e = { nr, typ: f.type || 'image/jpeg', aufgenommen: zeit.toISOString(), raum: '', beschreibung: '', probe: '' };
     V.fotos.push(e); neu.push(e); sichere();
   }
@@ -515,6 +525,14 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape'){ if (!$('hil
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});   /* Fotos nicht vom Browser wegräumen lassen */
 if ((location.protocol === 'https:' || location.hostname === 'localhost') && 'serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});
 zeichne();
+/* Fotos, die in der IndexedDB liegen, aber in der Liste fehlen (Liste ließ sich nicht speichern): wieder aufnehmen, nie still verlieren */
+if (V.uid) tx('readonly', s => s.getAll(IDBKeyRange.bound(V.uid + '#', V.uid + '#\uffff'))).then(l => {
+  const da = new Set(V.fotos.map(f => f.nr)), fehlt = (l || []).filter(o => o && !da.has(o.nr)).sort((a, b) => a.nr - b.nr);
+  if (!fehlt.length) return;
+  fehlt.forEach(o => { V.fotos.push({ nr: o.nr, typ: o.typ || 'image/jpeg', aufgenommen: o.zeit || new Date().toISOString(), raum: '', beschreibung: '', probe: '' }); V.zaehler = Math.max(V.zaehler || 0, o.nr); });
+  V.fotos.sort((a, b) => a.nr - b.nr); sichere(); zeichne();
+  fehlerZeigen(`${fehlt.length === 1 ? '1 Foto war' : fehlt.length + ' Fotos waren'} noch auf dem Handy, aber nicht in der Liste – ${fehlt.length === 1 ? 'es steht' : 'sie stehen'} wieder drin (Beschreibung bitte prüfen).`);
+}).catch(() => {});
 </script>
 </body>
 </html>

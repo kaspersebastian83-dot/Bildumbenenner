@@ -192,6 +192,20 @@ const shot = async (page, name) => { if (SHOTS) { await page.waitForTimeout(250)
   assert.equal(await page.locator('#list .row').count(), 4);
   await ui.foto(page, await page.evaluate(k => [...document.querySelectorAll('#list .row')].findIndex(r => r.getAttribute('aria-label') === k), key(0)));
   assert.equal(await page.locator('#fDesc').inputValue(), 'Heizraum Decke', 'Eingetragenes bleibt');
+  // ein eingelesenes Foto wird umbenannt (z. B. im Explorer) → dieselbe ZIP erkennt es am Inhalt, nichts doppelt (Codex #101)
+  await page.evaluate(async ([a, o, alt]) => {
+    const d = await (await (await (await navigator.storage.getDirectory()).getDirectoryHandle(a)).getDirectoryHandle('Fotos')).getDirectoryHandle(o);
+    const f = await (await d.getFileHandle(alt)).getFile(), w = await (await d.getFileHandle('Heizraum umbenannt.jpg', { create: true })).createWritable();
+    await w.write(f); await w.close(); await d.removeEntry(alt);
+  }, [A, 'Handy ' + tag, fotoNamen[0].slice(6)]);
+  await ui.mehr(page, 'mehrReload');
+  await page.waitForFunction(k => [...document.querySelectorAll('#list .row')].some(r => r.getAttribute('aria-label') === k) && !document.body.inert, `Handy ${tag}/Heizraum umbenannt.jpg`);
+  await einlesen(zip);
+  await page.locator('#dlgHandy').waitFor();
+  assert.match(await page.locator('#hzPruef').textContent(), /Alle Fotos sind schon im Projekt/);
+  assert.match(await page.locator('#hzTabelle').textContent(), /schon da: Handy .*\/Heizraum umbenannt\.jpg/);
+  await page.locator('#hzAbbrechen').click();
+  assert.equal(await page.locator('#list .row').count(), 4);
   // beschädigte ZIP (ein Byte der Austauschdatei geändert) → Prüfsumme meldet es, nichts geschrieben
   const kaputt = Buffer.from(zip); const jsonAb = kaputt.indexOf('"projektNr": "99.9001"');
   assert.ok(jsonAb > 0); kaputt.write('"projektNr": "99.9009"', jsonAb);
