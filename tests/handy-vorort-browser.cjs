@@ -237,6 +237,19 @@ const shot = async (page, name) => { if (SHOTS) { await page.waitForTimeout(250)
   assert.equal(await page.locator('#banner img').count(), 0);
   assert.equal(await page.evaluate(() => window.__xss), undefined);
   assert.equal(await page.locator('#dlgHandy').evaluate(d => d.open), false);
+  // Zielordner hat schon „NEU.JPG“ (anderer Inhalt), ZIP bringt „neu.jpg“ → neuer Name „neu_2.jpg“, nichts überschrieben (Windows: Groß/klein gleich, Codex #101)
+  await page.evaluate(async ([a, o]) => {
+    const d = await (await (await (await navigator.storage.getDirectory()).getDirectoryHandle(a)).getDirectoryHandle('Fotos')).getDirectoryHandle(o);
+    const w = await (await d.getFileHandle('NEU.JPG', { create: true })).createWritable(); await w.write(new Uint8Array([1, 2, 3])); await w.close();
+  }, [A, 'Handy ' + tag]);
+  const neuBytes = Buffer.concat([eintraege.find(e => e.name === fotoNamen[0]).daten, Buffer.from([0])]);
+  await einlesen(baueZip([
+    { name: 'fotokit-handy.json', daten: Buffer.from(JSON.stringify({ ...j, fotos: [{ ...j.fotos[0], datei: 'Fotos/neu.jpg' }] })) },
+    { name: 'Fotos/neu.jpg', daten: neuBytes }
+  ], false), 'gross-klein.zip');
+  await page.locator('#dlgHandy').waitFor();
+  assert.match(await page.locator('#hzTabelle').textContent(), /neu_2\.jpg/);
+  await page.locator('#hzAbbrechen').click();
   // keine ZIP aus der Handy-App
   await einlesen(Buffer.from('PK nichts'), 'kaputt.zip');
   await page.waitForFunction(() => /keine \(vollständige\) ZIP/.test(document.getElementById('banner').textContent));

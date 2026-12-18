@@ -626,7 +626,7 @@ body{font-family:var(--sp-font);background:var(--sp-bg);color:var(--sp-text)}
 const APP_NAME = 'FotoKit';   // display name (technical names – web address, _Bildumbenenner.json, storage keys – stay „Bildumbenenner“)
 const APP_VERSION = '2.11.0';
 // Generated from this HTML's bytes with the build value normalized; no project format change.
-const APP_BUILD = 'sha256:c5052e7beada4a699b1d0659a156a0c147748a7a6555e883e544dd83157b9ae1';
+const APP_BUILD = 'sha256:befa256b2e7236f0bbdca426eb8bbe907bb18ed2715f9124cc17b5b7cff043f1';
 const APP_DATE = '2026-12-18';
 const CHANGELOG = [
   ['2.11.0', '18.12.2026', 'Fotos vom Handy: Neu gibt es die Handy-App „FotoKit Vor Ort“ (dieselbe Adresse, Seite vorort.html). Dort fotografiert man, tippt gleich danach Raum und Beschreibung ein (oder diktiert sie), auf Wunsch die Probe-Nr., und sichert alles als eine ZIP-Datei – z. B. in OneDrive. Am PC in FotoKit: „Mehr …“ › „Fotos vom Handy einlesen …“ und die ZIP wählen. FotoKit prüft die Projekt-Nr., zeigt die Fotos vorher an und legt sie in Originalgröße in einen eigenen Unterordner von „Fotos“ (z. B. „Handy 18.12.2026“, je Aufnahmetag) – dort bleiben sie liegen. Beschreibung und Probe-Nr. stehen danach schon an den Kacheln; eingetragen wird nur in leere Felder. Dieselbe ZIP noch einmal einlesen legt keine Fotos doppelt an.'],
@@ -5992,18 +5992,18 @@ async function handyPlan(file){
   const ordnerDa = new Map();
   for (const o of new Set(fotos.filter(f => !f.schonDa).map(f => f.ordner))){
     const namen = new Set();
-    try{ const h = await S.dir.getDirectoryHandle(o); for await (const x of h.values()) namen.add(x.name.normalize('NFC')); }catch(e){}
+    try{ const h = await S.dir.getDirectoryHandle(o); for await (const x of h.values()) namen.add(nameKey(x.name)); }catch(e){} // nameKey: Windows/OneDrive unterscheiden Groß/klein nicht
     ordnerDa.set(o, namen);
   }
   for (const f of fotos){
     if (f.schonDa) continue;
     const da = ordnerDa.get(f.ordner);
-    if (da.has(f.datei)){
+    if (da.has(nameKey(f.datei))){
       const p = f.datei.lastIndexOf('.'), stamm = f.datei.slice(0, p), end = f.datei.slice(p);
-      let i = 2; while (da.has(`${stamm}_${i}${end}`.normalize('NFC'))) i++;
+      let i = 2; while (da.has(nameKey(`${stamm}_${i}${end}`))) i++;
       f.datei = `${stamm}_${i}${end}`;
     }
-    da.add(f.datei.normalize('NFC'));
+    da.add(nameKey(f.datei));
   }
   return { file, d, zipNr, projNr, fotos, fehlt };
 }
