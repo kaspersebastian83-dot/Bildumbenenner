@@ -64,41 +64,129 @@ const shot = async (page, name) => { if (SHOTS) { await page.waitForTimeout(250)
   assert.deepEqual(await h.evaluate(() => [{ type: '', name: 'IMG_1234.HEIC' }, { type: '', name: 'bild.png' }, { type: 'image/jpeg', name: 'x.jpg' }, { type: '', name: '' }, { type: '', name: 'notiz.pdf' }, { type: 'image/avif', name: 'a.avif' }].map(f => { const t = typVon(f); return t && endung(t); })),
     ['heic', 'png', 'jpg', 'jpg', null, null], 'Fototyp ohne MIME aus der Endung, nicht lesbare Typen abgelehnt (Codex #101)');
   assert.deepEqual(await h.evaluate(() => ['99.12', '99.123456', '99.1', '99.1234567'].map(nrOk)), [true, true, false, false], 'Projekt-Nr. wie FotoKit: 2–6 Ziffern nach dem Punkt');
-  await shot(h, 'vorort-1-start.png');
-  // Foto 1: Kamera → Blatt öffnet sich, Geschoss + Raum per Chip, Beschreibung
+  await shot(h, 'vorort-0-start.png');
+  // Foto 1: Kamera → Blatt öffnet sich; alles auf einem Bildschirm (kein Scrollen), Raum über das Blatt von unten
+  assert.equal(await h.locator('#leer').isVisible(), true, 'leere Liste zeigt die drei Schritte');
   await h.setInputFiles('#kamera', { name: 'image.jpg', mimeType: 'image/jpeg', buffer: bilder[0] });
   await h.locator('#blatt').waitFor();
-  assert.equal(await h.locator('#blattT').textContent(), 'Foto 1 beschreiben');
+  assert.equal(await h.locator('#blattT').textContent(), 'Foto 1');
+  assert.deepEqual(await h.evaluate(() => { const i = document.querySelector('#blatt .blatt-inhalt'); return [i.scrollHeight <= i.clientHeight, document.getElementById('proben').getBoundingClientRect().bottom <= document.querySelector('.blatt-fuss').getBoundingClientRect().top]; }), [true, true], 'Beschreiben ohne Scrollen (390 × 844)');
+  const was = name => h.locator('#was').getByRole('button', { name, exact: true });
+  const tippe = async t => { await h.locator('#fText').click(); await h.locator('#fText').pressSequentially(t); await h.locator('#fText').blur(); };
+  assert.equal(await h.locator('#raumT').textContent(), 'Raum wählen');
+  await h.locator('#raumAuf').click();
+  await h.locator('#raumBlatt').waitFor();
   await h.locator('#geschosse .chip', { hasText: 'KG' }).click();
   await h.locator('#raeume .chip', { hasText: 'Heizung' }).click();
-  assert.equal(await h.locator('#fRaum').inputValue(), 'KG Heizung');
-  await h.locator('#fText').fill('Decke verrußt über dem Kessel');
-  // Foto 2 über „Nächstes Foto“: „wie: KG Heizung“
+  await h.locator('#raumBlatt').waitFor({ state: 'hidden' });   // Geschoss + Raum gewählt → Blatt geht von selbst zu
+  assert.equal(await h.locator('#raumT').textContent(), 'KG Heizung');
+  // ein Antipper benennt das Foto, Tippen ergänzt hinter „, “; noch einmal antippen nimmt das Wort wieder heraus
+  await was('Wand').click();
+  assert.equal(await h.locator('#fText').inputValue(), 'Wand');
+  await was('Decke').click();
+  assert.equal(await h.locator('#fText').inputValue(), 'Wand, Decke');
+  await was('Wand').click();
+  assert.equal(await h.locator('#fText').inputValue(), 'Decke');
+  await tippe('verrußt über dem Kessel');
+  assert.equal(await h.locator('#fText').inputValue(), 'Decke, verrußt über dem Kessel');
+  assert.equal(await was('Decke').getAttribute('aria-pressed'), 'true');
+  // Foto 2 über „Nächstes Foto“: Raum vom Foto davor übernommen; Wechsel nur des Geschosses, dann des Raums
   await h.setInputFiles('#naechstes', { name: 'image.jpg', mimeType: 'image/jpeg', buffer: bilder[1] });
-  await h.waitForFunction(() => document.getElementById('blattT').textContent === 'Foto 2 beschreiben');
-  await h.locator('#wie .chip', { hasText: 'KG Heizung' }).click();
-  assert.equal(await h.locator('#fRaum').inputValue(), 'KG Heizung');
+  await h.waitForFunction(() => document.getElementById('blattT').textContent === 'Foto 2');
+  assert.equal(await h.locator('#raumT').textContent(), 'KG Heizung');
+  assert.equal(await h.locator('#raumU').textContent(), 'wie beim Foto davor');
+  await h.locator('#raumAuf').click();
   await h.locator('#geschosse .chip', { hasText: 'EG' }).click();
   assert.equal(await h.locator('#fRaum').inputValue(), 'EG Heizung', 'Geschoss-Chip tauscht nur das Geschoss');
+  assert.equal(await h.locator('#raumBlatt').isVisible(), true);
   await h.locator('#raeume .chip', { hasText: 'Küche' }).click();
-  assert.equal(await h.locator('#fRaum').inputValue(), 'EG Küche');
-  await h.locator('#fText').fill('Wandputz');
-  await h.locator('#fProbe').fill('P1');
+  await h.locator('#raumBlatt').waitFor({ state: 'hidden' });
+  assert.equal(await h.locator('#raumT').textContent(), 'EG Küche');
+  assert.equal(await h.locator('#raumU').textContent(), '');
+  // frühere Beschreibung als „↺“; „1,5 m“ bleibt beim Antippen eines Worts ganz
+  assert.equal(await h.locator('#was .chip.zul').count(), 1);
+  await tippe('Riss ca. 1,5 m');
+  await was('Wand').click();
+  assert.equal(await h.locator('#fText').inputValue(), 'Wand, Riss ca. 1,5 m');
+  await h.locator('#fText').click();   // alles markieren und überschreiben
+  await h.locator('#fText').press('ControlOrMeta+A');
+  await h.locator('#fText').pressSequentially('Wandputz');
+  await h.locator('#fText').blur();
+  assert.equal(await h.locator('#fText').inputValue(), 'Wandputz');
+  // Probe: Vorschlag der nächsten Nummer
+  assert.equal(await h.locator('#proben .chip[aria-pressed="true"]').textContent(), 'keine');
+  await h.locator('#proben .chip', { hasText: 'P1 (nächste)' }).click();
+  assert.equal(await h.locator('#proben .chip[aria-pressed="true"]').textContent(), 'P1');
+  assert.equal(await h.locator('#proben .chip', { hasText: '(nächste)' }).textContent(), 'P2 (nächste)');
   await shot(h, 'vorort-2-beschreiben.png');
-  // Foto 3 ohne Beschreibung → gelb in der Liste
-  await h.setInputFiles('#naechstes', { name: 'image.jpg', mimeType: 'image/jpeg', buffer: bilder[2] });
-  await h.waitForFunction(() => document.getElementById('blattT').textContent === 'Foto 3 beschreiben');
+  await h.locator('#raumAuf').click();
+  await h.locator('#wie .chip', { hasText: 'KG Heizung' }).waitFor();
+  await shot(h, 'vorort-3-raum.png');
+  await h.locator('#raumGrau').click({ position: { x: 20, y: 20 } });
+  await h.locator('#raumBlatt').waitFor({ state: 'hidden' });
+  assert.equal(await h.locator('#raumT').textContent(), 'EG Küche');
+  // blättern: Pfeil auf dem Foto und Wischen
+  await h.locator('#vor').click();
+  await h.waitForFunction(() => document.getElementById('blattT').textContent === 'Foto 1');
+  assert.equal(await h.locator('#fText').inputValue(), 'Decke, verrußt über dem Kessel');
+  await h.locator('#nach').click();
+  await h.waitForFunction(() => document.getElementById('blattT').textContent === 'Foto 2');
+  const wische = (dx, dy = 0) => h.evaluate(([dx, dy]) => {
+    const R = document.getElementById('fotoRahmen'), r = R.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+    const t = (art, cx, cy) => { const e = new Event(art, { bubbles: true }); Object.defineProperty(e, 'changedTouches', { value: [{ clientX: cx, clientY: cy }] }); R.dispatchEvent(e); };
+    t('touchstart', x, y); t('touchend', x + dx, y + dy);
+  }, [dx, dy]);
+  await wische(120);   // nach rechts wischen = Foto davor
+  await h.waitForFunction(() => document.getElementById('blattT').textContent === 'Foto 1');
+  await wische(-30); await wische(-80, 200);   // zu kurz bzw. eher senkrecht: bleibt
+  assert.equal(await h.locator('#blattT').textContent(), 'Foto 1');
+  await wische(-120);
+  await h.waitForFunction(() => document.getElementById('blattT').textContent === 'Foto 2');
+  await wische(-120);   // kein Foto dahinter: bleibt
+  assert.equal(await h.locator('#blattT').textContent(), 'Foto 2');
+  // Foto antippen = groß, nochmal = wieder klein
+  const fotoH = () => h.locator('#fotoRahmen').evaluate(e => e.getBoundingClientRect().height);
+  const klein = await fotoH();
+  await h.locator('#blattBild').tap();
+  assert.ok(await fotoH() > klein * 2, 'Foto groß');
+  await h.locator('#blattBild').tap();
+  assert.equal(await fotoH(), klein);
+  await h.locator('#fertig').click();
+  // Löschen fragt erst nach: ein versehentlicher Tipper löscht nichts
+  await h.setInputFiles('#galerie', { name: 'falsch.jpg', mimeType: 'image/jpeg', buffer: bilder[0] });
+  await h.waitForFunction(() => document.getElementById('blattT').textContent === 'Foto 3' && !document.getElementById('blatt').hidden);
+  await h.locator('#loeschen').click();
+  assert.equal(await h.locator('#loeschen').textContent(), 'Löschen?');
+  assert.equal(await h.evaluate(() => V.fotos.length), 3);
+  await h.locator('#loeschen').click();
+  await h.waitForFunction(() => V.fotos.length === 2 && document.getElementById('blattT').textContent === 'Foto 2');
+  assert.equal(await h.locator('#loeschen').textContent(), '🗑');
+  await h.locator('#fertig').click();
+  // Foto 3 aus der Galerie: kein Raum geraten, ohne Beschreibung → gelb in der Liste
+  await h.setInputFiles('#galerie', { name: 'image.jpg', mimeType: 'image/jpeg', buffer: bilder[2] });
+  await h.waitForFunction(() => document.getElementById('blattT').textContent === 'Foto 3' && !document.getElementById('blatt').hidden);
+  assert.equal(await h.locator('#raumT').textContent(), 'Raum wählen');
   await h.locator('#fertig').click();
   await h.waitForFunction(() => document.querySelectorAll('#liste .zeile').length === 3);
   assert.equal(await h.locator('#pille').textContent(), '3 Fotos · 1 offen');
   assert.equal(await h.locator('#liste .zeile.leer').count(), 1);
   assert.match(await h.locator('#listeHin').textContent(), /Noch nicht gesichert/);
-  await shot(h, 'vorort-3-liste.png');
+  // Liste: nach Raum gruppiert, Neuestes oben; Kamera unten; ZIP oben, gelb solange nicht gesichert
+  assert.deepEqual(await h.locator('#liste .raumk').evaluateAll(l => l.map(x => x.firstChild.textContent)), ['Ohne Raum', 'EG Küche', 'KG Heizung']);
+  assert.deepEqual(await h.locator('#liste .zeile').evaluateAll(l => l.map(z => [z.dataset.nr, z.querySelector('b').textContent, z.querySelector('small').textContent, z.querySelector('.pr') ? z.querySelector('.pr').textContent : ''])),
+    [['3', 'Beschreibung fehlt', 'Antippen zum Ergänzen', ''], ['2', 'Wandputz', '', 'P1'], ['1', 'Decke', 'verrußt über dem Kessel', '']]);
+  assert.deepEqual(await h.locator('#filter .vo-f').allTextContents(), ['Alle 3', 'Offen 1', 'Mit Probe 1']);
+  assert.equal(await h.locator('#zipAuf').evaluate(b => b.classList.contains('offen')), true);
+  assert.equal(await h.evaluate(() => { const k = document.getElementById('kameraKnopf').getBoundingClientRect(); return k.bottom > innerHeight - 40 && k.height >= 60 && k.width > innerWidth * .6; }), true, 'Kamera groß in der Fußleiste');
+  await shot(h, 'vorort-1-liste.png');
+  await h.locator('#filter .vo-f', { hasText: 'Offen' }).click();
+  assert.deepEqual(await h.locator('#liste .zeile').evaluateAll(l => l.map(z => z.dataset.nr)), ['3']);
+  await h.locator('#filter .vo-f', { hasText: 'Alle' }).click();
   // nach Neuladen ist alles noch da (localStorage + IndexedDB)
   await h.reload();
   await h.waitForFunction(() => document.querySelectorAll('#liste .zeile').length === 3);
   assert.equal(await h.locator('#nr').inputValue(), '99.9001');
-  assert.equal(await h.locator('#liste .zeile').nth(1).locator('b').textContent(), 'EG Küche');
+  assert.equal(await h.locator('#liste .zeile').nth(1).locator('b').textContent(), 'Wandputz');
   // Als ZIP: Hinweis auf das offene Foto, ZIP entsteht schon beim Öffnen, „Nur auf dem Handy speichern“ lädt sie herunter
   await h.locator('#zipAuf').click();
   await h.locator('#sichern').waitFor();
@@ -116,9 +204,9 @@ const shot = async (page, name) => { if (SHOTS) { await page.waitForTimeout(250)
   const eintraege = []; for (let p = 0; zip.readUInt32LE(p) === 0x04034b50;) { const n = zip.readUInt32LE(p + 18), nl = zip.readUInt16LE(p + 26), name = zip.toString('utf8', p + 30, p + 30 + nl); eintraege.push({ name, daten: zip.subarray(p + 30 + nl, p + 30 + nl + n) }); p += 30 + nl + n; }
   const j = JSON.parse(eintraege.find(e => e.name === 'fotokit-handy.json').daten.toString('utf8'));
   assert.equal(j.art, 'fotokit-handy'); assert.equal(j.fassung, 1); assert.equal(j.projektNr, '99.9001');
-  assert.deepEqual(j.fotos.map(f => [f.raum, f.beschreibung, f.probe]), [['KG Heizung', 'Decke verrußt über dem Kessel', ''], ['EG Küche', 'Wandputz', 'P1'], ['', '', '']]);
+  assert.deepEqual(j.fotos.map(f => [f.raum, f.beschreibung, f.probe]), [['KG Heizung', 'Decke, verrußt über dem Kessel', ''], ['EG Küche', 'Wandputz', 'P1'], ['', '', '']]);
   const fotoNamen = j.fotos.map(f => f.datei);
-  fotoNamen.forEach(n => assert.match(n, /^Fotos\/99\.9001_Handy_\d{8}_\d{4}_[a-z0-9]{5}_0[123]\.jpg$/));
+  fotoNamen.forEach(n => assert.match(n, /^Fotos\/99\.9001_Handy_\d{8}_\d{4}_[a-z0-9]{5}_0[124]\.jpg$/));   // Nr. 3 war das gelöschte Foto, die Nummer wird nicht neu vergeben
   fotoNamen.forEach((n, i) => assert.ok(eintraege.find(e => e.name === n).daten.equals(bilder[i]), 'Foto in Originalgröße, unverändert'));
   assert.ok(eintraege.some(e => e.name === 'Liste.txt'));
   const tag = (() => { const d = new Date(j.fotos[0].aufgenommen); return `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`; })();
@@ -178,12 +266,12 @@ const shot = async (page, name) => { if (SHOTS) { await page.waitForTimeout(250)
   const key = i => `Handy ${tag}/${fotoNamen[i].slice(6)}`;
   let o, t0 = Date.now();
   while (Date.now() - t0 < 10000) { try { o = await projektdatei(); if (o.bilder[key(1)] && o.bilder[key(1)].probe === 'P1') break; } catch {} await page.waitForTimeout(150); }
-  assert.equal(o.bilder[key(0)].beschreibung, 'KG Heizung, Decke verrußt über dem Kessel');
+  assert.equal(o.bilder[key(0)].beschreibung, 'KG Heizung, Decke, verrußt über dem Kessel');
   assert.equal(o.bilder[key(1)].beschreibung, 'EG Küche, Wandputz');
   assert.equal(o.bilder[key(1)].probe, 'P1');
   assert.ok(!o.bilder[key(2)] || !o.bilder[key(2)].beschreibung, 'Foto ohne Beschreibung bleibt leer');
   await page.locator('#bHandyZeigen').click();
-  assert.equal(await page.locator('#fDesc').inputValue(), 'KG Heizung, Decke verrußt über dem Kessel');
+  assert.equal(await page.locator('#fDesc').inputValue(), 'KG Heizung, Decke, verrußt über dem Kessel');
   await shot(page, 'fotokit-handy-eingelesen.png');
   // von Hand geändert, dann dieselbe ZIP noch einmal: nichts doppelt, Eingetragenes bleibt
   await page.locator('#fDesc').fill('Heizraum Decke'); await page.locator('#fDesc').press('Tab');
