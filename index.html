@@ -626,7 +626,7 @@ body{font-family:var(--sp-font);background:var(--sp-bg);color:var(--sp-text)}
 const APP_NAME = 'FotoKit';   // display name (technical names – web address, _Bildumbenenner.json, storage keys – stay „Bildumbenenner“)
 const APP_VERSION = '2.11.0';
 // Generated from this HTML's bytes with the build value normalized; no project format change.
-const APP_BUILD = 'sha256:411d45d4e76e72e937a8bae76d28596cd312482f429df75c602f516f925b1748';
+const APP_BUILD = 'sha256:c5052e7beada4a699b1d0659a156a0c147748a7a6555e883e544dd83157b9ae1';
 const APP_DATE = '2026-12-18';
 const CHANGELOG = [
   ['2.11.0', '18.12.2026', 'Fotos vom Handy: Neu gibt es die Handy-App „FotoKit Vor Ort“ (dieselbe Adresse, Seite vorort.html). Dort fotografiert man, tippt gleich danach Raum und Beschreibung ein (oder diktiert sie), auf Wunsch die Probe-Nr., und sichert alles als eine ZIP-Datei – z. B. in OneDrive. Am PC in FotoKit: „Mehr …“ › „Fotos vom Handy einlesen …“ und die ZIP wählen. FotoKit prüft die Projekt-Nr., zeigt die Fotos vorher an und legt sie in Originalgröße in einen eigenen Unterordner von „Fotos“ (z. B. „Handy 18.12.2026“, je Aufnahmetag) – dort bleiben sie liegen. Beschreibung und Probe-Nr. stehen danach schon an den Kacheln; eingetragen wird nur in leere Felder. Dieselbe ZIP noch einmal einlesen legt keine Fotos doppelt an.'],
@@ -5961,9 +5961,9 @@ async function handyPlan(file){
   let d;
   try{ d = JSON.parse(await (await zipEintrag(file, j)).text()); }catch(e){ throw new Error('„fotokit-handy.json“ ist nicht lesbar.'); }
   if (!d || d.art !== HANDY_ART || !Array.isArray(d.fotos)) throw new Error('„fotokit-handy.json“ hat nicht das erwartete Format.');
-  if (+d.fassung > HANDY_FASSUNG) throw new Error(`Die ZIP stammt aus einer neueren Fassung von „FotoKit Vor Ort“ (Format ${esc(d.fassung)}). Bitte FotoKit aktualisieren.`);
+  if (+d.fassung > HANDY_FASSUNG) throw new Error(`Die ZIP stammt aus einer neueren Fassung von „FotoKit Vor Ort“ (Format ${d.fassung}). Bitte FotoKit aktualisieren.`);
   const projNr = S.proj ? handyNr((SO.projektNr && SO.projektNr(S.proj.name)) || S.proj.nr || '') : '', zipNr = handyNr(d.projektNr);
-  if (projNr && zipNr && projNr !== zipNr) throw new Error(`Die Fotos gehören zu Projekt ${esc(zipNr)}, geöffnet ist Projekt ${esc(projNr)}. Bitte erst das richtige Projekt öffnen.`);
+  if (projNr && zipNr && projNr !== zipNr) throw new Error(`Die Fotos gehören zu Projekt ${zipNr}, geöffnet ist Projekt ${projNr}. Bitte erst das richtige Projekt öffnen.`);
   const nachName = new Map(eintraege.map(e => [e.name.normalize('NFC'), e])), fotos = [], fehlt = [], gesehen = new Set();
   for (const f of d.fotos){
     if (!f || typeof f.datei !== 'string') continue;
@@ -6079,7 +6079,7 @@ async function handyEinlesen(plan){
   const text = (geschrieben ? `✓ ${geschrieben} Foto${geschrieben === 1 ? '' : 's'} vom Handy eingelesen in ${ordner}.` : `Keine neuen Fotos – ${schon === 1 ? 'das Foto war' : 'alle Fotos waren'} schon da.`) +
     (schon && geschrieben ? ` ${schon} ${schon === 1 ? 'war' : 'waren'} schon da.` : '') +
     (nDesc || nProbe ? ` Eingetragen: ${nDesc} Beschreibung${nDesc === 1 ? '' : 'en'}${nProbe ? `, ${nProbe} Probe-Nr.` : ''} (nur leere Felder).` : '');
-  if (fehler){ banner('err', `${esc(text)} ⚠ Abgebrochen: ${esc(fehler)} Die übrigen Fotos bitte noch einmal einlesen – schon vorhandene werden übersprungen.`); return; }
+  if (fehler){ banner('err', `${text} ⚠ Abgebrochen: ${esc(fehler)} Die übrigen Fotos bitte noch einmal einlesen – schon vorhandene werden übersprungen.`); return; }
   banner(hinweis ? 'info' : 'ok', text + (hinweis ? '<br>' + hinweis : '') + (da.length ? ' <span class="spacer"></span><button id="bHandyZeigen">Erstes davon zeigen</button>' : ''));
   if (da.length) $('bHandyZeigen').onclick = () => { const i = S.view.indexOf(da[0]); if (i >= 0) setFocus(i, true); else banner('info', 'Die Fotos stehen unter einem anderen Termin – oben „Alle“ wählen.'); };
 }
@@ -6799,7 +6799,7 @@ $('handyZipIn').addEventListener('change', async () => {
   const file = $('handyZipIn').files[0]; $('handyZipIn').value = ''; if (!file || !S.dir) return;
   banner('info', 'ZIP vom Handy wird geprüft …');
   try{ const plan = await handyPlan(file); hideBanner(); handyDialog(plan); }
-  catch(e){ banner('info', `📲 ${e && e.message ? e.message : esc(String(e))}`); }
+  catch(e){ banner('info', `📲 ${esc(e && e.message ? e.message : String(e))}`); } // Meldung kann Dateinamen aus der ZIP enthalten → immer escapen
 });
 $('hzAbbrechen').onclick = () => { HANDY = null; $('dlgHandy').close(); };
 $('hzLos').onclick = () => { const plan = HANDY; HANDY = null; $('dlgHandy').close(); if (plan) void handyEinlesen(plan); };

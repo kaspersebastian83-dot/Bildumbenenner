@@ -20,9 +20,10 @@ function baueZip(eintraege, gepackt){
   const teile = [], zentral = []; let ofs = 0;
   for (const e of eintraege){
     const nm = Buffer.from(e.name, 'utf8'), roh = Buffer.from(e.daten), daten = gepackt ? zlib.deflateRawSync(roh) : roh, crc = zlib.crc32(roh);
-    const l = Buffer.alloc(30); l.writeUInt32LE(0x04034b50, 0); l.writeUInt16LE(20, 4); l.writeUInt16LE(0x0800, 6); l.writeUInt16LE(gepackt ? 8 : 0, 8);
+    const methode = e.methode != null ? e.methode : gepackt ? 8 : 0;
+    const l = Buffer.alloc(30); l.writeUInt32LE(0x04034b50, 0); l.writeUInt16LE(20, 4); l.writeUInt16LE(0x0800, 6); l.writeUInt16LE(methode, 8);
     l.writeUInt32LE(crc, 14); l.writeUInt32LE(daten.length, 18); l.writeUInt32LE(roh.length, 22); l.writeUInt16LE(nm.length, 26);
-    const z = Buffer.alloc(46); z.writeUInt32LE(0x02014b50, 0); z.writeUInt16LE(20, 4); z.writeUInt16LE(20, 6); z.writeUInt16LE(0x0800, 8); z.writeUInt16LE(gepackt ? 8 : 0, 10);
+    const z = Buffer.alloc(46); z.writeUInt32LE(0x02014b50, 0); z.writeUInt16LE(20, 4); z.writeUInt16LE(20, 6); z.writeUInt16LE(0x0800, 8); z.writeUInt16LE(methode, 10);
     z.writeUInt32LE(crc, 16); z.writeUInt32LE(daten.length, 20); z.writeUInt32LE(roh.length, 24); z.writeUInt16LE(nm.length, 28); z.writeUInt32LE(ofs, 42);
     teile.push(l, nm, daten); zentral.push(z, nm); ofs += 30 + nm.length + daten.length;
   }
@@ -224,6 +225,18 @@ const shot = async (page, name) => { if (SHOTS) { await page.waitForTimeout(250)
   await page.locator('#dlgHandy').waitFor();
   assert.match(await page.locator('#hzPruef').textContent(), /Alle Fotos sind schon im Projekt/);
   await page.locator('#hzAbbrechen').click();
+  // Dateiname mit HTML in der ZIP + unbekanntes Packverfahren → Meldung zeigt den Namen als Text, kein HTML (Codex #101)
+  const boese = 'Fotos/<img src=x onerror="window.__xss=1">.jpg';
+  const zipBoese = baueZip([
+    { name: 'fotokit-handy.json', daten: Buffer.from(JSON.stringify({ ...j, fotos: [{ ...j.fotos[0], datei: boese }] })) },
+    { name: boese, daten: eintraege.find(e => e.name === fotoNamen[0]).daten, methode: 99 }
+  ], false);
+  await einlesen(zipBoese, 'boese.zip');
+  await page.waitForFunction(() => /Packverfahren 99/.test(document.getElementById('banner').textContent));
+  assert.match(await page.locator('#banner').textContent(), /<img src=x onerror="window\.__xss=1">\.jpg: Packverfahren 99/);
+  assert.equal(await page.locator('#banner img').count(), 0);
+  assert.equal(await page.evaluate(() => window.__xss), undefined);
+  assert.equal(await page.locator('#dlgHandy').evaluate(d => d.open), false);
   // keine ZIP aus der Handy-App
   await einlesen(Buffer.from('PK nichts'), 'kaputt.zip');
   await page.waitForFunction(() => /keine \(vollständige\) ZIP/.test(document.getElementById('banner').textContent));
