@@ -61,6 +61,8 @@ const shot = async (page, name) => { if (SHOTS) { await page.waitForTimeout(250)
   assert.equal(await h.locator('#zipAuf').isDisabled(), true);
   await h.locator('#nr').fill('99,9001');
   assert.equal(await h.locator('#nr').inputValue(), '99.9001', 'Komma wird zum Punkt (Zahlentastatur)');
+  assert.deepEqual(await h.evaluate(() => [{ type: '', name: 'IMG_1234.HEIC' }, { type: '', name: 'bild.png' }, { type: 'image/jpeg', name: 'x.jpg' }, { type: '', name: '' }, { type: '', name: 'notiz.pdf' }, { type: 'image/avif', name: 'a.avif' }].map(f => { const t = typVon(f); return t && endung(t); })),
+    ['heic', 'png', 'jpg', 'jpg', null, null], 'Fototyp ohne MIME aus der Endung, nicht lesbare Typen abgelehnt (Codex #101)');
   assert.deepEqual(await h.evaluate(() => ['99.12', '99.123456', '99.1', '99.1234567'].map(nrOk)), [true, true, false, false], 'Projekt-Nr. wie FotoKit: 2–6 Ziffern nach dem Punkt');
   await shot(h, 'vorort-1-start.png');
   // Foto 1: Kamera → Blatt öffnet sich, Geschoss + Raum per Chip, Beschreibung

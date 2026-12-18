@@ -277,7 +277,9 @@ function vorschau(blob){   /* kleines Bild für die Liste (die Originale bleiben
   }).catch(() => null);
 }
 async function fotosDazu(files){
-  files = [...(files || [])].filter(f => f && (!f.type || /^image\//.test(f.type)));
+  const alle = [...(files || [])].filter(Boolean);
+  files = alle.filter(f => typVon(f));
+  if (files.length < alle.length) fehlerZeigen(`${alle.length - files.length === 1 ? 'Eine Datei ist' : (alle.length - files.length) + ' Dateien sind'} kein Foto, das FotoKit lesen kann (JPG, PNG, HEIC, WebP, GIF, BMP, TIFF) – nicht übernommen.`);
   if (!files.length) return null;
   uid();
   const neu = [];
@@ -285,9 +287,9 @@ async function fotosDazu(files){
     const nr = ++V.zaehler, zeit = new Date(f.lastModified && Math.abs(Date.now() - f.lastModified) < 864e5 * 3650 ? f.lastModified : Date.now());
     const klein = await vorschau(f);
     try{
-      await tx('readwrite', s => s.add({ key: fKey(nr), uid: V.uid, nr, typ: f.type || 'image/jpeg', blob: f, klein, zeit: zeit.toISOString() }));
+      await tx('readwrite', s => s.add({ key: fKey(nr), uid: V.uid, nr, typ: typVon(f), blob: f, klein, zeit: zeit.toISOString() }));
     }catch(e){ V.zaehler--; fehlerZeigen(`Foto ${neu.length ? neu.length + 1 + ' ' : ''}konnte nicht gespeichert werden – ist der Speicher des Handys voll? Bitte Platz schaffen und das Foto noch einmal aufnehmen.`); break; }
-    const e = { nr, typ: f.type || 'image/jpeg', aufgenommen: zeit.toISOString(), raum: '', beschreibung: '', probe: '' };
+    const e = { nr, typ: typVon(f), aufgenommen: zeit.toISOString(), raum: '', beschreibung: '', probe: '' };
     V.fotos.push(e); neu.push(e); sichere();
   }
   zeichne();
@@ -395,7 +397,18 @@ $('loeschen').onclick = async () => {
 /* ---------- ZIP ---------- */
 const z2 = n => String(n).padStart(2, '0');
 const nrDatei = () => (nrNorm(V.nr).replace(/[^\w.\-]+/g, '_') || 'Projekt');
-function endung(typ){ return /png/.test(typ) ? 'png' : /hei[cf]/.test(typ) ? 'heic' : /webp/.test(typ) ? 'webp' : 'jpg'; }
+/* Fototyp: MIME-Typ, und wenn der leer ist (manche Galerien), aus der Dateiendung – nie einfach „JPG“, sonst erkennt FotoKit z. B. HEIC nicht (Codex #101).
+   Nur Typen, die FotoKit einliest (IMG_EXT in index.html); sonst null. */
+const TYPEN = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif', bmp: 'image/bmp', tif: 'image/tiff', tiff: 'image/tiff', heic: 'image/heic', heif: 'image/heif' };
+const ENDUNG = { 'image/jpeg': 'jpg', 'image/jpg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'image/bmp': 'bmp', 'image/tiff': 'tif', 'image/heic': 'heic', 'image/heif': 'heif', 'image/heic-sequence': 'heic', 'image/heif-sequence': 'heif' };
+function typVon(f){
+  const t = String(f.type || '').toLowerCase();
+  if (ENDUNG[t]) return t;
+  const m = /\.([a-z0-9]+)$/i.exec(f.name || ''), ext = m ? m[1].toLowerCase() : '';
+  if (TYPEN[ext]) return TYPEN[ext];
+  return !t && !ext ? 'image/jpeg' : null; // Kamera ohne Typ und Namen: JPG
+}
+function endung(typ){ return ENDUNG[typ] || (/png/.test(typ) ? 'png' : /hei[cf]/.test(typ) ? 'heic' : /webp/.test(typ) ? 'webp' : 'jpg'); }
 /* <Nr>_Handy_<JJJJMMTT>_<HHMM>_<Kennung>_<NN>.jpg – Datum vorn (FotoKit liest es aus dem Namen, falls das Foto kein EXIF-Datum hat), Kennung je Liste */
 function dateiName(f){
   const d = new Date(f.aufgenommen);
