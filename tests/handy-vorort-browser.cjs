@@ -115,6 +115,25 @@ const shot = async (page, name) => { if (SHOTS) { await page.waitForTimeout(250)
   assert.equal(await h.locator('#fText').inputValue(), 'Wandputz');
   // Probe: Vorschlag der nächsten Nummer
   assert.equal(await h.locator('#proben .chip[aria-pressed="true"]').textContent(), 'keine');
+  // „andere“: eigene Nummer tippen; ein Tipp auf einen Chip gilt auch, solange das Feld noch den Fokus hat
+  const probeChip = t => h.locator('#proben .chip').filter({ hasText: t });
+  await probeChip('andere').click();
+  await h.locator('#fProbe').pressSequentially('MP 7');
+  await probeChip('keine').click();
+  assert.equal(await h.locator('#proben .chip[aria-pressed="true"]').textContent(), 'keine');
+  assert.equal(await h.evaluate(() => V.fotos[AKT].probe), '');
+  assert.equal(await h.locator('#fProbe').isHidden(), true);
+  await probeChip('andere').click();
+  await h.locator('#fProbe').pressSequentially('MP 7');
+  await h.locator('#fProbe').press('Enter');
+  assert.equal(await h.locator('#proben .chip[aria-pressed="true"]').textContent(), 'MP 7');
+  assert.equal(await h.locator('#fProbe').isHidden(), true);
+  await probeChip('andere').click();
+  await probeChip('andere').click();   // wieder zu, Nummer bleibt
+  assert.equal(await h.locator('#fProbe').isHidden(), true);
+  assert.equal(await h.evaluate(() => V.fotos[AKT].probe), 'MP 7');
+  await probeChip('MP 7').click();   // gewählten Chip antippen = wieder keine
+  assert.equal(await h.locator('#proben .chip[aria-pressed="true"]').textContent(), 'keine');
   await h.locator('#proben .chip', { hasText: 'P1 (nächste)' }).click();
   assert.equal(await h.locator('#proben .chip[aria-pressed="true"]').textContent(), 'P1');
   assert.equal(await h.locator('#proben .chip', { hasText: '(nächste)' }).textContent(), 'P2 (nächste)');

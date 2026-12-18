@@ -538,7 +538,13 @@ $('fText').addEventListener('blur', () => { const f = V.fotos[AKT]; if (f){ $('f
 $('fText').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); e.target.blur(); } });
 $('fProbe').addEventListener('input', () => { const f = V.fotos[AKT]; if (!f) return; f.probe = $('fProbe').value.trim(); sichere(); });
 $('fProbe').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); e.target.blur(); } });
-$('fProbe').addEventListener('blur', () => { probeFrei = false; probenZeichnen(); });
+/* Tipp auf einen Probe-Chip, solange das Feld „andere“ noch den Fokus hat: Das blur kommt vor dem click. Würden die Chips
+   schon dabei neu aufgebaut, wäre der Knopf unter dem Finger weg und der Tipp verloren. Dann erst nach dem click neu zeichnen. */
+let probeTipp = false;
+document.addEventListener('pointerdown', e => { probeTipp = !!(e.target.closest && e.target.closest('#proben')); }, true);
+document.addEventListener('pointercancel', () => { probeTipp = false; }, true);
+document.addEventListener('click', () => { if (!probeTipp) return; probeTipp = false; if (document.activeElement !== $('fProbe')){ probeFrei = false; probenZeichnen(); } });
+$('fProbe').addEventListener('blur', () => { if (probeTipp) return; probeFrei = false; probenZeichnen(); });
 $('vor').onclick = e => { e.stopPropagation(); blattAuf(AKT - 1); };
 $('nach').onclick = e => { e.stopPropagation(); blattAuf(AKT + 1); };
 /* Foto: antippen = groß/klein, wischen = blättern */
