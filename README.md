@@ -2,11 +2,20 @@
 
 Projektfotos beschreiben, sortieren und umbenennen – und daraus eine Bilddokumentation als PDF (oder ein ZIP für eine KI) erstellen.
 
-**App öffnen:** https://kaspersebastian83-dot.github.io/Bildumbenenner/ · aktuelle Version **2.11.0** (Änderungen in der App unter der Versionsnummer) · Schritt für Schritt im [Handbuch](https://kaspersebastian83-dot.github.io/aidkit/#app-fotokit)
+**App öffnen:** https://kaspersebastian83-dot.github.io/Bildumbenenner/ · aktuelle Version **2.11.1** (Änderungen in der App unter der Versionsnummer) · Schritt für Schritt im [Handbuch](https://kaspersebastian83-dot.github.io/aidkit/#app-fotokit)
 
 Schritt ② der Büro-App-Suite **Spektron** (Projektzentrale, LabelKit, FotoKit, PlanKit, BelegKit, SpesenKit; Übersicht im [README der Projektzentrale](https://github.com/kaspersebastian83-dot/Projektzentrale#readme)).
 
 Die Webadresse, die Projektdatei `_Bildumbenenner.json` und die gespeicherten Einstellungen behalten den alten Namen – so funktionieren bestehende Projekte, Lesezeichen und installierte Apps weiter. Die aktuelle Version steht oben links in der blauen Kopfzeile (Klick darauf: Änderungen, Problem melden). Daneben öffnet „? Kurzanleitung“ (oder F1) die Kurzanleitung – auch zum Ausdrucken.
+
+## Neu in 2.11.1 · 18.12.2026 – FotoKit Vor Ort 1.1.0: Layout fürs schnelle Arbeiten am Handy
+
+Wunsch Dr. S (18.12.2026): Layout der Handy-App fürs Arbeiten beim Ortstermin verbessern – schnell fotografieren und benennen, möglichst ohne Tippen. Befund an 1.0.0 (390 × 844): Im Blatt „Foto beschreiben“ nahm das Foto ein Drittel der Höhe, das Beschreibungsfeld begann erst unterhalb des sichtbaren Bereichs; der Raum war je Foto neu zu wählen; die Kamera saß oben, „Als ZIP“ (einmal je Termin) unten am Daumen. Entscheidung: alle drei Bildschirme umbauen. Nur `vorort.html` (jetzt 1.1.0, `VO_VERSION`); in FotoKit selbst nur der Text der Kurzanleitung. Austauschformat `fotokit-handy.json` Fassung 1 und der Import **unverändert** – die Schnell-Wörter stehen als gewöhnlicher Text in `beschreibung`.
+- **Liste:** dunkle Kopfzeile mit Projekt-Nr. als kleinem Feld (gelb, solange sie fehlt) und „ZIP ↗“ (gelb, solange nicht gesichert). Unten fest: großer Knopf „📷 Foto“ (68 px hoch), daneben klein „Galerie“. Fotos nach Raum gruppiert, das Neueste oben; Filter „Alle / Offen / Mit Probe“. Gelb = ohne Beschreibung (der Raum allein zählt nicht mehr als beschrieben). Leere Liste: drei Schritte „So geht’s“.
+- **Foto beschreiben, ohne Scrollen** (bei 390 × 844 geprüft; bei 667 px Höhe liegt nur die Probe-Zeile ein kurzes Scrollen tiefer): Foto kleiner (antippen = groß, wischen oder ‹ › = blättern). Der **Raum** wird bei Kamera-Fotos vom Foto davor übernommen („wie beim Foto davor“, daneben „ändern“); Galerie-Fotos bekommen keinen geratenen Raum. **„Was ist zu sehen?“**: Schnell-Wörter (`WAS`: Übersicht, Decke, Wand, Boden, Fenster, Tür, Detail; „mehr …“ = `WAS_MEHR`), mehrere möglich, antippen = an/aus; „↺ …“ holt bis zu zwei frühere eigene Beschreibungen. Ergänzung im Feld darunter (Tastatur-Diktat); ein Komma mit Leerzeichen trennt, „1,5 m“ bleibt ganz. **Probe**: „keine“, „P‹n› (nächste)“ (zählt die zuletzt vergebene Nummer weiter, auch „A3“ → „A4“), die zuletzt benutzte, „andere“. Unten „Fertig“ und groß „📷 Nächstes Foto“. Löschen (🗑) fragt nach: erst der zweite Tipp innerhalb von 5 s löscht.
+- **Raum wechseln:** Blatt von unten – „Zuletzt“ (ein Tipp), Geschoss, Raum, frei eintippen. Geschoss + Raum gewählt: schließt von selbst. Der Raum gilt für die folgenden Fotos.
+- Nicht gebaut: eigene Kamera in der Seite (`getUserMedia`) – volle Fotoauflösung am iPhone ist so nicht gesichert, gewünscht ist die Originalgröße. Es bleibt bei der Kamera des Handys (`capture`).
+- Test: `tests/handy-vorort-browser.cjs` auf den neuen Ablauf umgestellt (kein Scrollen bei 390 × 844, Raum übernommen, Schnell-Wörter, nächste Probe-Nr., Wischen, Vergrößern, Löschen mit Rückfrage, Gruppen und Filter der Liste), danach wie bisher ZIP → FotoKit-Import.
 
 ## Neu in 2.11.0 · 18.12.2026 – Fotos vom Handy (FotoKit Vor Ort)
 
