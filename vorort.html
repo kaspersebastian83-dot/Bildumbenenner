@@ -234,7 +234,7 @@ $('hinweis').querySelector('button').onclick = () => { $('hinweis').hidden = tru
 function uid(){ if (!V.uid){ V.uid = 'fh-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7); sichere(); } return V.uid; }
 const kennung = () => uid().slice(-5);
 const nrNorm = s => String(s || '').trim().replace(/,/g, '.').replace(/\s+/g, '');
-const nrOk = s => /^\d{2}\.\d{3,5}$/.test(nrNorm(s));
+const nrOk = s => /^\d{2}\.\d{2,6}$/.test(nrNorm(s)); // wie PROJ_RE in index.html und projektNr() in spektron-ordner.js
 const beschrieben = f => !!(String(f.raum || '').trim() || String(f.beschreibung || '').trim());
 /* Stand für „gesichert“: was in die ZIP geht (Nr. und Fotos mit Text) */
 const stand = () => JSON.stringify([nrNorm(V.nr), V.fotos.map(f => [f.nr, f.raum || '', f.beschreibung || '', f.probe || ''])]);
