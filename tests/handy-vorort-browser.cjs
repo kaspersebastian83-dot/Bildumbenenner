@@ -251,6 +251,24 @@ const shot = async (page, name) => { if (SHOTS) { await page.waitForTimeout(250)
   await page.locator('#dlgHandy').waitFor();
   assert.match(await page.locator('#hzTabelle').textContent(), /neu_2\.jpg/);
   await page.locator('#hzAbbrechen').click();
+  // alter Umwandlungs-Eintrag einer gelöschten JPG (heic.sha256) verhindert das Wiederherstellen aus der ZIP nicht (Codex #101)
+  const heicBytes = Buffer.from('kein echtes HEIC, nur fuer die Pruefsumme');
+  await page.evaluate(async ([a, n, h]) => {
+    const d = await (await (await (await navigator.storage.getDirectory()).getDirectoryHandle(a)).getDirectoryHandle('_Spektron')).getDirectoryHandle('FotoKit');
+    const fh = await d.getFileHandle('_Bildumbenenner.json'), o = JSON.parse(await (await fh.getFile()).text());
+    o.bilder = o.bilder || {}; o.bilder[n] = { heic: { original: 'alt.heic', sha256: h } };
+    const w = await fh.createWritable(); await w.write(JSON.stringify(o, null, 2)); await w.close();
+  }, [A, `Handy ${tag}/alt.jpg`, require('node:crypto').createHash('sha256').update(heicBytes).digest('hex')]);
+  await ui.mehr(page, 'mehrReload');
+  await page.waitForFunction(k => [...document.querySelectorAll('#list .row')].some(r => r.getAttribute('aria-label') === k) && !document.body.inert, `Handy ${tag}/NEU.JPG`);
+  await einlesen(baueZip([
+    { name: 'fotokit-handy.json', daten: Buffer.from(JSON.stringify({ ...j, fotos: [{ ...j.fotos[0], datei: 'Fotos/alt.heic' }] })) },
+    { name: 'Fotos/alt.heic', daten: heicBytes }
+  ], false), 'heic-alt.zip');
+  await page.locator('#dlgHandy').waitFor();
+  assert.doesNotMatch(await page.locator('#hzPruef').textContent(), /schon im Projekt/);
+  assert.equal(await page.locator('#hzTabelle tr.hz-da').count(), 0);
+  await page.locator('#hzAbbrechen').click();
   // keine ZIP aus der Handy-App
   await einlesen(Buffer.from('PK nichts'), 'kaputt.zip');
   await page.waitForFunction(() => /keine \(vollständige\) ZIP/.test(document.getElementById('banner').textContent));

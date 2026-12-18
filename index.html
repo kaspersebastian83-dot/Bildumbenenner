@@ -626,7 +626,7 @@ body{font-family:var(--sp-font);background:var(--sp-bg);color:var(--sp-text)}
 const APP_NAME = 'FotoKit';   // display name (technical names – web address, _Bildumbenenner.json, storage keys – stay „Bildumbenenner“)
 const APP_VERSION = '2.11.0';
 // Generated from this HTML's bytes with the build value normalized; no project format change.
-const APP_BUILD = 'sha256:befa256b2e7236f0bbdca426eb8bbe907bb18ed2715f9124cc17b5b7cff043f1';
+const APP_BUILD = 'sha256:66375b0b6a7b7610707bc7f38800301f0429f626a159d5a7a42992e680d255e6';
 const APP_DATE = '2026-12-18';
 const CHANGELOG = [
   ['2.11.0', '18.12.2026', 'Fotos vom Handy: Neu gibt es die Handy-App „FotoKit Vor Ort“ (dieselbe Adresse, Seite vorort.html). Dort fotografiert man, tippt gleich danach Raum und Beschreibung ein (oder diktiert sie), auf Wunsch die Probe-Nr., und sichert alles als eine ZIP-Datei – z. B. in OneDrive. Am PC in FotoKit: „Mehr …“ › „Fotos vom Handy einlesen …“ und die ZIP wählen. FotoKit prüft die Projekt-Nr., zeigt die Fotos vorher an und legt sie in Originalgröße in einen eigenen Unterordner von „Fotos“ (z. B. „Handy 18.12.2026“, je Aufnahmetag) – dort bleiben sie liegen. Beschreibung und Probe-Nr. stehen danach schon an den Kacheln; eingetragen wird nur in leere Felder. Dieselbe ZIP noch einmal einlesen legt keine Fotos doppelt an.'],
@@ -5951,6 +5951,7 @@ const handyOrdner = iso => { const d = new Date(iso); return isNaN(d) ? 'Handy' 
 const handyText = f => [f.raum, f.beschreibung].map(x => String(x == null ? '' : x).replace(/\s+/g, ' ').trim()).filter(Boolean).join(', ');
 /** ZIP prüfen → Plan (nichts wird geschrieben). Wirft mit einer Meldung, wenn die ZIP nicht passt. */
 async function handyPlan(file){
+  const dir = S.dir; // der Plan gilt nur für dieses Projekt (Codex #101: Projektwechsel während der Prüfung)
   const eintraege = await zipVerzeichnis(file);
   const j = eintraege.find(e => /(^|\/)fotokit-handy\.json$/i.test(e.name) && !/(^|\/)__MACOSX\//.test(e.name));
   if (!j){
@@ -5980,7 +5981,9 @@ async function handyPlan(file){
      Neue Fotos mit einem Namen, den es im Zielordner schon gibt: „…_2.jpg“. */
   const nachGroesse = new Map();
   for (const it of S.items || []) if (it.handle && Number.isFinite(it.size)){ if (!nachGroesse.has(it.size)) nachGroesse.set(it.size, []); nachGroesse.get(it.size).push(it); }
-  const nachHeic = new Map(Object.entries((P.data && P.data.imageExtensions) || {}).filter(([, v]) => v && v.heic && typeof v.heic.sha256 === 'string').map(([n, v]) => [v.heic.sha256, n]));
+  // nur umgewandelte Fotos, die noch in der Liste stehen – ein alter Eintrag einer gelöschten JPG darf das Wiederherstellen nicht verhindern (Codex #101)
+  const daNamen = new Set((S.items || []).filter(it => it.handle).map(it => String(it.name).normalize('NFC')));
+  const nachHeic = new Map(Object.entries((P.data && P.data.imageExtensions) || {}).filter(([n, v]) => v && v.heic && typeof v.heic.sha256 === 'string' && daNamen.has(n.normalize('NFC'))).map(([n, v]) => [v.heic.sha256, n]));
   const hashVon = new Map(), itemHash = async it => { if (!hashVon.has(it)) hashVon.set(it, (async () => { try{ return await sha256(await (await it.handle.getFile()).arrayBuffer()); }catch(e){ return ''; } })()); return hashVon.get(it); };
   for (const f of fotos){
     const kand = nachGroesse.get(f.e.groesse) || [], heic = /\.hei[cf]$/i.test(f.datei);
@@ -6005,7 +6008,8 @@ async function handyPlan(file){
     }
     da.add(nameKey(f.datei));
   }
-  return { file, d, zipNr, projNr, fotos, fehlt };
+  if (S.dir !== dir) throw new Error('Während der Prüfung wurde das Projekt gewechselt – bitte die ZIP noch einmal einlesen.');
+  return { file, dir, d, zipNr, projNr, fotos, fehlt };
 }
 let HANDY = null;
 function handyDialog(plan){
@@ -6040,6 +6044,7 @@ function handyWaehlen(){
 }
 async function handyEinlesen(plan){
   if (!S.dir || P.readOnly) return;
+  if (plan.dir !== S.dir){ banner('err', 'Das Projekt wurde gewechselt, seit die ZIP geprüft wurde – bitte die ZIP noch einmal einlesen.'); return; }
   const dir = S.dir;
   let geschrieben = 0, fehler = '', hinweis = '', ok = false;
   try{ ok = await withSavedProject('Das Einlesen der Fotos vom Handy', async () => {
