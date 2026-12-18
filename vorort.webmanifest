@@ -1,0 +1,18 @@
+{
+  "id": "./vorort.html",
+  "name": "FotoKit Vor Ort – Fotos mit Beschreibung",
+  "short_name": "FotoKit Vor Ort",
+  "description": "Am Handy fotografieren, Raum und Beschreibung eingeben, als ZIP sichern und in FotoKit einlesen – offline, nichts wird hochgeladen.",
+  "lang": "de",
+  "start_url": "./vorort.html",
+  "scope": "./vorort.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3f5f7",
+  "theme_color": "#17222c",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

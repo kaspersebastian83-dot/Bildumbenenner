@@ -283,6 +283,18 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-b
 #ordnerZeile[hidden]{display:none}
 #lkAndersZeile{padding:10px 16px;border-bottom:1px solid var(--line);font-size:13px;background:color-mix(in srgb,var(--warn) 18%,var(--panel))}
 #lkAndersZeile[hidden]{display:none}
+/* 2.11.0: Fotos vom Handy einlesen */
+.hz-pruef{font-size:13.5px;line-height:1.55;margin:0 0 8px}
+.hz-ok{color:var(--sp-ok);font-weight:600}
+.hz-warn{color:#8a5a00;font-weight:600}
+.hz-info{color:var(--muted)}
+.hz-tab{max-height:min(46vh,420px);overflow:auto;border:1px solid var(--line);border-radius:10px}
+#hzTabelle{width:100%;border-collapse:collapse;font-size:12.5px}
+#hzTabelle th{position:sticky;top:0;background:#f3f5f7;text-align:left;font-weight:600;color:var(--muted);padding:6px 8px}
+#hzTabelle td{padding:5px 8px;border-top:1px solid var(--line);vertical-align:middle;word-break:break-word}
+#hzTabelle img{width:48px;height:36px;object-fit:cover;border-radius:4px;background:#d7dde2;display:block}
+#hzTabelle tr.hz-da td{color:var(--muted)}
+#hzTabelle .hz-leer{color:#8a5a00}
 /* 2.9.0: Fotos aus AsbestKit */
 #akZeile{padding:8px 16px;border-bottom:1px solid var(--line);font-size:13px;background:color-mix(in srgb,var(--sp-app) 10%,var(--panel));display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 #akZeile[hidden]{display:none}
@@ -485,7 +497,7 @@ body{font-family:var(--sp-font);background:var(--sp-bg);color:var(--sp-text)}
 </main>
 
 <footer id="foot" style="display:none">
-  <button id="btnMehr" class="sp-knopf" aria-haspopup="menu" title="Dateinamen, Sortierung, Umbenennen, ZIP, Ergebnistabelle, Sicherungen, Kurzanleitung, Handbuch">Mehr …<span class="more-dot" id="moreDot" hidden aria-hidden="true">!</span></button>
+  <button id="btnMehr" class="sp-knopf" aria-haspopup="menu" title="Fotos vom Handy, Dateinamen, Sortierung, Umbenennen, ZIP, Ergebnistabelle, Sicherungen, Kurzanleitung, Handbuch">Mehr …<span class="more-dot" id="moreDot" hidden aria-hidden="true">!</span></button>
   <span id="recoveryStatus" class="savestate" role="status">Eingaben werden laufend gesichert.</span>
   <span class="spacer"></span>
   <span id="stats"></span>
@@ -498,6 +510,7 @@ body{font-family:var(--sp-font);background:var(--sp-bg);color:var(--sp-text)}
   <button id="btnReload" disabled>Fotos neu einlesen</button>
   <button id="btnRename" disabled>Umbenennen</button>
   <button id="btnZip" disabled>ZIP exportieren …</button>
+  <input type="file" id="handyZipIn" accept=".zip,application/zip" hidden>
   <button id="btnLab" disabled>Ergebnistabelle …</button>
   <button id="btnHelp">Kurzanleitung</button>
   <select id="sort" aria-label="Sortierung">
@@ -552,6 +565,14 @@ body{font-family:var(--sp-font);background:var(--sp-bg);color:var(--sp-text)}
   <div class="btns"><button class="sp-knopf" id="dlgSicherZu">Schließen</button></div>
 </dialog>
 
+<dialog id="dlgHandy" class="fk-dlg" aria-labelledby="dlgHandyT">
+  <h3 id="dlgHandyT">📲 Fotos vom Handy einlesen</h3>
+  <p class="m">Aus „FotoKit Vor Ort“ (<a href="vorort.html" target="_blank" rel="noopener">auf dem Handy öffnen</a>): Fotos in Originalgröße mit Raum, Beschreibung und Probe-Nr.</p>
+  <div id="hzPruef" class="hz-pruef"></div>
+  <div class="hz-tab"><table id="hzTabelle"></table></div>
+  <div class="btns"><button class="sp-knopf" id="hzAbbrechen">Abbrechen</button><button class="sp-knopf sp-knopf-app" id="hzLos">Einlesen</button></div>
+</dialog>
+
 <datalist id="secList"></datalist>
 <datalist id="probeList"></datalist>
 <div id="lightbox" role="dialog" aria-modal="true" aria-label="Foto im Vollbild" tabindex="-1">
@@ -603,11 +624,12 @@ body{font-family:var(--sp-font);background:var(--sp-bg);color:var(--sp-text)}
 
 /* ---------- version ---------- */
 const APP_NAME = 'FotoKit';   // display name (technical names – web address, _Bildumbenenner.json, storage keys – stay „Bildumbenenner“)
-const APP_VERSION = '2.10.0';
+const APP_VERSION = '2.11.0';
 // Generated from this HTML's bytes with the build value normalized; no project format change.
-const APP_BUILD = 'sha256:bc7526b133bad0108dc2965ee227218c171c6a640c205a352bb27e7967b213a9';
-const APP_DATE = '2026-12-15';
+const APP_BUILD = 'sha256:c5db48e4cd81177ee7f4de609792d4017ce31df37e1e8fd3c9df1370555f89af';
+const APP_DATE = '2026-12-18';
 const CHANGELOG = [
+  ['2.11.0', '18.12.2026', 'Fotos vom Handy: Neu gibt es die Handy-App „FotoKit Vor Ort“ (dieselbe Adresse, Seite vorort.html). Dort fotografiert man, tippt gleich danach Raum und Beschreibung ein (oder diktiert sie), auf Wunsch die Probe-Nr., und sichert alles als eine ZIP-Datei – z. B. in OneDrive. Am PC in FotoKit: „Mehr …“ › „Fotos vom Handy einlesen …“ und die ZIP wählen. FotoKit prüft die Projekt-Nr., zeigt die Fotos vorher an und legt sie in Originalgröße in einen eigenen Unterordner von „Fotos“ (z. B. „Handy 18.12.2026“, je Aufnahmetag) – dort bleiben sie liegen. Beschreibung und Probe-Nr. stehen danach schon an den Kacheln; eingetragen wird nur in leere Felder. Dieselbe ZIP noch einmal einlesen legt keine Fotos doppelt an.'],
   ['2.10.0', '15.12.2026', 'Eigene Asbest-Nummern: Führt LabelKit (ab 5.12.0) die Asbestproben eines Projekts als A1, A2 …, kennt FotoKit sie auch so. „A1“ oder „Probe A1“ im Feld Probe-Nr. ist dann die Asbestprobe A1 – mit Vorschlag aus LabelKit, Hinweis bei unbekannter oder stornierter Nummer und dem gemerkten LabelKit-Text wie bei P-Nummern. Fotos aus AsbestKit bekommen „A1, A2“ statt P-Nummern. PAK, Chlorid und Sonstige bleiben P1, P2 … Ohne A-Nummern in LabelKit alles wie bisher.'],
   ['2.9.0', '15.12.2026', 'Fotos aus AsbestKit zuordnen: Fotos, die in AsbestKit „Vor Ort“ aufgenommen wurden, heißen z. B. „99.9002_AsbestKit_ab12c_E3_Foto_01.jpg“ und kommen mit der Probenahme-Datei in den Ordner Fotos. Hat LabelKit die Probenahme übernommen, erkennt FotoKit, zu welchen Asbestproben das Foto gehört. Über den Fotos steht dann „n Fotos aus AsbestKit gehören zu Proben in LabelKit“ mit „Beschreibung und Probe übernehmen“: Ein Klick trägt bei diesen Fotos die Beschreibung (Raum, Bauteil) und die Probe-Nr. (z. B. „P3, P4“) ein – nur in leere Felder, Eingetragenes bleibt. Ohne den Klick ändert FotoKit nichts.'],
   ['2.8.0', '09.12.2026', 'Fotos groß ansehen: Jede Kachel hat unten rechts einen Knopf ⛶ (oder Doppelklick, Taste V). Er öffnet das Foto im Vollbild in voller Auflösung – der Projektordner muss nicht mehr nebenher offen sein. Im Vollbild blättert man mit ‹ › oder den Pfeiltasten durch die Fotos; ein Klick ins Foto, das Mausrad oder + / − zoomt hinein (bis 400 %, „100 %“ = Originalgröße), Ziehen verschiebt den Ausschnitt, „Einpassen“ zeigt wieder das ganze Foto. Oben stehen Bildnummer, Beschreibung, Probe und Raum; unten „Drehen“ und „in der Doku“ – beides wirkt wie in der Fotokarte. Esc, „Schließen“ oder ein Klick neben das Foto schließt. Neu über den Fotos: „Kacheln: Klein · Mittel · Groß“ – Groß zeigt die Fotos etwa doppelt so groß; der Browser merkt sich die Wahl. Die Vorschaubilder sind dafür schärfer gerechnet. An Projektdatei, PDF und ZIP ändert sich nichts.'],
@@ -5875,6 +5897,180 @@ function akUebernehmen(){
   const f = S.view[S.focus]; if (f){ $('fProbe').value = f.probe; $('fDesc').value = f.desc; }
   recompute(); saveDrafts(); saveExtra(); updatePreviewMeta();
 }
+/* 2.11.0 Fotos vom Handy (Wunsch Dr. S 18.12.2026, Variante A): „FotoKit Vor Ort“ (vorort.html, Handy) sichert Fotos in Originalgröße
+   mit Raum, Beschreibung und Probe-Nr. als eine ZIP (fotokit-handy.json, Fassung 1, und Fotos/…). „Mehr …“ › „Fotos vom Handy einlesen …“
+   prüft die Projekt-Nr., zeigt eine Vorschau und legt die Fotos in einen eigenen Unterordner von „Fotos“ („Handy TT.MM.JJJJ“ je
+   Aufnahmetag, Entscheidung Dr. S) – dort bleiben sie liegen (2.7.0), die Termin-Frage je Ordner gilt wie sonst. Beschreibung
+   („Raum, Text“) und Probe-Nr. werden eingetragen, aber nur in leere Felder. Ein Foto, das schon gleich groß dort liegt, wird nicht
+   noch einmal geschrieben (dieselbe ZIP zweimal). Wird das Format geändert, vorort.html mit anpassen. */
+const HANDY_ART = 'fotokit-handy', HANDY_FASSUNG = 1;
+/** ZIP lesen, ohne sie ganz in den Speicher zu holen: Inhaltsverzeichnis am Ende, je Eintrag Lage der Daten. */
+async function zipVerzeichnis(file){
+  const n = file.size, tailAb = Math.max(0, n - 65557), tail = new DataView(await file.slice(tailAb).arrayBuffer());
+  let e = -1;
+  for (let i = tail.byteLength - 22; i >= 0; i--) if (tail.getUint32(i, true) === 0x06054b50){ e = i; break; }
+  if (e < 0) throw new Error('Das ist keine (vollständige) ZIP-Datei.');
+  const anzahl = tail.getUint16(e + 10, true), cdGroesse = tail.getUint32(e + 12, true), cdAb = tail.getUint32(e + 16, true);
+  if (anzahl === 0xFFFF || cdAb === 0xFFFFFFFF) throw new Error('Diese ZIP ist zu groß für FotoKit (ZIP64).');
+  if (cdAb + cdGroesse > n) throw new Error('Die ZIP-Datei ist unvollständig – wurde sie ganz heruntergeladen?');
+  const cd = new DataView(await file.slice(cdAb, cdAb + cdGroesse).arrayBuffer()), utf8 = new TextDecoder('utf-8'), alt = new TextDecoder('windows-1252');
+  const liste = [];
+  for (let p = 0, k = 0; k < anzahl; k++){
+    if (p + 46 > cd.byteLength || cd.getUint32(p, true) !== 0x02014b50) throw new Error('Das Inhaltsverzeichnis der ZIP ist beschädigt.');
+    const flags = cd.getUint16(p + 8, true), nl = cd.getUint16(p + 28, true), xl = cd.getUint16(p + 30, true), kl = cd.getUint16(p + 32, true);
+    const roh = new Uint8Array(cd.buffer, cd.byteOffset + p + 46, nl);
+    liste.push({ name: ((flags & 0x800) ? utf8 : alt).decode(roh).replace(/\\/g, '/'), methode: cd.getUint16(p + 10, true), crc: cd.getUint32(p + 16, true) >>> 0,
+      gepackt: cd.getUint32(p + 20, true), groesse: cd.getUint32(p + 24, true), kopf: cd.getUint32(p + 42, true), verschl: !!(flags & 1) });
+    p += 46 + nl + xl + kl;
+  }
+  return liste;
+}
+/** Inhalt eines Eintrags als Blob (ungepackt oder „deflate“), mit Größen- und Prüfsummenprüfung. */
+async function zipEintrag(file, e, pruefen = true){
+  if (e.verschl) throw new Error(`${e.name}: verschlüsselt`);
+  const k = new DataView(await file.slice(e.kopf, e.kopf + 30).arrayBuffer());
+  if (k.getUint32(0, true) !== 0x04034b50) throw new Error(`${e.name}: beschädigt`);
+  const ab = e.kopf + 30 + k.getUint16(26, true) + k.getUint16(28, true), roh = file.slice(ab, ab + e.gepackt);
+  let b;
+  if (e.methode === 0) b = roh;
+  else if (e.methode === 8 && typeof DecompressionStream !== 'undefined') b = await new Response(roh.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob();
+  else throw new Error(`${e.name}: Packverfahren ${e.methode} wird nicht unterstützt`);
+  if (b.size !== e.groesse) throw new Error(`${e.name}: unvollständig`);
+  if (pruefen){
+    const u = new Uint8Array(await b.arrayBuffer());
+    let c = 0xFFFFFFFF; const T = handyCrcTafel();
+    for (let i = 0; i < u.length; i++) c = T[(c ^ u[i]) & 255] ^ (c >>> 8);
+    if (((c ^ 0xFFFFFFFF) >>> 0) !== e.crc) throw new Error(`${e.name}: Prüfsumme stimmt nicht – ZIP beschädigt?`);
+  }
+  return b;
+}
+let HANDY_CRC = null;
+function handyCrcTafel(){ if (!HANDY_CRC){ HANDY_CRC = new Uint32Array(256); for (let n = 0; n < 256; n++){ let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; HANDY_CRC[n] = c >>> 0; } } return HANDY_CRC; }
+const handyNr = s => String(s == null ? '' : s).normalize('NFC').trim().replace(/,/g, '.').replace(/\s+/g, '');
+const handyOrdner = iso => { const d = new Date(iso); return isNaN(d) ? 'Handy' : `Handy ${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`; };
+const handyText = f => [f.raum, f.beschreibung].map(x => String(x == null ? '' : x).replace(/\s+/g, ' ').trim()).filter(Boolean).join(', ');
+/** ZIP prüfen → Plan (nichts wird geschrieben). Wirft mit einer Meldung, wenn die ZIP nicht passt. */
+async function handyPlan(file){
+  const eintraege = await zipVerzeichnis(file);
+  const j = eintraege.find(e => /(^|\/)fotokit-handy\.json$/i.test(e.name) && !/(^|\/)__MACOSX\//.test(e.name));
+  if (!j){
+    if (eintraege.some(e => /_AsbestKit_Probenahme\.json$/i.test(e.name))) throw new Error('Das ist eine Sicherung aus AsbestKit, keine ZIP aus „FotoKit Vor Ort“. Deren Fotos bitte entpacken und in den Ordner „Fotos“ legen – FotoKit ordnet sie über LabelKit zu.');
+    throw new Error('In dieser ZIP fehlt „fotokit-handy.json“ – sie stammt nicht aus „FotoKit Vor Ort“.');
+  }
+  const basis = j.name.slice(0, j.name.length - 'fotokit-handy.json'.length);
+  let d;
+  try{ d = JSON.parse(await (await zipEintrag(file, j)).text()); }catch(e){ throw new Error('„fotokit-handy.json“ ist nicht lesbar.'); }
+  if (!d || d.art !== HANDY_ART || !Array.isArray(d.fotos)) throw new Error('„fotokit-handy.json“ hat nicht das erwartete Format.');
+  if (+d.fassung > HANDY_FASSUNG) throw new Error(`Die ZIP stammt aus einer neueren Fassung von „FotoKit Vor Ort“ (Format ${esc(d.fassung)}). Bitte FotoKit aktualisieren.`);
+  const projNr = S.proj ? handyNr((SO.projektNr && SO.projektNr(S.proj.name)) || S.proj.nr || '') : '', zipNr = handyNr(d.projektNr);
+  if (projNr && zipNr && projNr !== zipNr) throw new Error(`Die Fotos gehören zu Projekt ${esc(zipNr)}, geöffnet ist Projekt ${esc(projNr)}. Bitte erst das richtige Projekt öffnen.`);
+  const nachName = new Map(eintraege.map(e => [e.name.normalize('NFC'), e])), fotos = [], fehlt = [], gesehen = new Set();
+  for (const f of d.fotos){
+    if (!f || typeof f.datei !== 'string') continue;
+    const datei = (f.datei.split('/').pop() || '').normalize('NFC').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').trim();
+    if (!datei || datei.startsWith('.') || !IMG_EXT.includes(extOf(datei).slice(1).toLowerCase()) || gesehen.has(datei)) continue;
+    gesehen.add(datei);
+    const e = nachName.get((basis + f.datei).normalize('NFC'));
+    if (!e){ fehlt.push(datei); continue; }
+    fotos.push({ e, datei, ordner: handyOrdner(f.aufgenommen), text: handyText(f), probe: String(f.probe == null ? '' : f.probe).trim() });
+  }
+  if (!fotos.length) throw new Error(fehlt.length ? 'Die Fotos fehlen in der ZIP – wurde sie ganz heruntergeladen?' : 'In der ZIP sind keine Fotos.');
+  // schon da? (gleicher Name, gleiche Größe im Zielordner) – gleicher Name, andere Größe: neuer Name „…_2.jpg“
+  const ordnerDa = new Map();
+  for (const o of new Set(fotos.map(f => f.ordner))){
+    const namen = new Map();
+    try{ const h = await S.dir.getDirectoryHandle(o); for await (const x of h.values()) if (x.kind === 'file') namen.set(x.name.normalize('NFC'), x); }catch(e){}
+    ordnerDa.set(o, namen);
+  }
+  for (const f of fotos){
+    const da = ordnerDa.get(f.ordner), h = da.get(f.datei);
+    if (h){
+      let groesse = -1; try{ groesse = (await h.getFile()).size; }catch(e){}
+      if (groesse === f.e.groesse){ f.schonDa = true; continue; }
+      const p = f.datei.lastIndexOf('.'), stamm = f.datei.slice(0, p), end = f.datei.slice(p);
+      let i = 2; while (da.has(`${stamm}_${i}${end}`.normalize('NFC'))) i++;
+      f.datei = `${stamm}_${i}${end}`;
+    }
+    da.set(f.datei.normalize('NFC'), null);
+  }
+  return { file, d, zipNr, projNr, fotos, fehlt };
+}
+let HANDY = null;
+function handyDialog(plan){
+  HANDY = plan;
+  const neu = plan.fotos.filter(f => !f.schonDa), ordner = [...new Set(plan.fotos.map(f => f.ordner))];
+  const tage = [...new Set(plan.fotos.map(f => f.ordner.replace(/^Handy /, '')))];
+  const z = [];
+  z.push(plan.projNr ? `<div class="hz-ok">✓ Projekt ${esc(plan.zipNr || plan.projNr)} passt zum offenen Projekt</div>` :
+    `<div class="hz-warn">⚠ Der geöffnete Ordner ist kein Spektron-Projekt – die Projekt-Nr. ${esc(plan.zipNr || '–')} kann nicht geprüft werden.</div>`);
+  z.push(`<div class="hz-ok">✓ ${plan.fotos.length} Foto${plan.fotos.length === 1 ? '' : 's'}, aufgenommen am ${esc(tage.join(', '))}</div>`);
+  if (plan.fehlt.length) z.push(`<div class="hz-warn">⚠ ${plan.fehlt.length} Foto${plan.fehlt.length === 1 ? ' fehlt' : 's fehlen'} in der ZIP: ${esc(plan.fehlt.slice(0, 3).join(', '))}${plan.fehlt.length > 3 ? ' …' : ''}</div>`);
+  const schon = plan.fotos.length - neu.length;
+  if (schon) z.push(`<div class="hz-info">${schon === plan.fotos.length ? 'Alle Fotos sind' : schon + ' Foto' + (schon === 1 ? ' ist' : 's sind')} schon im Projekt – sie werden nicht noch einmal angelegt${schon === plan.fotos.length ? '; leere Beschreibungen werden ergänzt' : ''}.</div>`);
+  z.push(`<div>→ Ziel: Ordner ${ordner.map(o => `<b>Fotos/${esc(o)}</b>`).join(', ')} – die Fotos bleiben dort liegen. Beschreibung und Probe-Nr. werden nur in leere Felder eingetragen.</div>`);
+  $('hzPruef').innerHTML = z.join('');
+  const zeilen = plan.fotos.map((f, i) => `<tr${f.schonDa ? ' class="hz-da"' : ''}><td><img data-i="${i}" alt="" width="48" height="36"></td><td>${esc(f.datei)}${f.schonDa ? ' <small>(schon da)</small>' : ''}</td><td>${f.text ? esc(f.text) : '<span class="hz-leer">ohne Beschreibung</span>'}</td><td>${esc(f.probe)}</td></tr>`);
+  $('hzTabelle').innerHTML = `<tr><th></th><th>Datei</th><th>Beschreibung</th><th>Probe</th></tr>` + zeilen.join('');
+  $('hzLos').textContent = neu.length ? `${neu.length} Foto${neu.length === 1 ? '' : 's'} einlesen` : 'Beschreibungen ergänzen';
+  $('dlgHandy').showModal();
+  // kleine Vorschau (nur ungepackte Fotos, nacheinander, ohne Prüfung – nur Ansicht)
+  (async () => {
+    for (const img of $('hzTabelle').querySelectorAll('img')){
+      if (HANDY !== plan || !$('dlgHandy').open) return;
+      const f = plan.fotos[+img.dataset.i]; if (f.e.methode !== 0 || /\.hei[cf]$/i.test(f.datei)) continue;
+      try{ const b = await zipEintrag(plan.file, f.e, false), u = URL.createObjectURL(b); img.onload = img.onerror = () => URL.revokeObjectURL(u); img.src = u; }catch(e){}
+    }
+  })();
+}
+function handyWaehlen(){
+  if (!S.dir || P.readOnly) return;
+  const inp = $('handyZipIn'); inp.value = ''; inp.click();
+}
+async function handyEinlesen(plan){
+  if (!S.dir || P.readOnly) return;
+  const dir = S.dir;
+  let geschrieben = 0, fehler = '', hinweis = '', ok = false;
+  try{ ok = await withSavedProject('Das Einlesen der Fotos vom Handy', async () => {
+    S.busy = true;
+    try{
+      const handles = new Map();
+      for (const f of plan.fotos){
+        if (f.schonDa) continue;
+        banner('info', `Fotos vom Handy werden eingelesen … ${geschrieben + 1} von ${plan.fotos.filter(x => !x.schonDa).length}`);
+        let h = handles.get(f.ordner); if (!h){ h = await dir.getDirectoryHandle(f.ordner, { create: true }); handles.set(f.ordner, h); }
+        const b = await zipEintrag(plan.file, f.e);
+        const fh = await h.getFileHandle(f.datei, { create: true }), w = await fh.createWritable();
+        try{ await w.write(b); await w.close(); }catch(e){ try{ await w.abort(); }catch(e2){} throw e; }
+        geschrieben++;
+      }
+    }catch(e){ fehler = e && e.message ? e.message : String(e); }
+    finally{ S.busy = false; }
+    // neu einlesen wie „Fotos neu einlesen“ – auch nach einem Fehler, damit die schon geschriebenen Fotos in der Liste stehen
+    const note = await loadProject(S.data || S.dir);
+    await loadPJ(); await loadItems(); await recoveryOpened(); loadBohrkernZuordnung();
+    hinweis = note || '';
+  }); }catch(e){ banner('err', `Das Einlesen der Fotos vom Handy ging nicht: ${esc(e && e.message || e)}`); return; }
+  if (!ok) return;
+  // Beschreibung und Probe nur in leere Felder (wie 2.9.0 AsbestKit)
+  let nDesc = 0, nProbe = 0;
+  const nachName = new Map((S.items || []).map(it => [String(it.name).normalize('NFC'), it])), da = [];
+  for (const f of plan.fotos){
+    const it = nachName.get(fotoSchluessel(f.ordner, f.datei).normalize('NFC')); if (!it) continue;
+    da.push(it);
+    if (P.readOnly) continue;
+    if (f.text && !it.desc.trim()){ it.desc = f.text; nDesc++; }
+    if (f.probe && !it.probe.trim()){ it.probe = f.probe; nProbe++; }
+  }
+  if (nDesc || nProbe){ recompute(); saveDrafts(); saveExtra(); const fo = S.view[S.focus]; if (fo){ $('fDesc').value = fo.desc; $('fProbe').value = fo.probe; } updatePreviewMeta(); }
+  const ordner = [...new Set(plan.fotos.map(f => f.ordner))].map(o => '„Fotos/' + esc(o) + '“').join(', ');
+  const schon = plan.fotos.filter(f => f.schonDa).length;
+  const text = (geschrieben ? `✓ ${geschrieben} Foto${geschrieben === 1 ? '' : 's'} vom Handy eingelesen in ${ordner}.` : `Keine neuen Fotos – ${schon === 1 ? 'das Foto war' : 'alle Fotos waren'} schon da.`) +
+    (schon && geschrieben ? ` ${schon} ${schon === 1 ? 'war' : 'waren'} schon da.` : '') +
+    (nDesc || nProbe ? ` Eingetragen: ${nDesc} Beschreibung${nDesc === 1 ? '' : 'en'}${nProbe ? `, ${nProbe} Probe-Nr.` : ''} (nur leere Felder).` : '');
+  if (fehler){ banner('err', `${esc(text)} ⚠ Abgebrochen: ${esc(fehler)} Die übrigen Fotos bitte noch einmal einlesen – schon vorhandene werden übersprungen.`); return; }
+  banner(hinweis ? 'info' : 'ok', text + (hinweis ? '<br>' + hinweis : '') + (da.length ? ' <span class="spacer"></span><button id="bHandyZeigen">Erstes davon zeigen</button>' : ''));
+  if (da.length) $('bHandyZeigen').onclick = () => { const i = S.view.indexOf(da[0]); if (i >= 0) setFocus(i, true); else banner('info', 'Die Fotos stehen unter einem anderen Termin – oben „Alle“ wählen.'); };
+}
 function ohneFotoZeigen(){
   const el = $('ohneFoto'); if (!el) return;
   const o = ohneFotoProben(), MAX = 12;
@@ -6486,6 +6682,7 @@ const HELP_HTML = `
 <ol>
   <li><b>Projekt öffnen:</b> in der Projektzentrale „Fotos“ – oder oben auf das Projekt bzw. unten „Mehr …“ › „Anderen Ordner öffnen …“. Oben im Kopfband stehen dann Projektnummer und Ort groß, daneben die sechs Schritte. Wurde nur der Ordner <code>Fotos</code> gewählt, steht über den Fotos „Projekt zuordnen …“. Neue Fotos – auch nach einer schon erstellten Bilddokumentation – einfach in den Ordner kopieren: Beim Zurückkommen meldet FotoKit „n neue Fotos“ mit „Jetzt einlesen“ (sonst „Mehr …“ › „Fotos neu einlesen“). Alles Eingetragene bleibt, die neuen Fotos kommen ans Ende; danach die Bilddokumentation einfach neu erstellen. Einlesen liest immer die Fotos des Projekts, an dem gerade in Spektron gearbeitet wird.</li>
   <li><b>Fotos in Unterordnern:</b> Haben Kollegen ihre Fotos in Unterordnern von <code>Fotos</code> abgelegt (z. B. <code>Bilder Stefan</code>, <code>fotos ka 20.08</code>), zeigt FotoKit sie dort, wo sie liegen – nichts wird verschoben oder umbenannt. Über den Kacheln jedes Ordners steht eine Zeile mit seinem Namen. FotoKit liest eine Ebene; Ordner mit „_“ vorn (<code>_aussortiert</code>, <code>_Originale</code>) zählen nicht.</li>
+  <li><b>Fotos vom Handy:</b> Mit der Handy-App <a href="vorort.html" target="_blank" rel="noopener">FotoKit Vor Ort</a> fotografieren und gleich Raum und Beschreibung eingeben, dann „Als ZIP →“ „In OneDrive sichern“. Am PC „Mehr …“ › <b>„Fotos vom Handy einlesen …“</b> und die ZIP wählen: Die Fotos kommen in Originalgröße in den Unterordner <code>Fotos/Handy TT.MM.JJJJ</code>, Beschreibung und Probe-Nr. stehen schon dabei (nur in leeren Feldern). Erst danach auf dem Handy „Liste leeren“.</li>
   <li><b>Mehrere Ortstermine:</b> Ist in der Projektzentrale ein weiterer Ortstermin eingetragen, fragt FotoKit je Ordner einmal, zu welchem Termin er gehört – mit einem Vorschlag aus dem Datum im Ordnernamen (sonst dem Aufnahmedatum): „Ja“ oder „anderer …“. Liegt ein Termin höchstens ${TERMIN_NAH_TAGE} Tage vor oder nach diesem Datum, fragt FotoKit zuerst, ob die Fotos zu ihm gehören („Ja, Termin 2“); erst „Neuen Termin … anlegen“ legt einen neuen an. Passt das Datum zu gar keinem Termin, legt „Anlegen“ ihn in den Projektdaten an. Bis dahin sind die Fotos gelb gestrichelt. Gehört ein Foto zu einem anderen Termin als seine Probe, steht ein kleiner Hinweis auf der Kachel. Über den Fotos „Termin 1 · Termin 2 · Alle“ – die Bilddokumentation entsteht für den gewählten Termin (oder alle) und trägt dessen Datum.</li>
   <li><b>Welche Fotos gehören in die Doku?</b> Jede Kachel hat oben links den Haken „in der Doku“. Ohne Haken ist das Foto <b>Weg</b> (abgeblendet, bleibt an seinem Platz, bekommt keine Bildnummer) – dasselbe wie der Knopf „Weg“ in der Fotokarte. Sollen nur wenige Fotos in die Doku: über den Kacheln „Keine“, dann die gewünschten anhaken. „Alle“, „Keine“ und „Umkehren“ lassen sich rückgängig machen. Nichts wird gelöscht.</li>
   <li><b>Foto groß ansehen:</b> Knopf <b>⛶</b> unten rechts auf der Kachel (oder Doppelklick, Taste <kbd>V</kbd>) öffnet das Foto im <b>Vollbild</b> in voller Auflösung. Mit ‹ › oder den Pfeiltasten durch die Fotos blättern; ein Klick ins Foto oder das Mausrad zoomt hinein, Ziehen verschiebt den Ausschnitt, „Einpassen“ zeigt wieder das ganze Foto. „Drehen“ und „in der Doku“ unten wirken wie in der Fotokarte. <kbd>Esc</kbd> schließt. Über den Fotos stellt <b>„Kacheln: Klein · Mittel · Groß“</b> die Größe der Kacheln ein (merkt sich der Browser).</li>
@@ -6495,6 +6692,7 @@ const HELP_HTML = `
 </ol>
 <h4>Unter „Mehr …“ (unten links)</h4>
 <ul>
+  <li><b>📲 Fotos vom Handy einlesen …</b> – ZIP aus der Handy-App „FotoKit Vor Ort“: Projekt-Nr. wird geprüft, Vorschau, Fotos in einen eigenen Unterordner von <code>Fotos</code>, Beschreibung und Probe-Nr. in leere Felder. Schon eingelesene Fotos werden übersprungen.</li>
   <li><b>Dateinamen …</b> – wie die Fotos nach „Dateien umbenennen“ heißen (Präfix, Datum, Nummer, Probe-Nr., Trenner …), mit Beispiel. Die Dateinummer folgt der Bildnummer (mit der eingestellten Startnummer); ohne Beschreibung bleibt der Dateiname erhalten. Sortieren ändert keine Dateien – geplante Namen werden erst mit „Dateien umbenennen“ und „Jetzt ausführen“ übernommen.</li>
   <li><b>Dateien umbenennen …</b> – benennt die Fotos im Ordner nach der Beschreibung (z. B. <code>07_P2_Küche_Decke.jpg</code> = Bild 7) und verschiebt Weg-Fotos nach <code>_aussortiert</code> (einstellbar). Für die Bilddokumentation nicht nötig – hilft aber, einzelne Fotos im Explorer wiederzufinden, etwa um eines direkt in den Bericht einzufügen. Beim ersten Erstellen der Bilddoku eines Projekts bietet der Dialog „Bilddokumentation erstellen“ es einmal an – vorher, damit das PDF die neuen Namen nennt. Rückgängig ist danach möglich.</li>
   <li><b>ZIP für KI exportieren …</b> – Fotos mit neuen Namen plus Anweisung und Projektdaten, wenn eine KI die Dokumentation erstellen soll.</li>
@@ -6576,6 +6774,7 @@ function mehrOeffnen(){
     { id: 'mehrLab', text: 'Ergebnistabelle …', hidden: !offen, disabled: $('btnLab').disabled, onclick: knopf('btnLab'), title: 'Ergebnistabelle aus den in ResultKit übernommenen Laborergebnissen – zum Einfügen ins Gutachten' },
     { trenner: true },
     { id: 'mehrReload', text: 'Fotos neu einlesen', hidden: !offen, disabled: $('btnReload').disabled, onclick: knopf('btnReload') },
+    { id: 'mehrHandy', text: '📲 Fotos vom Handy einlesen …', hidden: !offen, disabled: P.readOnly || $('btnReload').disabled, onclick: handyWaehlen, title: 'ZIP aus „FotoKit Vor Ort“ (Handy): Fotos in einen Unterordner von „Fotos“, Beschreibung und Probe-Nr. in leere Felder' },
     { id: 'mehrOrdner', text: 'Anderen Ordner öffnen …', onclick: pickFolder, title: 'Projektordner direkt wählen (sonst über die Projektzentrale oder das Projekt oben)' },
     { id: 'mehrSicher', text: 'Sicherungen und Programmstand …' + ($('moreDot').hidden ? '' : ' (!)'), onclick: () => $('dlgSicher').showModal(), title: $('btnMehr').dataset.hinweis || 'Gesicherte Fassungen, gesicherte Eingaben, Programmstand, Version' },
     { id: 'mehrHilfe', text: 'Kurzanleitung (F1)', onclick: openHelp },
@@ -6583,6 +6782,15 @@ function mehrOeffnen(){
   if (window.MosaikLeiste && MosaikLeiste.mehr) MosaikLeiste.mehr($('btnMehr'), eintraege);
 }
 $('btnMehr').onclick = e => { e.stopPropagation(); mehrOeffnen(); };
+/* 2.11.0 Fotos vom Handy einlesen (handyPlan/handyDialog/handyEinlesen) */
+$('handyZipIn').addEventListener('change', async () => {
+  const file = $('handyZipIn').files[0]; $('handyZipIn').value = ''; if (!file || !S.dir) return;
+  banner('info', 'ZIP vom Handy wird geprüft …');
+  try{ const plan = await handyPlan(file); hideBanner(); handyDialog(plan); }
+  catch(e){ banner('info', `📲 ${e && e.message ? e.message : esc(String(e))}`); }
+});
+$('hzAbbrechen').onclick = () => { HANDY = null; $('dlgHandy').close(); };
+$('hzLos').onclick = () => { const plan = HANDY; HANDY = null; $('dlgHandy').close(); if (plan) void handyEinlesen(plan); };
 $('dlgNamenZu').onclick = () => $('dlgNamen').close();
 $('dlgSicherZu').onclick = () => $('dlgSicher').close();
 // Knöpfe, die einen eigenen Dialog (#overlay) öffnen: erst „Sicherungen und Programmstand“ schließen – sonst läge er darüber
@@ -6604,7 +6812,7 @@ function moreAttention(){
   const need = /abweichend|beschädigt|fehlgeschlagen/i.test(pj);
   $('moreDot').hidden = !need;
   $('btnMehr').dataset.hinweis = need ? 'Bitte prüfen: ' + pj : '';
-  $('btnMehr').title = need ? 'Bitte prüfen (Sicherungen und Programmstand): ' + pj : 'Dateinamen, Sortierung, Umbenennen, ZIP, Ergebnistabelle, Sicherungen, Kurzanleitung, Handbuch';
+  $('btnMehr').title = need ? 'Bitte prüfen (Sicherungen und Programmstand): ' + pj : 'Fotos vom Handy, Dateinamen, Sortierung, Umbenennen, ZIP, Ergebnistabelle, Sicherungen, Kurzanleitung, Handbuch';
 }
 new MutationObserver(moreAttention).observe($('pjRecovery'), { subtree: true, childList: true, characterData: true });
 moreAttention();
