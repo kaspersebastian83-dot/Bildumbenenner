@@ -169,3 +169,5 @@ jobs:
         run: node tests/ci-wiederholen.cjs tests/probe-labelkit-browser.cjs ${{ matrix.browser }}
       - name: 2.9.0 – Fotos aus AsbestKit erkannt, Beschreibung und Probe nur auf Klick in leere Felder
         run: node tests/ci-wiederholen.cjs tests/asbestkit-fotos-browser.cjs ${{ matrix.browser }}
+      - name: 2.11.0 – FotoKit Vor Ort (Handy) → ZIP → „Fotos vom Handy einlesen“ (Unterordner, nur leere Felder, nichts doppelt)
+        run: node tests/ci-wiederholen.cjs tests/handy-vorort-browser.cjs ${{ matrix.browser }}
