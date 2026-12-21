@@ -2,11 +2,22 @@
 
 Projektfotos beschreiben, sortieren und umbenennen – und daraus eine Bilddokumentation als PDF (oder ein ZIP für eine KI) erstellen.
 
-**App öffnen:** https://kaspersebastian83-dot.github.io/Bildumbenenner/ · aktuelle Version **2.11.2** (Änderungen in der App unter der Versionsnummer) · Schritt für Schritt im [Handbuch](https://kaspersebastian83-dot.github.io/aidkit/#app-fotokit)
+**App öffnen:** https://kaspersebastian83-dot.github.io/Bildumbenenner/ · aktuelle Version **2.12.0** (Änderungen in der App unter der Versionsnummer) · Schritt für Schritt im [Handbuch](https://kaspersebastian83-dot.github.io/aidkit/#app-fotokit)
 
 Schritt ② der Büro-App-Suite **Spektron** (Projektzentrale, LabelKit, FotoKit, PlanKit, BelegKit, SpesenKit; Übersicht im [README der Projektzentrale](https://github.com/kaspersebastian83-dot/Projektzentrale#readme)).
 
 Die Webadresse, die Projektdatei `_Bildumbenenner.json` und die gespeicherten Einstellungen behalten den alten Namen – so funktionieren bestehende Projekte, Lesezeichen und installierte Apps weiter. Die aktuelle Version steht oben links in der blauen Kopfzeile (Klick darauf: Änderungen, Problem melden). Daneben öffnet „? Kurzanleitung“ (oder F1) die Kurzanleitung – auch zum Ausdrucken.
+
+## Neu in 2.12.0 · 21.12.2026 – Markieren im Foto (FotoKit Vor Ort 1.3.0)
+
+Wunsch Dr. S (21.12.2026): die wichtige Stelle gleich vor Ort markieren, so einfach wie möglich. Umgesetzt nach dem freigegebenen Mockup, ohne Werkzeugleiste.
+
+- **Handy:** Foto beim Beschreiben antippen („Markieren“) → Vollbild. Tippen = Kreis, Ziehen = Pfeil (Spitze am Ende), Umfahren = Oval; immer rot mit weißem Rand. Lupe über dem Finger, „Letzte weg“, „Fertig“. Gespeichert wird nach jeder Bewegung.
+- **Das Foto bleibt unverändert.** Die Markierung liegt daneben: in der ZIP als Feld `markierung` je Foto (Fassung bleibt 1, ältere FotoKit überlesen es), im Projekt unter `bilder["…"].markierung = { formen, stand, aus }` in `_Bildumbenenner.json` (gehört damit wie `heic`/`termin` zum Bild und wandert beim Umbenennen mit). Koordinaten als Anteil (0…1) des aufrecht gezeigten Fotos.
+- **FotoKit** zeichnet sie über Kachel, Fotokarte und Vollbild und in die Kopie für Bilddokumentation (PDF) und ZIP für die KI. „Markierung“ in der Fotokarte bzw. im Vollbild blendet sie je Foto aus; „Bilddokumentation nicht aktuell“ meldet sich wie bei anderen Änderungen.
+- **Erneut einlesen:** Fotos, die schon im Projekt sind, bekommen eine neuere Markierung dazu; „ausgeblendet“ bleibt ausgeblendet. Die jüngere ZIP gilt.
+- Der Block „MARKIERUNG v1“ (prüfen und zeichnen) steht byte-gleich in `vorort.html` und `index.html` – immer beide ändern (`tests/markierung.cjs`).
+- Tests: `tests/markierung.cjs`, `tests/markierung-browser.cjs`.
 
 ## Neu in 2.11.2 · 21.12.2026 – FotoKit Vor Ort 1.2.0: eigene Fotoliste je Projekt, Schutz vor Fotoverlust
 
@@ -30,7 +41,7 @@ Wunsch Dr. S (18.12.2026): Layout der Handy-App fürs Arbeiten beim Ortstermin v
 Wunsch Dr. S: eine Foto-App fürs Handy wie die Fotos je Einheit in AsbestKit – Foto machen, Beschreibung eingeben, alles als ZIP speichern und in FotoKit einlesen. Entscheidungen 18.12.2026: eigene Seite im FotoKit-Repo, Fotos in Originalgröße, Weg über OneDrive, in FotoKit ein eigener Unterordner in `Fotos`.
 - **Handy-App** `vorort.html` (**[auf dem Handy öffnen](https://kaspersebastian83-dot.github.io/Bildumbenenner/vorort.html)**, eigenes Manifest `vorort.webmanifest`, als App installierbar, offline über denselben `sw.js`). Projekt-Nr. (Komma → Punkt, `?nr=` im Link möglich), „📷 Foto aufnehmen“ (Kamera, `capture`), gleich danach die Karte „Foto n beschreiben“: Raum per Chips (Geschoss + Raum, „wie: …“ = Räume der vorigen Fotos) oder frei, Beschreibung (Tastatur-Diktat), optional Probe-Nr.; „📷 Nächstes Foto“. Liste mit Vorschaubild, gelb = ohne Beschreibung. Ablage bis zum Sichern nur auf dem Gerät (Liste `localStorage` `fotokit-vorort`, Fotos IndexedDB `fotokit-vorort`, `navigator.storage.persist()`).
 - **„Als ZIP →“**: Die ZIP entsteht schon beim Öffnen (Teilen muss direkt auf den Tipp folgen). „In OneDrive sichern (Teilen)“ bzw. „Nur auf dem Handy speichern“. Name `<Nr>_FotoKit_Handy_<JJJJ-MM-TT>_<HHMM>.zip`, ungepackt, Fotos unverändert in Originalgröße; nie liegt die ganze ZIP auf einmal im Speicher. Inhalt: `Fotos/<Nr>_Handy_<JJJJMMTT>_<HHMM>_<Kennung>_<NN>.jpg`, `fotokit-handy.json`, `Liste.txt`. „Liste leeren“ nur mit Rückfrage (deutlicher, solange nicht gesichert).
-- **Austauschformat** `fotokit-handy.json`, Fassung 1: `{ app, art: "fotokit-handy", fassung: 1, version, projektNr, kennung, erstellt, fotos: [{ datei, nr, raum, beschreibung, probe, aufgenommen }] }`. Wird es geändert: `vorort.html` und `index.html` (`HANDY_*`) zusammen anpassen.
+- **Austauschformat** `fotokit-handy.json`, Fassung 1: `{ app, art: "fotokit-handy", fassung: 1, version, projektNr, kennung, erstellt, fotos: [{ datei, nr, raum, beschreibung, probe, aufgenommen, markierung }] }` (`markierung` seit 1.3.0, freiwillig). Wird es geändert: `vorort.html` und `index.html` (`HANDY_*`) zusammen anpassen.
 - **FotoKit „Mehr …“ › „📲 Fotos vom Handy einlesen …“** (`handyPlan`, `handyDialog`, `handyEinlesen`): ZIP wählen → liest nur das Inhaltsverzeichnis und die Austauschdatei (ungepackt oder „deflate“, Größe und Prüfsumme je Eintrag geprüft). Andere Projekt-Nr. als das offene Projekt: abgelehnt. Vorschau mit Bild, Datei, Beschreibung, Probe und Zielordner. Einlesen schreibt die Fotos nach `Fotos/Handy TT.MM.JJJJ` (je Aufnahmetag; Termin-Frage je Ordner wie seit 2.7.0), liest den Ordner neu ein und trägt „Raum, Beschreibung“ und Probe-Nr. **nur in leere Felder** ein. Liegt ein Foto schon gleich groß dort: nicht noch einmal geschrieben (dieselbe ZIP zweimal); gleicher Name, andere Größe: `…_2.jpg`. Im geschützten Projektmodus aus. Eine AsbestKit-Sicherung wird erkannt und mit Hinweis abgelehnt.
 - `sw.js` v22: `vorort.html` wird unter eigenem Namen gemerkt (vorher hätte ein Seitenaufruf unter `index.html` gelegen).
 - Test: `tests/handy-vorort-browser.cjs` (CI) – Handy-App in Handygröße → ZIP → FotoKit-Import, erneuter Import, beschädigte und fremde ZIP. Projektdatei-Format unverändert.

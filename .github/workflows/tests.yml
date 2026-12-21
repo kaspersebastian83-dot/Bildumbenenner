@@ -73,6 +73,7 @@ jobs:
       - run: node tests/heic-umwandeln.cjs
       - run: node tests/unterordner.cjs
       - run: node tests/termin-nah.cjs
+      - run: node tests/markierung.cjs
 
   browser-tests:
     name: Browser tests (${{ matrix.browser }})
@@ -173,3 +174,5 @@ jobs:
         run: node tests/ci-wiederholen.cjs tests/handy-vorort-browser.cjs ${{ matrix.browser }}
       - name: 2.11.2 – FotoKit Vor Ort (eigene Liste je Projekt, Schutz vor Fotoverlust, offline)
         run: node tests/ci-wiederholen.cjs tests/handy-projekte-browser.cjs ${{ matrix.browser }}
+      - name: 2.12.0 – Markieren im Foto (Handy → ZIP → FotoKit → Bilddokumentation, je Foto ausblendbar, Dateien unverändert)
+        run: node tests/ci-wiederholen.cjs tests/markierung-browser.cjs ${{ matrix.browser }}

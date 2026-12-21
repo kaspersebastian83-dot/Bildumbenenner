@@ -10,7 +10,7 @@ const { parse, check, meta, items, html, start, end } = require('./pdf-layout.cj
 const deDateSrc = /const deDate = iso => \{.*\};/.exec(html)[0];
 function harness(){
   const c = { Blob, TextEncoder, Uint8Array, atob, APP_NAME: 'FotoKit', APP_VERSION: 'test', store: { get: () => ({}) }, docBaseName: () => 'Muster',
-    fmtDate: () => '22.10.2026', fmtTime: () => '09:30', canRotate: () => true, rotOf: () => 0,
+    fmtDate: () => '22.10.2026', fmtTime: () => '09:30', canRotate: () => true, rotOf: () => 0, markZeigen: () => [],
     renderJpeg: async f => ({ data: Buffer.from([255, 216, 255, 217]), w: 1200, h: 800 }) };
   vm.runInNewContext(deDateSrc + '\nthis.deDate=deDate;\n' + html.slice(start, end) + '\nthis.build=buildAnnex;', c);
   return c.build;
