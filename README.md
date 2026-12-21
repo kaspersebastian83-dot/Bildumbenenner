@@ -2,11 +2,19 @@
 
 Projektfotos beschreiben, sortieren und umbenennen – und daraus eine Bilddokumentation als PDF (oder ein ZIP für eine KI) erstellen.
 
-**App öffnen:** https://kaspersebastian83-dot.github.io/Bildumbenenner/ · aktuelle Version **2.11.1** (Änderungen in der App unter der Versionsnummer) · Schritt für Schritt im [Handbuch](https://kaspersebastian83-dot.github.io/aidkit/#app-fotokit)
+**App öffnen:** https://kaspersebastian83-dot.github.io/Bildumbenenner/ · aktuelle Version **2.11.2** (Änderungen in der App unter der Versionsnummer) · Schritt für Schritt im [Handbuch](https://kaspersebastian83-dot.github.io/aidkit/#app-fotokit)
 
 Schritt ② der Büro-App-Suite **Spektron** (Projektzentrale, LabelKit, FotoKit, PlanKit, BelegKit, SpesenKit; Übersicht im [README der Projektzentrale](https://github.com/kaspersebastian83-dot/Projektzentrale#readme)).
 
 Die Webadresse, die Projektdatei `_Bildumbenenner.json` und die gespeicherten Einstellungen behalten den alten Namen – so funktionieren bestehende Projekte, Lesezeichen und installierte Apps weiter. Die aktuelle Version steht oben links in der blauen Kopfzeile (Klick darauf: Änderungen, Problem melden). Daneben öffnet „? Kurzanleitung“ (oder F1) die Kurzanleitung – auch zum Ausdrucken.
+
+## Neu in 2.11.2 · 21.12.2026 – FotoKit Vor Ort 1.2.0: eigene Fotoliste je Projekt, Schutz vor Fotoverlust
+
+Wunsch Dr. S (21.12.2026): Bisher gab es auf dem Handy nur eine Liste; wer beim zweiten Termin die Projekt-Nr. änderte, ordnete auch die Fotos vom ersten um. Nur `vorort.html` (1.2.0); Austauschformat `fotokit-handy.json` Fassung 1 und der Import **unverändert**, in FotoKit nur der Eintrag unter der Versionsnummer.
+- **Projekte:** Der Knopf mit der Nummer in der Kopfzeile öffnet ein Blatt von unten: neue Nummer eintippen („Anfangen“; gibt es sie schon: „Öffnen“) oder ein Projekt antippen (Anzahl, offene, „gesichert ✓ / nicht gesichert“). „Nummer berichtigen“ für Tippfehler; gibt es die richtige Nummer schon, kommen die Fotos dort dazu. Fotos ohne Nummer sind weiter möglich und werden danach zugeordnet. ZIP, „gesichert“ und Löschen gelten nur für das offene Projekt. `?nr=` öffnet das Projekt, ohne die offene Liste anzutasten.
+- **Ablage:** `localStorage` `fotokit-vorort:<uid>` je Projekt, `fotokit-vorort` = `{ fassung: 2, aktiv }`. Die eine Liste aus 1.0.0/1.1.0 wird beim ersten Start übernommen. IndexedDB unverändert (Schlüssel `<uid>#<nr>`, neu mit `projekt`); dazugelegte Fotos behalten ihren Schlüssel (`k` am Listeneintrag), es wird nichts umkopiert. Fotos ohne Listeneintrag kommen beim Start in ihr Projekt zurück.
+- **Schutz:** gelber Kasten für ungesicherte Fotos von früheren Tagen (ein Tipp öffnet das Sichern), Hinweis „Noch im Projekt …“, wenn das letzte Foto nicht von heute ist, Warnung am iPhone außerhalb der App vom Startbildschirm (Safari darf Speicher nach 7 Tagen ohne Öffnen löschen). „✓ Bereit für offline“ erst, wenn der Service Worker läuft und die Seite wirklich gespeichert ist.
+- Test: `tests/handy-projekte-browser.cjs` (CI), in Chromium auch Kaltstart mit abgeschaltetem Server.
 
 ## Neu in 2.11.1 · 18.12.2026 – FotoKit Vor Ort 1.1.0: Layout fürs schnelle Arbeiten am Handy
 
