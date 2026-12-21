@@ -979,7 +979,7 @@ window.addEventListener('storage', e => {
 async function verwaisteAufnehmen(){
   const keys = await tx('readonly', s => s.getAllKeys());
   const da = new Set(); alleListen().forEach(P => P.fotos.forEach(f => da.add(fKey(f, P))));
-  const wo = new Set(); let n = 0;
+  const wo = new Set(); let n = 0, voll = false;
   for (const key of (keys || []).filter(k => !da.has(k))){
     const o = await tx('readonly', s => s.get(key)); if (!o) continue;
     const l = alleListen();
@@ -989,12 +989,12 @@ async function verwaisteAufnehmen(){
     const f = { nr: o.nr, typ: o.typ || 'image/jpeg', aufgenommen: o.zeit || new Date().toISOString(), dazu: new Date().toISOString(), raum: '', beschreibung: '', probe: '' };
     if (P.uid !== o.uid){ f.k = key; f.nr = P.zaehler + 1; }
     P.zaehler = Math.max(P.zaehler || 0, f.nr); P.fotos.push(f); if (P.uid === o.uid) P.fotos.sort((a, b) => a.nr - b.nr);
-    if (!sichere(P)){ zeichne(); return; }
+    if (!sichere(P)) voll = true;   // weiter mit den übrigen: sichere() behält die Liste im Arbeitsspeicher, die ZIP bekommt alle Fotos (Codex #103)
     n++; wo.add(P.nr || 'ohne Projekt-Nr.');
   }
   if (!n) return;
   zeichne();
-  fehlerZeigen(`${n === 1 ? '1 Foto war' : n + ' Fotos waren'} noch auf dem Handy, aber nicht in der Liste – ${n === 1 ? 'es steht' : 'sie stehen'} wieder drin (${[...wo].join(', ')}). Beschreibung bitte prüfen.`);
+  fehlerZeigen(`${n === 1 ? '1 Foto war' : n + ' Fotos waren'} noch auf dem Handy, aber nicht in der Liste – ${n === 1 ? 'es steht' : 'sie stehen'} wieder drin (${[...wo].join(', ')}). Beschreibung bitte prüfen.${voll ? ' Der Speicher des Handys ist voll: Bitte jetzt oben „ZIP ↗“ sichern und Platz schaffen.' : ''}`);
 }
 verwaisteAufnehmen().catch(() => {});
 </script>

@@ -218,6 +218,13 @@ const shot = async (p, name) => { if (SHOTS) { await p.waitForTimeout(250); awai
   await h.evaluate(() => sessionStorage.setItem('platz', '1')); await h.reload();   // wieder Platz: Übernahme gelingt
   assert.equal(await h.evaluate(() => JSON.parse(localStorage.getItem('fotokit-vorort')).aktiv), 'fh-alt-bbbbb');
   await erwarte([['Decke, Boden', B.rot]]); assert.equal(await h.evaluate(() => alleListen().length), 2);
+  // mehrere verwaiste Fotos bei vollem Speicher (Codex #103): alle kommen zurück und sind in der ZIP, nicht nur das erste
+  await h.evaluate(async l => { sessionStorage.removeItem('platz'); let i = 2; for (const b of l){ const nr = i++; await tx('readwrite', s => s.put({ key: 'fh-alt-bbbbb#' + nr, uid: 'fh-alt-bbbbb', projekt: '99.9001', nr, typ: 'image/jpeg', blob: new Blob([new Uint8Array(b)]), klein: null, zeit: new Date().toISOString() })); } }, [[...B.gruen], [...B.gelb], [...B.blau]]);
+  await h.reload(); await h.waitForFunction(() => /3 Fotos waren noch auf dem Handy.*Speicher des Handys ist voll/.test(document.getElementById('hinweis').textContent));
+  await erwarte([['Decke, Boden', B.rot], ['', B.gruen], ['', B.gelb], ['', B.blau]]);
+  await h.locator('#hinweis button').click(); await h.locator('#zipAuf').click(); await h.waitForFunction(() => !document.getElementById('laden').disabled);
+  const [dl2] = await Promise.all([h.waitForEvent('download'), h.locator('#laden').click()]); const zip2 = fs.readFileSync(await dl2.path());
+  assert.ok([B.rot, B.gruen, B.gelb, B.blau].every(b => zip2.includes(b)));
   assert.deepEqual(errors, []);
   console.log(`OK (${browserName}): eigene Liste je Projekt, Übernahme aus 1.1.0, Hinweise auf ungesicherte Fotos, iPhone-Tab, offline`);
 })().catch(e => { console.error(e); process.exitCode = 1; }).finally(async () => { if (browser) await browser.close(); if (server) server.close(); for (const s of verbindungen) s.destroy(); });
