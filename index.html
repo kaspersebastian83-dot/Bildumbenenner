@@ -637,7 +637,7 @@ body{font-family:var(--sp-font);background:var(--sp-bg);color:var(--sp-text)}
 const APP_NAME = 'FotoKit';   // display name (technical names – web address, _Bildumbenenner.json, storage keys – stay „Bildumbenenner“)
 const APP_VERSION = '2.12.0';
 // Generated from this HTML's bytes with the build value normalized; no project format change.
-const APP_BUILD = 'sha256:23eed47aaa3afe916515a3cf95272b1feb3d09c9b51bcfa7be6c47d350a1d917';
+const APP_BUILD = 'sha256:dc4a8c4cf13334ce7e79cba0b56ef28dbc17c002de216306de8a618727ff6b63';
 const APP_DATE = '2026-12-21';
 const CHANGELOG = [
   ['2.12.0', '21.12.2026', 'Markieren im Foto: In der Handy-App „FotoKit Vor Ort“ (1.3.0) lässt sich die wichtige Stelle jetzt gleich vor Ort markieren. Foto antippen, dann mit dem Finger tippen (Kreis), ziehen (Pfeil) oder die Stelle umfahren (Oval), „Fertig“. „Letzte weg“ nimmt die letzte Markierung zurück. Die Markierung kommt mit der ZIP nach FotoKit und steht auf der Kachel, in der Fotokarte, im Vollbild, in der Bilddokumentation (PDF) und in der ZIP für die KI. In der Fotokarte und im Vollbild blendet „Markierung“ sie je Foto aus und wieder ein. Die Fotodatei selbst bleibt immer unverändert. Fotos, die schon im Projekt sind, bekommen eine später am Handy gesetzte Markierung beim erneuten Einlesen dazu.'],
@@ -6182,9 +6182,10 @@ async function handyEinlesen(plan){
     if (P.readOnly) continue;
     if (f.text && !it.desc.trim()){ it.desc = f.text; nDesc++; }
     if (f.probe && !it.probe.trim()){ it.probe = f.probe; nProbe++; }
-    /* Markierung (2.12.0): wird nur am Handy gesetzt, darum gilt die jüngere ZIP – auch wenn dort alle weggenommen wurden. „Ausgeblendet“ bleibt. */
+    /* Markierung (2.12.0): wird nur am Handy gesetzt, darum gilt die jüngere ZIP – auch wenn dort alle weggenommen wurden. „Ausgeblendet“ bleibt.
+       Der Zeitstempel wird immer gemerkt, auch bei leerer oder gleicher Markierung – sonst käme eine ältere ZIP danach wieder durch (Codex #104). */
     const m = markRoh(it);
-    if (f.mark && (m ? String(m.stand || '') < stand && !same(markSauber(m.formen), f.mark) : f.mark.length)){ markSetzen(it, { ...(m || {}), formen: f.mark, stand }); if (f.mark.length) nMark++; }
+    if (f.mark && (!m || String(m.stand || '') < stand)){ const neu = !same(markFormen(it), f.mark); markSetzen(it, { ...(m || {}), formen: f.mark, stand }); if (neu && f.mark.length) nMark++; }
   }
   if (nDesc || nProbe){ recompute(); saveDrafts(); saveExtra(); const fo = S.view[S.focus]; if (fo){ $('fDesc').value = fo.desc; $('fProbe').value = fo.probe; } updatePreviewMeta(); }
   const ordner = [...new Set(plan.fotos.map(f => f.ordner))].map(o => '„Fotos/' + esc(o) + '“').join(', ');

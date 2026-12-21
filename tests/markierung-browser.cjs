@@ -114,6 +114,19 @@ const rotAn = (page, buf, stellen) => page.evaluate(async ([d, st]) => {
   await h.evaluate(() => { V.fotos[2].markierung = [{ art: 'oval', x: .5, y: .5, rx: .1, ry: .1 }]; V.fotos[0].markierung = []; sichere(); zeichne(); });
   assert.equal(await h.locator('#zipAuf').evaluate(b => b.classList.contains('offen')), true, 'neue Markierung = noch nicht gesichert');
   const zip2 = await alsZip();
+  /** dieselbe ZIP mit geänderter Austauschdatei neu gepackt */
+  const neuePackung = (zip, aendere) => {
+    const teile = [], zentral = []; let ofs = 0; const crc = require('node:zlib').crc32;
+    for (const [name, alt] of zipInhalt(zip)){
+      let d = alt; if (name === 'fotokit-handy.json'){ const x = JSON.parse(alt.toString('utf8')); aendere(x); d = Buffer.from(JSON.stringify(x)); }
+      const nm = Buffer.from(name), l = Buffer.alloc(30), z = Buffer.alloc(46);
+      l.writeUInt32LE(0x04034b50, 0); l.writeUInt16LE(20, 4); l.writeUInt16LE(0x0800, 6); l.writeUInt32LE(crc(d), 14); l.writeUInt32LE(d.length, 18); l.writeUInt32LE(d.length, 22); l.writeUInt16LE(nm.length, 26);
+      z.writeUInt32LE(0x02014b50, 0); z.writeUInt16LE(20, 4); z.writeUInt16LE(20, 6); z.writeUInt16LE(0x0800, 8); z.writeUInt32LE(crc(d), 16); z.writeUInt32LE(d.length, 20); z.writeUInt32LE(d.length, 24); z.writeUInt16LE(nm.length, 28); z.writeUInt32LE(ofs, 42);
+      teile.push(l, nm, d); zentral.push(z, nm); ofs += 30 + nm.length + d.length;
+    }
+    const cd = Buffer.concat(zentral), e = Buffer.alloc(22), n = zentral.length / 2; e.writeUInt32LE(0x06054b50, 0); e.writeUInt16LE(n, 8); e.writeUInt16LE(n, 10); e.writeUInt32LE(cd.length, 12); e.writeUInt32LE(ofs, 16);
+    return Buffer.concat([...teile, cd, e]);
+  };
 
   /* ---------- FotoKit ---------- */
   const pc = await browser.newContext({ viewport: { width: 1360, height: 900 }, deviceScaleFactor: SHOTS ? 2 : 1, acceptDownloads: true });
@@ -149,7 +162,7 @@ const rotAn = (page, buf, stellen) => page.evaluate(async ([d, st]) => {
   const eintrag = (o, i) => (Object.entries(o.bilder).find(([k]) => k.endsWith('/' + namen[i])) || [])[1];
   let o = await bis(o => eintrag(o, 1) && eintrag(o, 1).markierung, 'Markierung gespeichert');
   assert.deepEqual(eintrag(o, 0).markierung.formen, j.fotos[0].markierung); assert.equal(eintrag(o, 0).markierung.stand, j.erstellt);
-  assert.ok(!eintrag(o, 2) || !eintrag(o, 2).markierung);
+  assert.deepEqual(eintrag(o, 2).markierung, { formen: [], stand: j.erstellt }, 'ohne Markierung: Zeitstempel gemerkt (Codex #104)');
   // Fotokarte und Vollbild: Zeichnung liegt genau auf dem Foto
   const deckt = async (bild, box) => page.evaluate(([b, x]) => { const i = document.querySelector(b).getBoundingClientRect(), s = document.querySelector(x + ' svg.mk').getBoundingClientRect(); return Math.max(Math.abs(i.left - s.left), Math.abs(i.top - s.top), Math.abs(i.width - s.width), Math.abs(i.height - s.height)); }, [bild, box]);
   await ui.foto(page, await idx(0));
@@ -224,12 +237,22 @@ const rotAn = (page, buf, stellen) => page.evaluate(async ([d, st]) => {
   // Fotodateien im Projekt sind unverändert
   let dateien = await ordner(); namen.forEach((n, i) => assert.ok(Buffer.from(dateien.find(([p]) => p.endsWith('/' + n))[1]).equals(bilder[i]), 'Originalbytes im Projekt'));
 
+  // eine noch ältere ZIP mit Markierung bei Foto 3 kommt nach der ohne: ändert nichts (Codex #104)
+  await page.evaluate(() => hideBanner());
+  const stand = () => page.evaluate(l => l.map(n => { const it = S.items.find(x => x.name.endsWith('/' + n)); return [markFormen(it).length, markZeigen(it).length]; }), namen);
+  const kreise = n => Array.from({ length: n }, () => ({ art: 'oval', x: .3, y: .3, rx: .1, ry: .1 })), zeit = ms => new Date(Date.parse(j.erstellt) + ms).toISOString();
+  await einlesen(neuePackung(zip, x => { x.erstellt = zeit(-60000); x.fotos[2].markierung = kreise(1); }));
+  assert.deepEqual(await stand(), [[2, 2], [1, 0], [0, 0]], 'ältere ZIP holt keine weggenommene Markierung zurück');
   // jüngere ZIP: Foto 3 bekommt seine Markierung, Foto 1 verliert sie; danach die ältere ZIP → ändert nichts
   await page.evaluate(() => hideBanner());
   [dlg, ban] = await einlesen(zip2); assert.match(dlg, /neue Markierungen übernommen/); assert.match(ban, /schon da.* 1 Foto mit Markierung\./);
-  const stand = () => page.evaluate(l => l.map(n => { const it = S.items.find(x => x.name.endsWith('/' + n)); return [markFormen(it).length, markZeigen(it).length]; }), namen);
   assert.deepEqual(await stand(), [[0, 0], [1, 0], [1, 1]], 'Foto 2 bleibt ausgeblendet');
   await einlesen(zip); assert.deepEqual(await stand(), [[0, 0], [1, 0], [1, 1]], 'ältere ZIP ersetzt nichts');
+  // jüngste ZIP mit unveränderter Markierung, danach eine von dazwischen mit anderer: die jüngste gilt weiter
+  const j2 = JSON.parse(zipInhalt(zip2).get('fotokit-handy.json').toString('utf8')), zeit2 = ms => new Date(Date.parse(j2.erstellt) + ms).toISOString();
+  [, ban] = await einlesen(neuePackung(zip2, x => { x.erstellt = zeit2(120000); })); assert.doesNotMatch(ban, /mit Markierung/, 'nichts Neues gemeldet');
+  await einlesen(neuePackung(zip2, x => { x.erstellt = zeit2(60000); x.fotos[2].markierung = kreise(3); }));
+  assert.deepEqual(await stand(), [[0, 0], [1, 0], [1, 1]], 'ZIP von dazwischen ersetzt nichts');
   // Umbenennen (nur Fotos direkt in „Fotos“, darum hier das vorhandene Foto markiert): Markierung wandert mit; Neuladen: noch da
   await bis(o => eintrag(o, 2).markierung && !eintrag(o, 0).markierung.formen.length, 'neuer Stand gespeichert');
   await ui.foto(page, 0); await page.evaluate(() => markSetzen(S.view[0], { formen: [{ art: 'oval', x: .5, y: .5, rx: .2, ry: .2 }], stand: '' })); await page.locator('#fDesc').fill('Wand Nord'); await page.locator('#fDesc').press('Tab');
