@@ -25,7 +25,7 @@ const shot = async (p, name) => { if (SHOTS) { await p.waitForTimeout(250); awai
   const seite = `http://localhost:${server.address().port}/vorort.html`;
   browser = await playwright[browserName].launch(process.env.BROWSER_EXECUTABLE ? { executablePath: process.env.BROWSER_EXECUTABLE } : {});
   const errors = [], handy = { viewport: { width: 390, height: 844 }, deviceScaleFactor: SHOTS ? 2 : 1, isMobile: browserName === 'chromium', hasTouch: true, acceptDownloads: true };
-  const neu = async (ctx, url = seite) => { const p = await ctx.newPage(); p.on('pageerror', e => errors.push(e.message)); await p.goto(url); return p; };
+  const neu = async (ctx, url = seite) => { const p = await ctx.newPage(); p.setDefaultTimeout(10000); p.on('pageerror', e => errors.push(e.message)); await p.goto(url); return p; };
   const ctx = await browser.newContext(handy);
   let h = await neu(ctx);
   const bild = farbe => h.evaluate(async farbe => { const c = document.createElement('canvas'); c.width = 320; c.height = 240; const g = c.getContext('2d'); g.fillStyle = farbe; g.fillRect(0, 0, 320, 240);
@@ -184,6 +184,22 @@ const shot = async (p, name) => { if (SHOTS) { await p.waitForTimeout(250); awai
   await projekt('99.9001'); await foto(B.rot, 'Decke');
   await h.evaluate(() => { const alt = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k.startsWith('fotokit-vorort:') && v.includes('99.9009')) throw new Error('voll'); return alt.call(this, k, v); }; });
   await projekt('99.9009'); assert.equal(await h.locator('#hinweis').isVisible(), true); assert.equal(await kopf(), '99.9001');
+  // Speicher voll beim Beschreiben (Codex #103): Projektwechsel verliert nichts, die ZIP enthält den letzten Stand, danach wird er nachgespeichert
+  await h.evaluate(() => { document.getElementById('hinweis').hidden = true; }); await projekt('99.9007'); await foto(B.gelb, 'Boden');
+  await h.evaluate(() => { const alt = Storage.prototype.setItem; window.VOLL = true; Storage.prototype.setItem = function (k, v) { if (window.VOLL && k.startsWith('fotokit-vorort:') && v.includes('99.9007')) throw new Error('voll'); return alt.call(this, k, v); }; });
+  await foto(B.gruen, 'Fenster');
+  assert.equal(await h.locator('#hinweis').isVisible(), true);
+  const waehle = async nr => { if (await h.locator('#hinweis').isVisible()) await h.locator('#hinweis button').click(); await h.locator('#projekt').click(); await h.locator(`#projekte .p[data-nr="${nr}"]`).click(); };
+  await waehle('99.9001'); await erwarte([['Decke', B.rot]]);
+  await waehle('99.9007'); await erwarte([['Boden', B.gelb], ['Fenster', B.gruen]]);
+  assert.equal(await h.evaluate(() => austausch(V.fotos.map(dateiName)).fotos.map(f => f.beschreibung).join()), 'Boden,Fenster');
+  // Dazulegen scheitert: beide Listen bleiben unverändert
+  await waehle('99.9001'); await h.locator('#projekt').click(); await h.locator('#nrArt').click(); await h.locator('#nr').fill('99.9007'); await h.locator('#nrOkKnopf').click();
+  assert.equal(await kopf(), '99.9001'); await erwarte([['Decke', B.rot]]);
+  await waehle('99.9007'); await erwarte([['Boden', B.gelb], ['Fenster', B.gruen]]);
+  await waehle('99.9001'); await h.evaluate(() => { window.VOLL = false; });   // wieder Platz: Projekt löschen speichert den Rest nach
+  await h.locator('#zipAuf').click(); await h.locator('#leeren').click(); await h.locator('#leeren').click(); await h.locator('#projektBlatt').waitFor();
+  await h.reload(); await waehle('99.9007'); await erwarte([['Boden', B.gelb], ['Fenster', B.gruen]]);
   assert.deepEqual(errors, []);
   console.log(`OK (${browserName}): eigene Liste je Projekt, Übernahme aus 1.1.0, Hinweise auf ungesicherte Fotos, iPhone-Tab, offline`);
 })().catch(e => { console.error(e); process.exitCode = 1; }).finally(async () => { if (browser) await browser.close(); if (server) server.close(); for (const s of verbindungen) s.destroy(); });

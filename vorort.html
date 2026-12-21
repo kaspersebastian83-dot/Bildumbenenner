@@ -345,9 +345,12 @@ const LISTE = uid => SPEICHER + ':' + uid;
 const leereListe = () => ({ nr: '', uid: '', zaehler: 0, fotos: [], gesichert: '' });
 const neueUid = () => 'fh-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7);
 function lies(key){ try{ const o = JSON.parse(localStorage.getItem(key) || 'null'); return o && Array.isArray(o.fotos) ? o : null; }catch(e){ return null; } }
+/* Listen, deren letzter Stand sich nicht speichern ließ (Speicher voll): bleiben im Arbeitsspeicher, damit ein Projektwechsel nichts verliert
+   und „ZIP ↗“ sie noch vollständig sichern kann (Codex #103). uid → Liste */
+const NUR_IM_SPEICHER = new Map();
 function gespeicherte(){   // alle Projektlisten auf diesem Handy
-  const l = [];
-  try{ for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (k.startsWith(SPEICHER + ':')){ const o = lies(k); if (o && o.uid) l.push(o); } } }catch(e){}
+  const l = [...NUR_IM_SPEICHER.values()];
+  try{ for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (k.startsWith(SPEICHER + ':')){ const o = lies(k); if (o && o.uid && !NUR_IM_SPEICHER.has(o.uid)) l.push(o); } } }catch(e){}
   return l;
 }
 function aktivMerken(uid){ try{ localStorage.setItem(SPEICHER, JSON.stringify({ fassung: 2, aktiv: uid })); }catch(e){} }
@@ -380,7 +383,12 @@ const tag = iso => new Date(iso).toDateString();
 const tagKurz = iso => new Date(iso).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
 const vorHeute = iso => !!iso && tag(iso) !== new Date().toDateString() && new Date(iso) < new Date();
 const fotosWort = n => `${n} Foto${n === 1 ? '' : 's'}`;
-function sichere(P = V){ if (!P.uid) return true; try{ localStorage.setItem(LISTE(P.uid), JSON.stringify(P)); return true; }catch(e){ fehlerZeigen('Speichern auf dem Handy ging nicht – ist der Speicher voll? Bitte jetzt oben „ZIP ↗“ sichern und Platz schaffen.'); return false; } }
+function sichere(P = V){ if (!P.uid) return true; const ok = schreibe(P); if (ok) NUR_IM_SPEICHER.delete(P.uid); else NUR_IM_SPEICHER.set(P.uid, P); return ok; }
+function entferne(uid){   // Liste vom Handy nehmen; der freie Platz reicht vielleicht für das, was vorher nicht ging
+  NUR_IM_SPEICHER.delete(uid); try{ localStorage.removeItem(LISTE(uid)); }catch(e){}
+  [...NUR_IM_SPEICHER.values()].forEach(P => sichere(P));
+}
+function schreibe(P){ try{ localStorage.setItem(LISTE(P.uid), JSON.stringify(P)); return true; }catch(e){ fehlerZeigen('Speichern auf dem Handy ging nicht – ist der Speicher voll? Bitte jetzt oben „ZIP ↗“ sichern und Platz schaffen.'); return false; } }
 /* Fehler bleiben sichtbar, bis sie weggetippt werden – egal, welcher Bildschirm gerade offen ist */
 function fehlerZeigen(t){ const h = $('hinweis'); h.querySelector('span').textContent = t; h.hidden = false; }
 $('hinweis').querySelector('button').onclick = () => { $('hinweis').hidden = true; };
@@ -514,23 +522,24 @@ function nrHinweis(){
 
 /* ---------- Projekte: jedes hat seine eigene Liste ---------- */
 function projektWechseln(P){
-  if (V.uid && V.uid !== P.uid && !V.fotos.length && !nrOk(V.nr)) try{ localStorage.removeItem(LISTE(V.uid)); }catch(e){}   // leere Liste ohne Nummer: nichts zu behalten
+  if (V.uid && V.uid !== P.uid && !V.fotos.length && !nrOk(V.nr)) entferne(V.uid);   // leere Liste ohne Nummer: nichts zu behalten
   V = P; ZIP = null; FILTER = 'alle'; urlsFrei(); aktivMerken(V.uid); zeichne(); window.scrollTo(0, 0);
 }
 const listeZuNr = nr => alleListen().find(l => nrNorm(l.nr) === nr);
 function projektOeffnen(nr){   // vorhandenes Projekt öffnen oder neues anfangen – die bisherige Liste bleibt unverändert liegen
   const da = listeZuNr(nr); if (da){ projektWechseln(da); return; }
   const P = Object.assign(leereListe(), { nr, uid: neueUid(), angelegt: new Date().toISOString() });
-  if (sichere(P)) projektWechseln(P);
+  if (schreibe(P)) projektWechseln(P);   // sonst: Meldung steht da, das offene Projekt bleibt offen
 }
 function nummerSetzen(nr){   // die offene Liste bekommt diese Nummer; gibt es das Projekt schon, kommen ihre Fotos dort dazu
   const ziel = listeZuNr(nr);
   if (!ziel || ziel === V){ uid(); V.nr = nr; ZIP = null; sichere(); zeichne(); return; }
   const quelle = V;
-  quelle.fotos.forEach(f => ziel.fotos.push(Object.assign({}, f, { k: fKey(f, quelle), nr: ++ziel.zaehler })));
-  if (!sichere(ziel)) return;   // Meldung steht schon da, beide Listen sind unverändert gespeichert
-  try{ localStorage.removeItem(LISTE(quelle.uid)); }catch(e){}
-  projektWechseln(ziel);
+  const neu = Object.assign({}, ziel, { fotos: ziel.fotos.slice() });
+  quelle.fotos.forEach(f => neu.fotos.push(Object.assign({}, f, { k: fKey(f, quelle), nr: ++neu.zaehler })));
+  if (!schreibe(neu)) return;   // Meldung steht schon da, beide Listen bleiben, wie sie sind
+  NUR_IM_SPEICHER.delete(neu.uid); entferne(quelle.uid);
+  projektWechseln(neu);
 }
 let startNr = '', NR_ART = 'neu';   // neu | zuordnen (Fotos ohne Nummer) | aendern (Tippfehler berichtigen)
 function projektAuf(){
@@ -560,7 +569,7 @@ function projektZeichnen(){
     b.onclick = () => { if (P.uid !== V.uid) projektWechseln(P); projektZu(); };
     z.append(b);
     if (!m){ const w = document.createElement('button'); w.type = 'button'; w.className = 'weg'; w.textContent = '✕'; w.setAttribute('aria-label', `Leeres Projekt ${P.nr} entfernen`);
-      w.onclick = () => { try{ localStorage.removeItem(LISTE(P.uid)); }catch(e){} if (P.uid === V.uid) projektWechseln(leereListe()); projektZeichnen(); nrKnopf(); }; z.append(w); }
+      w.onclick = () => { entferne(P.uid); if (P.uid === V.uid) projektWechseln(leereListe()); projektZeichnen(); nrKnopf(); }; z.append(w); }
     L.append(z);
   }
 }
@@ -938,7 +947,7 @@ $('leeren').onclick = async () => {
   if (!$('leeren').dataset.frage){ leerenFrage(true); return; }
   const P = V;   // nur dieses Projekt; die anderen Listen bleiben
   try{ await tx('readwrite', s => { P.fotos.forEach(f => s.delete(fKey(f, P))); }); }catch(e){}
-  try{ localStorage.removeItem(LISTE(P.uid)); }catch(e){}
+  entferne(P.uid);
   projektWechseln(leereListe()); sichernZu();
   if (alleListen().length) projektAuf();   // nächstes Projekt bewusst wählen, nicht still in ein anderes rutschen
 };
@@ -955,7 +964,7 @@ offlinePruefen();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) schutzZeichnen(); });
 /* dieselbe Liste in einem zweiten Tab geändert: übernehmen, statt sie mit dem alten Stand zu überschreiben */
 window.addEventListener('storage', e => {
-  if (!V.uid || e.key !== LISTE(V.uid) || NIMMT_AUF || !$('blatt').hidden || !$('sichern').hidden) return;
+  if (!V.uid || e.key !== LISTE(V.uid) || NIMMT_AUF || NUR_IM_SPEICHER.has(V.uid) || !$('blatt').hidden || !$('sichern').hidden) return;
   V = lies(LISTE(V.uid)) || leereListe(); ZIP = null; zeichne();
 });
 /* Fotos, die in der IndexedDB liegen, aber in keiner Liste stehen (Liste ließ sich nicht speichern): wieder aufnehmen, nie still verlieren */
@@ -972,7 +981,7 @@ async function verwaisteAufnehmen(){
     const f = { nr: o.nr, typ: o.typ || 'image/jpeg', aufgenommen: o.zeit || new Date().toISOString(), dazu: new Date().toISOString(), raum: '', beschreibung: '', probe: '' };
     if (P.uid !== o.uid){ f.k = key; f.nr = P.zaehler + 1; }
     P.zaehler = Math.max(P.zaehler || 0, f.nr); P.fotos.push(f); if (P.uid === o.uid) P.fotos.sort((a, b) => a.nr - b.nr);
-    if (!sichere(P)) return;
+    if (!sichere(P)){ zeichne(); return; }
     n++; wo.add(P.nr || 'ohne Projekt-Nr.');
   }
   if (!n) return;
