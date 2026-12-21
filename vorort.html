@@ -348,12 +348,14 @@ function lies(key){ try{ const o = JSON.parse(localStorage.getItem(key) || 'null
 /* Listen, deren letzter Stand sich nicht speichern ließ (Speicher voll): bleiben im Arbeitsspeicher, damit ein Projektwechsel nichts verliert
    und „ZIP ↗“ sie noch vollständig sichern kann (Codex #103). uid → Liste */
 const NUR_IM_SPEICHER = new Map();
+/* uid der Liste aus 1.0.0/1.1.0, solange für ihre Übernahme der Platz fehlt: Sie bleibt dann im alten Eintrag stehen (und wird dort weitergeschrieben) */
+let ALT_UID = '';
 function gespeicherte(){   // alle Projektlisten auf diesem Handy
   const l = [...NUR_IM_SPEICHER.values()];
   try{ for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (k.startsWith(SPEICHER + ':')){ const o = lies(k); if (o && o.uid && !NUR_IM_SPEICHER.has(o.uid)) l.push(o); } } }catch(e){}
   return l;
 }
-function aktivMerken(uid){ try{ localStorage.setItem(SPEICHER, JSON.stringify({ fassung: 2, aktiv: uid })); }catch(e){} }
+function aktivMerken(uid){ if (ALT_UID) return; /* der alte Eintrag ist noch die einzige Kopie */ try{ localStorage.setItem(SPEICHER, JSON.stringify({ fassung: 2, aktiv: uid })); }catch(e){} }
 /* V = die offene Projektliste */
 let V = laden();
 function laden(){
@@ -366,7 +368,7 @@ function laden(){
     }
     if (!alt.uid) alt.uid = neueUid();
     const schon = lies(LISTE(alt.uid)); if (schon){ aktivMerken(schon.uid); return schon; }
-    try{ localStorage.setItem(LISTE(alt.uid), JSON.stringify(alt)); }catch(e){ return alt; }
+    try{ localStorage.setItem(LISTE(alt.uid), JSON.stringify(alt)); }catch(e){ ALT_UID = alt.uid; NUR_IM_SPEICHER.set(alt.uid, alt); return alt; }
     aktivMerken(alt.uid); return alt;
   }
   try{ const o = JSON.parse(localStorage.getItem(SPEICHER) || 'null'); if (o && o.aktiv) return lies(LISTE(o.aktiv)) || leereListe(); }catch(e){}
@@ -383,12 +385,18 @@ const tag = iso => new Date(iso).toDateString();
 const tagKurz = iso => new Date(iso).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
 const vorHeute = iso => !!iso && tag(iso) !== new Date().toDateString() && new Date(iso) < new Date();
 const fotosWort = n => `${n} Foto${n === 1 ? '' : 's'}`;
-function sichere(P = V){ if (!P.uid) return true; const ok = schreibe(P); if (ok) NUR_IM_SPEICHER.delete(P.uid); else NUR_IM_SPEICHER.set(P.uid, P); return ok; }
+function sichere(P = V){ if (!P.uid) return true; const ok = schreibe(P); if (!ok) NUR_IM_SPEICHER.set(P.uid, P); return ok; }
 function entferne(uid){   // Liste vom Handy nehmen; der freie Platz reicht vielleicht für das, was vorher nicht ging
   NUR_IM_SPEICHER.delete(uid); try{ localStorage.removeItem(LISTE(uid)); }catch(e){}
+  if (uid === ALT_UID){ ALT_UID = ''; aktivMerken(''); }
   [...NUR_IM_SPEICHER.values()].forEach(P => sichere(P));
 }
-function schreibe(P){ try{ localStorage.setItem(LISTE(P.uid), JSON.stringify(P)); return true; }catch(e){ fehlerZeigen('Speichern auf dem Handy ging nicht – ist der Speicher voll? Bitte jetzt oben „ZIP ↗“ sichern und Platz schaffen.'); return false; } }
+function schreibe(P){
+  const text = JSON.stringify(P);
+  try{ localStorage.setItem(LISTE(P.uid), text); NUR_IM_SPEICHER.delete(P.uid); if (P.uid === ALT_UID){ ALT_UID = ''; aktivMerken(V.uid); } return true; }catch(e){}
+  if (P.uid === ALT_UID) try{ localStorage.setItem(SPEICHER, text); NUR_IM_SPEICHER.set(P.uid, P); return true; }catch(e){}
+  fehlerZeigen('Speichern auf dem Handy ging nicht – ist der Speicher voll? Bitte jetzt oben „ZIP ↗“ sichern und Platz schaffen.'); return false;
+}
 /* Fehler bleiben sichtbar, bis sie weggetippt werden – egal, welcher Bildschirm gerade offen ist */
 function fehlerZeigen(t){ const h = $('hinweis'); h.querySelector('span').textContent = t; h.hidden = false; }
 $('hinweis').querySelector('button').onclick = () => { $('hinweis').hidden = true; };
@@ -538,7 +546,7 @@ function nummerSetzen(nr){   // die offene Liste bekommt diese Nummer; gibt es d
   const neu = Object.assign({}, ziel, { fotos: ziel.fotos.slice() });
   quelle.fotos.forEach(f => neu.fotos.push(Object.assign({}, f, { k: fKey(f, quelle), nr: ++neu.zaehler })));
   if (!schreibe(neu)) return;   // Meldung steht schon da, beide Listen bleiben, wie sie sind
-  NUR_IM_SPEICHER.delete(neu.uid); entferne(quelle.uid);
+  entferne(quelle.uid);
   projektWechseln(neu);
 }
 let startNr = '', NR_ART = 'neu';   // neu | zuordnen (Fotos ohne Nummer) | aendern (Tippfehler berichtigen)

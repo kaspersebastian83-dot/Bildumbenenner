@@ -200,6 +200,24 @@ const shot = async (p, name) => { if (SHOTS) { await p.waitForTimeout(250); awai
   await waehle('99.9001'); await h.evaluate(() => { window.VOLL = false; });   // wieder Platz: Projekt löschen speichert den Rest nach
   await h.locator('#zipAuf').click(); await h.locator('#leeren').click(); await h.locator('#leeren').click(); await h.locator('#projektBlatt').waitFor();
   await h.reload(); await waehle('99.9007'); await erwarte([['Boden', B.gelb], ['Fenster', B.gruen]]);
+  // Speicher voll schon bei der Übernahme aus 1.1.0 (Codex #103): die alte Liste bleibt im alten Eintrag, auch wenn daneben ein neues Projekt anfängt
+  const eng = await browser.newContext(handy); h = await neu(eng);
+  await h.evaluate(async b => {
+    localStorage.clear();
+    localStorage.setItem('fotokit-vorort', JSON.stringify({ nr: '99.9001', uid: 'fh-alt-bbbbb', zaehler: 1, gesichert: '', fotos: [{ nr: 1, typ: 'image/jpeg', aufgenommen: new Date().toISOString(), raum: 'EG Küche', beschreibung: 'Decke', probe: 'P1' }] }));
+    await tx('readwrite', s => s.put({ key: 'fh-alt-bbbbb#1', uid: 'fh-alt-bbbbb', nr: 1, typ: 'image/jpeg', blob: new Blob([new Uint8Array(b)]), klein: null, zeit: new Date().toISOString() }));
+  }, [...B.rot]);
+  await eng.addInitScript(() => { const alt = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (!sessionStorage.getItem('platz') && k === 'fotokit-vorort:fh-alt-bbbbb') throw new Error('voll'); return alt.call(this, k, v); }; });
+  await h.reload(); assert.equal(await kopf(), '99.9001');
+  await projekt('99.9002'); await foto(B.blau, 'Wand');
+  await waehle('99.9001'); await erwarte([['Decke', B.rot]]);
+  await h.locator('#liste .zeile').first().click(); await h.locator('#was').getByRole('button', { name: 'Boden', exact: true }).click(); await h.locator('#fertig').click();
+  await waehle('99.9002'); await h.reload();
+  assert.deepEqual(await h.evaluate(() => alleListen().map(P => [P.nr, P.fotos.map(f => [f.raum, f.beschreibung, f.probe].join('|')).join()]).sort()), [['99.9001', 'EG Küche|Decke, Boden|P1'], ['99.9002', '|Wand|']]);
+  assert.equal(await h.locator('#hinweis').isHidden(), true, 'nichts verwaist');
+  await h.evaluate(() => sessionStorage.setItem('platz', '1')); await h.reload();   // wieder Platz: Übernahme gelingt
+  assert.equal(await h.evaluate(() => JSON.parse(localStorage.getItem('fotokit-vorort')).aktiv), 'fh-alt-bbbbb');
+  await erwarte([['Decke, Boden', B.rot]]); assert.equal(await h.evaluate(() => alleListen().length), 2);
   assert.deepEqual(errors, []);
   console.log(`OK (${browserName}): eigene Liste je Projekt, Übernahme aus 1.1.0, Hinweise auf ungesicherte Fotos, iPhone-Tab, offline`);
 })().catch(e => { console.error(e); process.exitCode = 1; }).finally(async () => { if (browser) await browser.close(); if (server) server.close(); for (const s of verbindungen) s.destroy(); });
