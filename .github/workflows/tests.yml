@@ -171,3 +171,5 @@ jobs:
         run: node tests/ci-wiederholen.cjs tests/asbestkit-fotos-browser.cjs ${{ matrix.browser }}
       - name: 2.11.0 – FotoKit Vor Ort (Handy) → ZIP → „Fotos vom Handy einlesen“ (Unterordner, nur leere Felder, nichts doppelt)
         run: node tests/ci-wiederholen.cjs tests/handy-vorort-browser.cjs ${{ matrix.browser }}
+      - name: 2.11.2 – FotoKit Vor Ort (eigene Liste je Projekt, Schutz vor Fotoverlust, offline)
+        run: node tests/ci-wiederholen.cjs tests/handy-projekte-browser.cjs ${{ matrix.browser }}

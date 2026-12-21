@@ -62,8 +62,8 @@ button,input,textarea{font:inherit}
 .vo-kopf b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vo-kopf small{display:block;color:#b9c6d0;font-size:12.5px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vo-kopf small.gruen{color:#9fdcb7}
-.vo-nr{flex:none;width:112px;height:44px;border-radius:10px;border:1.5px solid #4a5d6c;background:#24323e;color:#fff;font-size:16px;font-weight:700;padding:0 10px;text-align:center}
-.vo-nr::placeholder{color:#9fb0bc;font-weight:500}
+.vo-nr{flex:none;max-width:142px;height:44px;border-radius:10px;border:1.5px solid #4a5d6c;background:#24323e;color:#fff;font-size:16px;font-weight:700;padding:0 10px;text-align:center;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vo-nr::after{content:" ▾";color:#9fb0bc;font-weight:500}
 .vo-nr.fehlt{border-color:var(--sp-pille);background:#3a3520}
 .vo-nr:focus{outline:3px solid rgba(47,135,166,.6)}
 .vo-zip{flex:none;height:44px;padding:0 12px;border-radius:10px;border:0;background:#3c4d5b;color:#fff;font-size:15px;font-weight:800;cursor:pointer;white-space:nowrap}
@@ -83,6 +83,27 @@ textarea.feld{height:52px;min-height:52px;padding:13px 14px;resize:none;line-hei
 .gross:disabled{opacity:.5;cursor:not-allowed}
 .vo-kam input,.vo-gal input,.vo-naechstes input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .vo-link2{background:none;border:0;color:#1f6580;text-decoration:underline;font-size:14px;padding:8px 2px;cursor:pointer}
+/* Schutz vor Fotoverlust: Hinweise über der Liste, „Bereit für offline“ darunter */
+.schutz{background:#fff6d6;border:1.5px solid var(--sp-pille);border-radius:12px;padding:12px 14px;margin:2px 0 10px;line-height:1.45;font-size:15px;color:#4d3a00}
+.schutz.ruhig{background:#fff;border-color:var(--sp-line);color:var(--sp-text)}
+.schutz b{display:block;font-size:16px}
+.schutz button{display:block;width:100%;min-height:46px;margin-top:8px;border-radius:10px;border:1.5px solid #9fb0bc;background:#fff;color:var(--sp-text);font-size:15px;font-weight:700;padding:6px 12px;text-align:left;cursor:pointer}
+.offline.ok{color:var(--sp-ok);font-weight:700}
+.offline.gelb{color:#7a5b00;font-weight:600}
+/* Projekt wählen (Blatt von unten) */
+.pneu{display:flex;gap:8px;align-items:stretch}
+.pneu .feld{flex:1 1 0;min-width:0}
+.pneu .vo-ok{flex:none;width:auto;max-width:60%;height:52px;margin:0;font-size:16px;padding:0 14px}
+.vo-ok:disabled{opacity:.45;cursor:not-allowed}
+.przeile{display:flex;align-items:center;gap:8px;width:100%;margin-bottom:8px}
+.przeile .p{flex:1;min-width:0;display:flex;align-items:center;gap:10px;text-align:left;min-height:62px;background:#fff;border:1.5px solid #9fb0bc;border-radius:12px;padding:8px 12px;color:var(--sp-text);cursor:pointer}
+.przeile .p[aria-current="true"]{border-color:var(--sp-app);background:#e8f3f7}
+.przeile .t{flex:1;min-width:0}
+.przeile b{display:block;font-size:18px}
+.przeile small{display:block;color:var(--sp-muted);font-size:13.5px;margin-top:1px}
+.przeile .st{flex:none;font-size:13px;font-weight:700;border-radius:8px;padding:4px 8px;background:#fff6d6;color:#7a5b00}
+.przeile .st.ok{background:#cfe9d9;color:#14532d}
+.przeile .weg{flex:none;width:46px;height:46px;border-radius:10px;border:1.5px solid #9fb0bc;background:#fff;font-size:18px;color:var(--sp-muted);cursor:pointer}
 /* Filter und Liste: nach Raum gruppiert, Neuestes oben */
 .vo-filter{display:flex;gap:8px;margin:2px 0 4px;flex-wrap:wrap}
 .vo-filter[hidden]{display:none}
@@ -175,23 +196,25 @@ textarea.feld{height:52px;min-height:52px;padding:13px 14px;resize:none;line-hei
 <body>
 <header class="vo-kopf">
   <div class="titel"><b>FotoKit Vor Ort</b><small id="pille">Noch keine Fotos</small></div>
-  <input id="nr" class="vo-nr" type="text" inputmode="decimal" autocomplete="off" placeholder="Projekt-Nr." aria-label="Projekt-Nr." enterkeyhint="done">
+  <button type="button" id="projekt" class="vo-nr" aria-haspopup="dialog">Projekt</button>
   <button type="button" class="vo-zip" id="zipAuf" disabled>ZIP ↗</button>
 </header>
 
 <main id="start">
+  <div id="schutz"></div>
   <p class="hin" id="nrHin" hidden></p>
   <div class="vo-filter" id="filter" hidden></div>
   <div id="liste" role="list"></div>
   <div class="vo-leer" id="leer">
     <b>So geht’s</b>
     <ol>
-      <li>Oben die <b>Projekt-Nr.</b> eintragen.</li>
+      <li>Oben <b>Projekt</b> antippen und die Projekt-Nr. eintragen.</li>
       <li>Unten <b>📷 Foto</b> antippen und fotografieren.</li>
       <li>Antippen, was zu sehen ist – und <b>📷 Nächstes Foto</b>.</li>
     </ol>
   </div>
   <p class="hin" id="listeHin">Die Fotos bleiben nur auf diesem Handy, bis sie als ZIP gesichert sind.</p>
+  <p class="hin offline" id="offline" role="status"></p>
   <p class="hin"><button type="button" class="vo-link2" id="hilfeAuf">Anleitung</button> · FotoKit Vor Ort <span id="version"></span></p>
 </main>
 
@@ -244,6 +267,21 @@ textarea.feld{height:52px;min-height:52px;padding:13px 14px;resize:none;line-hei
   <button type="button" class="vo-ok" id="raumOk">Übernehmen</button>
 </section>
 
+<!-- Projekt wählen (Blatt von unten): jedes Projekt hat seine eigene Fotoliste -->
+<div class="vo-grau" id="projektGrau" hidden></div>
+<section class="vo-sheet" id="projektBlatt" hidden role="dialog" aria-modal="true" aria-labelledby="projektBT">
+  <div class="griff"></div>
+  <h3 id="projektBT">Projekt</h3>
+  <label class="lab" for="nr" id="nrLab">Neues Projekt</label>
+  <div class="pneu">
+    <input id="nr" class="feld" type="text" inputmode="decimal" autocomplete="off" placeholder="z. B. 26.0123" enterkeyhint="done">
+    <button type="button" class="vo-ok" id="nrOkKnopf" disabled>Anfangen</button>
+  </div>
+  <p class="hin" id="nrErkl"></p>
+  <button type="button" class="vo-link2" id="nrArt" hidden></button>
+  <div id="projekteBox"><span class="lab">Auf diesem Handy</span><div id="projekte"></div></div>
+</section>
+
 <!-- Als ZIP sichern -->
 <section class="blatt" id="sichern" hidden role="dialog" aria-modal="true" aria-labelledby="sichernT">
   <div class="band"><div><b id="sichernT">Fotos sichern</b><small id="sichernU"></small></div><button type="button" id="sichernZu" aria-label="Zurück">✕</button></div>
@@ -254,7 +292,7 @@ textarea.feld{height:52px;min-height:52px;padding:13px 14px;resize:none;line-hei
     <button type="button" class="gross weiss" id="laden" disabled>⬇ Nur auf dem Handy speichern</button>
     <p class="hin" id="sichernMeldung" role="status"></p>
     <div class="box">Am PC: FotoKit › <b>„Mehr …“ › „Fotos vom Handy einlesen …“</b> und diese ZIP-Datei wählen. Die Fotos kommen in einen eigenen Unterordner in „Fotos“, Beschreibung und Probe-Nr. stehen schon dabei.</div>
-    <button type="button" class="loeschen" id="leeren">Liste leeren …</button>
+    <button type="button" class="loeschen" id="leeren">Projekt vom Handy löschen …</button>
   </div>
 </section>
 
@@ -263,7 +301,7 @@ textarea.feld{height:52px;min-height:52px;padding:13px 14px;resize:none;line-hei
   <div class="band"><div><b id="hilfeT">So geht’s</b><small>FotoKit Vor Ort</small></div><button type="button" id="hilfeZu" aria-label="Schließen">✕</button></div>
   <div class="blatt-inhalt">
     <ol>
-      <li><b>Projekt-Nr.</b> oben eintippen (z. B. 26.0123).</li>
+      <li>Oben <b>Projekt</b> antippen und die Nummer eintippen (z. B. 26.0123). Jedes Projekt hat seine <b>eigene Fotoliste</b>. Beim nächsten Ortstermin genauso: die andere Nummer eintippen oder antippen. Die Fotos vom ersten Termin bleiben, wo sie sind.</li>
       <li>Unten <b>📷 Foto</b> antippen und fotografieren.</li>
       <li><b>Was ist zu sehen?</b> Ein Wort antippen (Decke, Wand, Detail …) – fertig. Mehr dazu ins Feld tippen oder diktieren. „↺“ holt eine frühere Beschreibung.</li>
       <li>Der <b>Raum</b> bleibt, bis er gewechselt wird: „ändern“ antippen, Geschoss und Raum wählen. Er gilt dann auch für die nächsten Fotos.</li>
@@ -271,10 +309,11 @@ textarea.feld{height:52px;min-height:52px;padding:13px 14px;resize:none;line-hei
       <li><b>📷 Nächstes Foto</b> – so weiter durch das Objekt. Gelb in der Liste = noch ohne Beschreibung.</li>
       <li>Oben <b>ZIP ↗</b> › „In OneDrive sichern“: Die ZIP enthält alle Fotos in Originalgröße und die Beschreibungen.</li>
       <li>Am PC in <b>FotoKit</b>: „Mehr …“ › „Fotos vom Handy einlesen …“ und die ZIP wählen.</li>
-      <li>Erst wenn die Fotos in FotoKit angekommen sind: <b>Liste leeren</b> (unter „ZIP ↗“).</li>
+      <li>Erst wenn die Fotos in FotoKit angekommen sind: <b>Projekt vom Handy löschen</b> (unter „ZIP ↗“).</li>
     </ol>
-    <p class="hin">Die Fotos liegen bis dahin nur in diesem Browser auf dem Handy – nicht in der Galerie. Browserdaten löschen löscht auch die Fotos.</p>
-    <p class="hin">Am besten als App auf den Startbildschirm legen (iPhone: Teilen › „Zum Home-Bildschirm“, Android: Menü › „App installieren“). Funktioniert auch ohne Netz.</p>
+    <p class="hin">Die Fotos liegen bis dahin nur in diesem Browser auf dem Handy – nicht in der Galerie. Browserdaten löschen löscht auch die Fotos. Darum am besten noch am selben Tag sichern.</p>
+    <p class="hin"><b>Auf den Startbildschirm legen</b> und immer dort öffnen (iPhone: Teilen › „Zum Home-Bildschirm“, Android: Menü › „App installieren“). Im normalen Safari-Tab kann das iPhone die Fotos löschen, wenn die Seite 7 Tage nicht geöffnet wurde. Fotos aus dem Safari-Tab erscheinen nicht in der App vom Startbildschirm.</p>
+    <p class="hin"><b>Ohne Netz</b> (z. B. im Keller): Die App vorher einmal mit Internet öffnen, bis unten „✓ Bereit für offline“ steht. In OneDrive sichern geht erst wieder mit Netz.</p>
   </div>
 </section>
 
@@ -286,8 +325,11 @@ textarea.feld{height:52px;min-height:52px;padding:13px 14px;resize:none;line-hei
      { app, art: "fotokit-handy", fassung: 1, version, projektNr, kennung, erstellt,
        fotos: [{ datei: "Fotos/<Name>", nr, raum, beschreibung, probe, aufgenommen }] }
    Fotos in Originalgröße (Entscheidung Dr. S 18.12.2026), ungepackt in der ZIP. Ablage bis zum Sichern nur auf diesem Gerät:
-   Liste in localStorage, Fotos in IndexedDB „fotokit-vorort“. */
-const VO_VERSION = '1.1.0';
+   Listen in localStorage, Fotos in IndexedDB „fotokit-vorort“.
+   Ab 1.2.0 (Wunsch Dr. S 21.12.2026) hat jedes Projekt seine eigene Liste:
+     localStorage „fotokit-vorort:<uid>“ = { nr, uid, zaehler, fotos, gesichert }   (je Projekt)
+     localStorage „fotokit-vorort“       = { fassung: 2, aktiv: <uid> }              (bis 1.1.0 stand hier die einzige Liste; laden() übernimmt sie) */
+const VO_VERSION = '1.2.0';
 const SPEICHER = 'fotokit-vorort';
 const GESCHOSSE = ['KG', 'EG', '1. OG', '2. OG', '3. OG', 'DG', 'außen'];
 const RAEUME = ['Flur', 'Treppenhaus', 'Küche', 'Bad', 'Wohnen', 'Schlafen', 'Heizung', 'Technik', 'Dachboden'];
@@ -299,23 +341,58 @@ const $ = id => document.getElementById(id);
 $('version').textContent = VO_VERSION;
 
 /* ---------- Zustand ---------- */
+const LISTE = uid => SPEICHER + ':' + uid;
+const leereListe = () => ({ nr: '', uid: '', zaehler: 0, fotos: [], gesichert: '' });
+const neueUid = () => 'fh-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7);
+function lies(key){ try{ const o = JSON.parse(localStorage.getItem(key) || 'null'); return o && Array.isArray(o.fotos) ? o : null; }catch(e){ return null; } }
+function gespeicherte(){   // alle Projektlisten auf diesem Handy
+  const l = [];
+  try{ for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (k.startsWith(SPEICHER + ':')){ const o = lies(k); if (o && o.uid) l.push(o); } } }catch(e){}
+  return l;
+}
+function aktivMerken(uid){ try{ localStorage.setItem(SPEICHER, JSON.stringify({ fassung: 2, aktiv: uid })); }catch(e){} }
+/* V = die offene Projektliste */
 let V = laden();
 function laden(){
-  try{ const o = JSON.parse(localStorage.getItem(SPEICHER) || 'null'); if (o && Array.isArray(o.fotos)) return o; }catch(e){}
-  return { nr: '', uid: '', zaehler: 0, fotos: [], gesichert: '' };
+  const alt = lies(SPEICHER);
+  if (alt){   // Liste aus 1.0.0/1.1.0: wird zum ersten Projekt. Erst unter dem neuen Namen speichern, dann den alten Eintrag ersetzen.
+    if (!alt.fotos.length){
+      if (!nrOk(alt.nr)){ aktivMerken(''); return leereListe(); }
+      const da = gespeicherte().find(l => l.nr === alt.nr);
+      if (da){ aktivMerken(da.uid); return da; }
+    }
+    if (!alt.uid) alt.uid = neueUid();
+    const schon = lies(LISTE(alt.uid)); if (schon){ aktivMerken(schon.uid); return schon; }
+    try{ localStorage.setItem(LISTE(alt.uid), JSON.stringify(alt)); }catch(e){ return alt; }
+    aktivMerken(alt.uid); return alt;
+  }
+  try{ const o = JSON.parse(localStorage.getItem(SPEICHER) || 'null'); if (o && o.aktiv) return lies(LISTE(o.aktiv)) || leereListe(); }catch(e){}
+  return leereListe();
 }
-function sichere(){ try{ localStorage.setItem(SPEICHER, JSON.stringify(V)); return true; }catch(e){ fehlerZeigen('Speichern auf dem Handy ging nicht – ist der Speicher voll? Bitte jetzt oben „ZIP ↗“ sichern und Platz schaffen.'); return false; } }
+/* alle Projekte, zuletzt benutzte zuerst; für das offene gilt der Stand im Speicher (V) */
+function alleListen(){
+  const l = gespeicherte().filter(o => o.uid !== V.uid); if (V.uid) l.push(V);
+  return l.sort((a, b) => letztes(b).localeCompare(letztes(a)));
+}
+/* wann zuletzt ein Foto dazukam („dazu“, sonst Aufnahmezeit – Galerie-Fotos können Jahre alt sein); ohne Fotos: wann angelegt */
+const letztes = P => P.fotos.reduce((m, f) => { const z = f.dazu || f.aufgenommen || ''; return z > m ? z : m; }, P.angelegt || '');
+const tag = iso => new Date(iso).toDateString();
+const tagKurz = iso => new Date(iso).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+const vorHeute = iso => !!iso && tag(iso) !== new Date().toDateString() && new Date(iso) < new Date();
+const fotosWort = n => `${n} Foto${n === 1 ? '' : 's'}`;
+function sichere(P = V){ if (!P.uid) return true; try{ localStorage.setItem(LISTE(P.uid), JSON.stringify(P)); return true; }catch(e){ fehlerZeigen('Speichern auf dem Handy ging nicht – ist der Speicher voll? Bitte jetzt oben „ZIP ↗“ sichern und Platz schaffen.'); return false; } }
 /* Fehler bleiben sichtbar, bis sie weggetippt werden – egal, welcher Bildschirm gerade offen ist */
 function fehlerZeigen(t){ const h = $('hinweis'); h.querySelector('span').textContent = t; h.hidden = false; }
 $('hinweis').querySelector('button').onclick = () => { $('hinweis').hidden = true; };
-function uid(){ if (!V.uid){ V.uid = 'fh-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7); sichere(); } return V.uid; }
+function uid(){ if (!V.uid){ V.uid = neueUid(); V.angelegt = new Date().toISOString(); sichere(); aktivMerken(V.uid); } return V.uid; }
 const kennung = () => uid().slice(-5);
-const nrNorm = s => String(s || '').trim().replace(/,/g, '.').replace(/\s+/g, '');
-const nrOk = s => /^\d{2}\.\d{2,6}$/.test(nrNorm(s)); // wie PROJ_RE in index.html und projektNr() in spektron-ordner.js
+function nrNorm(s){ return String(s || '').trim().replace(/,/g, '.').replace(/\s+/g, ''); }
+function nrOk(s){ return /^\d{2}\.\d{2,6}$/.test(nrNorm(s)); } // wie PROJ_RE in index.html und projektNr() in spektron-ordner.js
 /* „offen“ = ohne Beschreibung. Der Raum zählt dafür nicht mehr: er wird ab 1.1.0 vom Foto davor übernommen. */
 const beschrieben = f => !!String(f.beschreibung || '').trim();
 /* Stand für „gesichert“: was in die ZIP geht (Nr. und Fotos mit Text) */
-const stand = () => JSON.stringify([nrNorm(V.nr), V.fotos.map(f => [f.nr, f.raum || '', f.beschreibung || '', f.probe || ''])]);
+const stand = (P = V) => JSON.stringify([nrNorm(P.nr), P.fotos.map(f => [f.nr, f.raum || '', f.beschreibung || '', f.probe || ''])]);
+const ungesichert = P => P.fotos.length > 0 && P.gesichert !== stand(P);
 
 /* ---------- Fotos (IndexedDB) ---------- */
 let DB = null;
@@ -334,12 +411,14 @@ function tx(modus, fn){
     t.oncomplete = () => ok(r && r.result !== undefined ? r.result : undefined); t.onerror = () => err(t.error); t.onabort = () => err(t.error);
   }));
 }
-const fKey = nr => V.uid + '#' + nr;
-const URLS = {};   // nr → { voll, klein }
+/* Schlüssel in der IndexedDB. „k“ steht nur an Fotos, die aus einer anderen Liste dazugelegt wurden: Das Foto selbst wird dabei nie umkopiert. */
+const fKey = (f, P = V) => f.k || P.uid + '#' + f.nr;
+const URLS = {};   // Schlüssel → { voll, klein }
+function urlsFrei(k){ (k ? [k] : Object.keys(URLS)).forEach(x => { if (URLS[x]) Object.values(URLS[x]).forEach(u => URL.revokeObjectURL(u)); delete URLS[x]; }); }
 function urlFuer(f, art){
-  const u = URLS[f.nr] || (URLS[f.nr] = {});
+  const k = fKey(f), u = URLS[k] || (URLS[k] = {});
   if (u[art]) return Promise.resolve(u[art]);
-  return tx('readonly', s => s.get(fKey(f.nr))).then(o => {
+  return tx('readonly', s => s.get(k)).then(o => {
     if (!o) return '';
     const b = art === 'klein' ? (o.klein || o.blob) : o.blob;
     return (u[art] = URL.createObjectURL(b));
@@ -354,7 +433,11 @@ function vorschau(blob){   /* kleines Bild für die Liste (die Originale bleiben
     return new Promise(r => c.toBlob(r, 'image/jpeg', .75));
   }).catch(() => null);
 }
+let NIMMT_AUF = 0;   // solange Fotos gespeichert werden, bleibt das Projekt offen
 async function fotosDazu(files, raumErben){
+  NIMMT_AUF++; try{ return await fotosAufnehmen(files, raumErben); } finally{ NIMMT_AUF--; }
+}
+async function fotosAufnehmen(files, raumErben){
   const alle = [...(files || [])].filter(Boolean);
   files = alle.filter(f => typVon(f));
   if (files.length < alle.length) fehlerZeigen(`${alle.length - files.length === 1 ? 'Eine Datei ist' : (alle.length - files.length) + ' Dateien sind'} kein Foto, das FotoKit lesen kann (JPG, PNG, HEIC, WebP, GIF, BMP, TIFF) – nicht übernommen.`);
@@ -365,10 +448,10 @@ async function fotosDazu(files, raumErben){
     const nr = ++V.zaehler, zeit = new Date(f.lastModified && Math.abs(Date.now() - f.lastModified) < 864e5 * 3650 ? f.lastModified : Date.now());
     const klein = await vorschau(f);
     try{
-      await tx('readwrite', s => s.add({ key: fKey(nr), uid: V.uid, nr, typ: typVon(f), blob: f, klein, zeit: zeit.toISOString() }));
+      await tx('readwrite', s => s.add({ key: V.uid + '#' + nr, uid: V.uid, projekt: V.nr, nr, typ: typVon(f), blob: f, klein, zeit: zeit.toISOString() }));
     }catch(e){ V.zaehler--; fehlerZeigen(`Foto ${neu.length ? neu.length + 1 + ' ' : ''}konnte nicht gespeichert werden – ist der Speicher des Handys voll? Bitte Platz schaffen und das Foto noch einmal aufnehmen.`); break; }
     const davor = V.fotos[V.fotos.length - 1];
-    const e = { nr, typ: typVon(f), aufgenommen: zeit.toISOString(), raum: raumErben && davor ? String(davor.raum || '').trim() : '', beschreibung: '', probe: '' };
+    const e = { nr, typ: typVon(f), aufgenommen: zeit.toISOString(), dazu: new Date().toISOString(), raum: raumErben && davor ? String(davor.raum || '').trim() : '', beschreibung: '', probe: '' };
     V.fotos.push(e); neu.push(e); sichere();
   }
   zeichne();
@@ -418,20 +501,137 @@ function zeichne(){
   zip.classList.toggle('offen', !!n && !gesichert); zip.classList.toggle('gruen', !!gesichert);
   $('listeHin').textContent = n && !gesichert ? 'Noch nicht gesichert: Die Fotos liegen nur auf diesem Handy. Oben „ZIP ↗“ sichert sie.' : 'Die Fotos bleiben nur auf diesem Handy, bis sie als ZIP gesichert sind.';
   $('listeHin').className = 'hin' + (n && !gesichert ? ' gelb' : '');
-  nrHinweis();
+  nrHinweis(); schutzZeichnen();
 }
 function nrHinweis(){
-  const h = $('nrHin'), v = $('nr').value;
-  h.hidden = !v.trim() || nrOk(v);
-  h.textContent = 'Bitte die Projekt-Nr. wie im Projektordner schreiben, z. B. 26.0123.';
-  h.className = 'hin gelb';
-  $('nr').classList.toggle('fehlt', !nrOk(v));
+  const ok = nrOk(V.nr), k = $('projekt');
+  k.textContent = V.nr || 'Projekt'; k.classList.toggle('fehlt', !ok);
+  k.setAttribute('aria-label', ok ? `Projekt ${V.nr} – wechseln oder neu anfangen` : 'Projekt wählen');
+  const h = $('nrHin'), n = V.fotos.length;
+  h.hidden = ok || !n; h.className = 'hin gelb';
+  h.textContent = n === 1 ? 'Dieses Foto gehört noch zu keinem Projekt. Oben „Projekt“ antippen und die Nummer eintragen.' : 'Diese Fotos gehören noch zu keinem Projekt. Oben „Projekt“ antippen und die Nummer eintragen.';
 }
-$('nr').value = V.nr || '';
-$('nr').addEventListener('input', () => { const v = $('nr').value, n = v.replace(/,/g, '.'); if (n !== v) $('nr').value = n; V.nr = nrNorm(n); sichere(); zeichne(); });
-$('nr').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
-/* ?nr=26.0123 (z. B. aus der Projektzentrale): nur übernehmen, wenn noch keine andere Nummer eingetragen ist */
-(() => { const p = new URLSearchParams(location.search).get('nr'); if (p && nrOk(p) && (!V.nr || !V.fotos.length)){ V.nr = nrNorm(p); $('nr').value = V.nr; sichere(); } })();
+
+/* ---------- Projekte: jedes hat seine eigene Liste ---------- */
+function projektWechseln(P){
+  if (V.uid && V.uid !== P.uid && !V.fotos.length && !nrOk(V.nr)) try{ localStorage.removeItem(LISTE(V.uid)); }catch(e){}   // leere Liste ohne Nummer: nichts zu behalten
+  V = P; ZIP = null; FILTER = 'alle'; urlsFrei(); aktivMerken(V.uid); zeichne(); window.scrollTo(0, 0);
+}
+const listeZuNr = nr => alleListen().find(l => nrNorm(l.nr) === nr);
+function projektOeffnen(nr){   // vorhandenes Projekt öffnen oder neues anfangen – die bisherige Liste bleibt unverändert liegen
+  const da = listeZuNr(nr); if (da){ projektWechseln(da); return; }
+  const P = Object.assign(leereListe(), { nr, uid: neueUid(), angelegt: new Date().toISOString() });
+  if (sichere(P)) projektWechseln(P);
+}
+function nummerSetzen(nr){   // die offene Liste bekommt diese Nummer; gibt es das Projekt schon, kommen ihre Fotos dort dazu
+  const ziel = listeZuNr(nr);
+  if (!ziel || ziel === V){ uid(); V.nr = nr; ZIP = null; sichere(); zeichne(); return; }
+  const quelle = V;
+  quelle.fotos.forEach(f => ziel.fotos.push(Object.assign({}, f, { k: fKey(f, quelle), nr: ++ziel.zaehler })));
+  if (!sichere(ziel)) return;   // Meldung steht schon da, beide Listen sind unverändert gespeichert
+  try{ localStorage.removeItem(LISTE(quelle.uid)); }catch(e){}
+  projektWechseln(ziel);
+}
+let startNr = '', NR_ART = 'neu';   // neu | zuordnen (Fotos ohne Nummer) | aendern (Tippfehler berichtigen)
+function projektAuf(){
+  if (NIMMT_AUF) return;
+  NR_ART = V.fotos.length && !nrOk(V.nr) ? 'zuordnen' : 'neu'; $('nr').value = NR_ART === 'zuordnen' ? V.nr : '';
+  $('projektGrau').hidden = false; $('projektBlatt').hidden = false; $('projektBlatt').scrollTop = 0; document.body.style.overflow = 'hidden';
+  projektZeichnen(); nrKnopf();
+  if (!alleListen().some(l => nrOk(l.nr))) $('nr').focus();
+}
+function projektZu(){ $('nr').blur(); $('projektGrau').hidden = true; $('projektBlatt').hidden = true; document.body.style.overflow = ''; }
+function projektZeichnen(){
+  const n = V.fotos.length, art = $('nrArt'), diese = n === 1 ? 'dieses Foto' : `diese ${n} Fotos`;
+  $('nrLab').textContent = NR_ART === 'neu' ? 'Neues Projekt' : NR_ART === 'zuordnen' ? `Projekt-Nr. für ${diese}` : `Richtige Nummer statt ${V.nr}`;
+  art.hidden = NR_ART === 'neu' && !n && !nrOk(V.nr);
+  art.textContent = NR_ART === 'zuordnen' ? 'Stattdessen ein neues Projekt anfangen' : NR_ART === 'aendern' ? 'Abbrechen' : nrOk(V.nr) ? `${V.nr} war ein Tippfehler? Nummer berichtigen` : `Nummer für ${diese} eintragen`;
+  const L = $('projekte'), l = alleListen().filter(P => P.fotos.length || nrOk(P.nr)); L.textContent = '';
+  $('projekteBox').hidden = !l.length || NR_ART === 'aendern';
+  for (const P of l){
+    const z = document.createElement('div'), b = document.createElement('button'), t = document.createElement('span'), k = document.createElement('b'), s = document.createElement('small');
+    const m = P.fotos.length, offen = P.fotos.filter(f => !beschrieben(f)).length;
+    z.className = 'przeile'; b.type = 'button'; b.className = 'p'; t.className = 't'; b.dataset.nr = P.nr;
+    if (P.uid === V.uid) b.setAttribute('aria-current', 'true');
+    k.textContent = P.nr || 'Ohne Projekt-Nr.';
+    s.textContent = !m ? 'noch keine Fotos' : [fotosWort(m), offen ? `${offen} offen` : '', vorHeute(letztes(P)) ? tagKurz(letztes(P)) : 'heute'].filter(Boolean).join(' · ');
+    t.append(k, s); b.append(t);
+    if (m){ const st = document.createElement('span'), u = ungesichert(P); st.className = 'st' + (u ? '' : ' ok'); st.textContent = u ? 'nicht gesichert' : 'gesichert ✓'; b.append(st); }
+    b.onclick = () => { if (P.uid !== V.uid) projektWechseln(P); projektZu(); };
+    z.append(b);
+    if (!m){ const w = document.createElement('button'); w.type = 'button'; w.className = 'weg'; w.textContent = '✕'; w.setAttribute('aria-label', `Leeres Projekt ${P.nr} entfernen`);
+      w.onclick = () => { try{ localStorage.removeItem(LISTE(P.uid)); }catch(e){} if (P.uid === V.uid) projektWechseln(leereListe()); projektZeichnen(); nrKnopf(); }; z.append(w); }
+    L.append(z);
+  }
+}
+function nrKnopf(){
+  const v = $('nr').value, nr = nrNorm(v), ok = nrOk(v), b = $('nrOkKnopf'), n = V.fotos.length, da = ok && listeZuNr(nr), fremd = da && da.uid !== V.uid;
+  b.disabled = !ok;
+  b.textContent = NR_ART === 'neu' ? (da ? 'Öffnen' : 'Anfangen') : fremd && n ? 'Dazulegen' : 'Übernehmen';
+  const h = $('nrErkl');
+  h.className = 'hin' + (v.trim() && !ok || fremd && n && NR_ART !== 'neu' ? ' gelb' : '');
+  h.textContent = v.trim() && !ok ? 'Bitte die Projekt-Nr. wie im Projektordner schreiben, z. B. 26.0123.'
+    : fremd && n && NR_ART !== 'neu' ? `${nr} gibt es schon auf diesem Handy (${fotosWort(da.fotos.length)}). ${n === 1 ? 'Das Foto kommt' : `Die ${n} Fotos kommen`} dort dazu.`
+    : NR_ART === 'neu' && da ? `Schon auf diesem Handy: ${fotosWort(da.fotos.length)}.`
+    : NR_ART === 'neu' ? (n ? `Bekommt eine eigene Liste. ${n === 1 ? 'Das Foto' : `Die ${n} Fotos`} ${nrOk(V.nr) ? 'von ' + V.nr : 'ohne Nummer'} ${n === 1 ? 'bleibt' : 'bleiben'}, wo ${n === 1 ? 'es ist' : 'sie sind'}.` : 'Jedes Projekt bekommt seine eigene Fotoliste.')
+    : NR_ART === 'aendern' ? (n ? `Gilt für alle Fotos dieser Liste (${n}).` : '') : '';
+}
+function nrUebernehmen(){
+  const nr = nrNorm($('nr').value); if (!nrOk(nr) || NIMMT_AUF) return;
+  if (NR_ART === 'neu') projektOeffnen(nr); else nummerSetzen(nr);
+  projektZu();
+}
+$('projekt').onclick = projektAuf;
+$('projektGrau').onclick = projektZu;
+$('nrOkKnopf').onclick = nrUebernehmen;
+$('nrArt').onclick = () => {
+  NR_ART = NR_ART !== 'neu' ? 'neu' : nrOk(V.nr) ? 'aendern' : 'zuordnen';
+  $('nr').value = NR_ART === 'neu' ? '' : V.nr; projektZeichnen(); nrKnopf(); $('nr').focus();
+};
+$('nr').addEventListener('input', () => { const v = $('nr').value, n = v.replace(/,/g, '.'); if (n !== v) $('nr').value = n; nrKnopf(); });
+$('nr').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); nrUebernehmen(); } });
+
+/* ---------- Schutz vor Fotoverlust ---------- */
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const ALS_APP = navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+function schutzZeichnen(){
+  const S = $('schutz'); S.textContent = '';
+  const box = (titel, text, cls) => { const d = document.createElement('div'), b = document.createElement('b'); d.className = 'schutz' + (cls ? ' ' + cls : ''); b.textContent = titel; d.append(b); if (text) d.append(text); S.append(d); return d; };
+  const knopf = (d, text, tun) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.onclick = tun; d.append(b); };
+  const alt = alleListen().filter(P => ungesichert(P) && vorHeute(letztes(P)));
+  if (alt.length){
+    const d = box('Fotos noch nicht gesichert', 'Sie liegen nur auf diesem Handy. Bitte jetzt sichern:'); d.id = 'schutzAlt';
+    alt.forEach(P => knopf(d, `${P.nr || 'Ohne Projekt-Nr.'}: ${fotosWort(P.fotos.length)}, zuletzt am ${tagKurz(letztes(P))} ›`, () => { if (NIMMT_AUF) return; if (P.uid !== V.uid) projektWechseln(P); sichernAuf(); }));
+  }
+  if (IOS && !ALS_APP){
+    const n = alleListen().filter(ungesichert).reduce((m, P) => m + P.fotos.length, 0);
+    box('Bitte als App auf den Startbildschirm legen', (n ? 'Zuerst die Fotos hier mit „ZIP ↗“ sichern, sie wandern nicht mit. Dann in Safari: ' : 'In Safari: ') + 'Teilen › „Zum Home-Bildschirm“ und die App immer dort öffnen. Hier im Browser kann das iPhone die Fotos löschen, wenn die Seite 7 Tage nicht geöffnet wurde.').id = 'schutzIos';
+  }
+  if (V.fotos.length && nrOk(V.nr) && vorHeute(letztes(V))){
+    const d = box(`Noch im Projekt ${V.nr}`, `Das letzte Foto hier ist vom ${tagKurz(letztes(V))}.`, 'ruhig'); d.id = 'schutzProjekt';
+    knopf(d, 'Anderer Ortstermin? Projekt wechseln ›', projektAuf);
+  }
+}
+/* „Bereit für offline“ erst, wenn der Service Worker läuft und diese Seite wirklich gespeichert ist – nicht schon, wenn er angemeldet ist */
+async function offlineBereit(){
+  try{ const r = await navigator.serviceWorker.getRegistration(); return !!(r && r.active && await caches.match(new URL('vorort.html', location.href).href)); }catch(e){ return false; }
+}
+function offlineZeigen(cls, t){ const o = $('offline'); o.className = 'hin offline ' + cls; o.textContent = t; }
+async function offlinePruefen(){
+  if (!('serviceWorker' in navigator) || !window.caches || !(location.protocol === 'https:' || location.hostname === 'localhost')){ offlineZeigen('gelb', 'In diesem Browser geht die App nur mit Internet.'); return; }
+  navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});
+  for (let i = 0; i < 40; i++){
+    if (await offlineBereit()){ offlineZeigen('ok', '✓ Bereit für offline – geht auch ohne Netz.'); return; }
+    offlineZeigen('gelb', i < 20 ? 'Wird für offline vorbereitet … bitte kurz offen lassen.' : 'Noch nicht bereit für offline. Bitte einmal mit Internet öffnen.');
+    await new Promise(r => setTimeout(r, i < 20 ? 500 : 3000));
+  }
+}
+
+/* ?nr=26.0123 (z. B. aus der Projektzentrale): dieses Projekt öffnen oder anfangen; andere Listen bleiben liegen.
+   Danach aus der Adresse nehmen, sonst spränge jedes Neuladen wieder dorthin. */
+(() => { const u = new URL(location.href), p = u.searchParams.get('nr'); if (p === null) return;
+  u.searchParams.delete('nr'); try{ history.replaceState(null, '', u.href); }catch(e){}
+  if (nrOk(p) && nrNorm(p) !== nrNorm(V.nr)) startNr = nrNorm(p); })();
 
 /* Kamera: das neue Foto übernimmt den Raum des Fotos davor (meist entstehen mehrere Fotos im selben Raum). Galerie: kein Raum geraten. */
 $('kamera').addEventListener('change', async e => { const f = await fotosDazu(e.target.files, true); e.target.value = ''; if (f) blattAuf(V.fotos.indexOf(f)); });
@@ -521,7 +721,7 @@ function blattAuf(i){
   $('blatt').hidden = false; document.body.style.overflow = 'hidden';
   $('blattT').textContent = `Foto ${i + 1}`;
   const z = new Date(f.aufgenommen);
-  $('blattU').textContent = `${i + 1} von ${V.fotos.length} · ${z.toLocaleDateString('de-DE')}, ${z.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}`;
+  $('blattU').textContent = `${nrOk(V.nr) ? V.nr + ' · ' : ''}${i + 1} von ${V.fotos.length} · ${z.toLocaleDateString('de-DE')}, ${z.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}`;
   $('vor').disabled = i === 0; $('nach').disabled = i === V.fotos.length - 1;
   $('fotoRahmen').classList.remove('gross');
   $('blattBild').removeAttribute('src');
@@ -565,8 +765,8 @@ function loeschFrage(an){ const b = $('loeschen'); clearTimeout(loeschZeit); b.c
 $('loeschen').onclick = async () => {
   if (!$('loeschen').dataset.frage){ loeschFrage(true); return; }
   const f = V.fotos[AKT]; if (!f) return;
-  try{ await tx('readwrite', s => s.delete(fKey(f.nr))); }catch(e){}
-  if (URLS[f.nr]){ Object.values(URLS[f.nr]).forEach(u => URL.revokeObjectURL(u)); delete URLS[f.nr]; }
+  try{ await tx('readwrite', s => s.delete(fKey(f))); }catch(e){}
+  urlsFrei(fKey(f));
   V.fotos.splice(AKT, 1); sichere();
   if (V.fotos.length) blattAuf(Math.min(AKT, V.fotos.length - 1)); else blattZu();
   zeichne();
@@ -666,7 +866,7 @@ function listeText(namen){
 async function zipBauen(){
   const namen = V.fotos.map(dateiName), enc = new TextEncoder(), e = [];
   for (let i = 0; i < V.fotos.length; i++){
-    const o = await tx('readonly', s => s.get(fKey(V.fotos[i].nr)));
+    const o = await tx('readonly', s => s.get(fKey(V.fotos[i])));
     if (!o || !o.blob) throw new Error(`Foto ${i + 1} fehlt auf diesem Gerät`);
     e.push({ name: 'Fotos/' + namen[i], daten: o.blob, zeit: new Date(V.fotos[i].aufgenommen) });
   }
@@ -679,17 +879,18 @@ async function zipBauen(){
 const mb = b => (b / 1048576).toLocaleString('de-DE', { maximumFractionDigits: 1 }) + ' MB';
 function meldung(t, fehler){ const m = $('sichernMeldung'); if (!m) return; m.textContent = t; m.className = 'hin' + (fehler ? ' fehler' : ''); }
 async function sichernAuf(){
+  if (NIMMT_AUF) return;
   $('sichern').hidden = false; document.body.style.overflow = 'hidden'; meldung('');
   $('teilen').disabled = $('laden').disabled = true; $('sichernInfo').textContent = '';
   leerenFrage(false);
   const n = V.fotos.length, offen = V.fotos.filter(f => !beschrieben(f)).length;
   $('sichernU').textContent = `Projekt ${nrNorm(V.nr) || '–'} · ${n} Foto${n === 1 ? '' : 's'}`;
   let groesse = 0;
-  try{ for (const f of V.fotos){ const o = await tx('readonly', s => s.get(fKey(f.nr))); if (o && o.blob) groesse += o.blob.size; } }catch(e){}
+  try{ for (const f of V.fotos){ const o = await tx('readonly', s => s.get(fKey(f))); if (o && o.blob) groesse += o.blob.size; } }catch(e){}
   const I = $('sichernInfo'); I.innerHTML = '';
   const add = (cls, t) => { const p = document.createElement('div'); if (cls) p.className = cls; p.textContent = t; I.append(p); };
   add('', `${n} Foto${n === 1 ? '' : 's'} in Originalgröße (zusammen etwa ${mb(groesse)}) und die Liste der Beschreibungen.`);
-  if (!nrOk(V.nr)) add('fehler', 'Erst die Projekt-Nr. eintragen (z. B. 26.0123) – FotoKit prüft sie beim Einlesen.');
+  if (!nrOk(V.nr)) add('fehler', 'Erst die Projekt-Nr. eintragen: zurück und oben „Projekt“ antippen. FotoKit prüft sie beim Einlesen.');
   if (offen) add('warn', `${offen} Foto${offen === 1 ? '' : 's'} noch ohne Beschreibung – geht trotzdem, in FotoKit nachtragen.`);
   else if (n) add('ok', '✓ alle Fotos beschrieben');
   if (V.gesichert && V.gesichert === stand()) add('ok', '✓ Dieser Stand ist schon gesichert.');
@@ -701,14 +902,14 @@ let ZIP = null;
 function zipVorbereiten(){
   const st = stand();
   if (ZIP && ZIP.stand === st && !ZIP.fehler){ if (ZIP.fertig){ $('teilen').disabled = $('laden').disabled = false; meldung(`ZIP bereit: ${ZIP.fertig.name} (${mb(ZIP.fertig.size)})`); } return; }
-  const z = ZIP = { stand: st, fertig: null, fehler: null };
+  const z = ZIP = { stand: st, liste: V, fertig: null, fehler: null };
   z.promise = zipBauen().then(r => { if (ZIP !== z) return; z.fertig = r.datei; if (!$('sichern').hidden){ $('teilen').disabled = $('laden').disabled = false; meldung(`ZIP bereit: ${r.datei.name} (${mb(r.datei.size)})`); } },
     e => { if (ZIP !== z) return; z.fehler = e; meldung('ZIP ging nicht: ' + (e && e.message || e), true); });
 }
 function sichernZu(){ $('sichern').hidden = true; document.body.style.overflow = ''; zeichne(); }
 $('zipAuf').onclick = sichernAuf;
 $('sichernZu').onclick = sichernZu;
-function gesichert(st){ V.gesichert = st; sichere(); zeichne(); }
+function gesichert(z){ z.liste.gesichert = z.stand; sichere(z.liste); zeichne(); }   // die Liste, aus der die ZIP entstand
 function herunterladen(file){
   const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; document.body.append(a); a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
@@ -717,12 +918,12 @@ function sichernMit(art){
   const z = ZIP; if (!z || !z.fertig || z.stand !== stand()){ zipVorbereiten(); return; }
   const datei = z.fertig;
   if (art === 'teilen' && navigator.canShare && navigator.canShare({ files: [datei] })){
-    navigator.share({ files: [datei], title: datei.name }).then(() => { gesichert(z.stand); meldung(`✓ Geteilt: ${datei.name}`); },
+    navigator.share({ files: [datei], title: datei.name }).then(() => { gesichert(z); meldung(`✓ Geteilt: ${datei.name}`); },
       e => { if (e && e.name === 'AbortError') meldung('Teilen abgebrochen – nichts gesichert.');
         else meldung('Teilen ging nicht (' + (e && e.name || 'Fehler') + '). Bitte „Nur auf dem Handy speichern“ und die Datei von dort in OneDrive hochladen.', true); });
     return;
   }
-  herunterladen(datei); gesichert(z.stand);
+  herunterladen(datei); gesichert(z);
   meldung(art === 'teilen' ? `Teilen geht in diesem Browser nicht – die ZIP wurde gespeichert (${datei.name}). Bitte von dort in OneDrive hochladen.` : `✓ Gespeichert: ${datei.name} (Downloads bzw. App „Dateien“)`);
 }
 $('teilen').onclick = () => sichernMit('teilen');
@@ -730,32 +931,55 @@ $('laden').onclick = () => sichernMit('laden');
 function leerenFrage(an){
   const b = $('leeren'), offen = V.fotos.length && V.gesichert !== stand();
   b.classList.toggle('frage', an); b.dataset.frage = an ? '1' : '';
-  b.textContent = !an ? 'Liste leeren …' : offen ? 'Nicht gesichert! Wirklich alle Fotos löschen? Nochmal antippen' : 'Alle Fotos von diesem Handy löschen? Nochmal antippen';
+  const was = V.nr || 'Diese Liste';
+  b.textContent = !an ? (V.nr ? `Projekt ${V.nr} vom Handy löschen …` : 'Liste vom Handy löschen …') : offen ? `Nicht gesichert! ${was} mit ${fotosWort(V.fotos.length)} wirklich löschen? Nochmal antippen` : `${was} mit ${fotosWort(V.fotos.length)} vom Handy löschen? Nochmal antippen`;
 }
 $('leeren').onclick = async () => {
   if (!$('leeren').dataset.frage){ leerenFrage(true); return; }
-  const alt = V.uid;
-  if (alt) try{ await tx('readwrite', s => s.delete(IDBKeyRange.bound(alt + '#', alt + '#\uffff'))); }catch(e){}
-  Object.values(URLS).forEach(u => Object.values(u).forEach(x => URL.revokeObjectURL(x))); for (const k in URLS) delete URLS[k];
-  V = { nr: '', uid: '', zaehler: 0, fotos: [], gesichert: '' }; ZIP = null; sichere(); $('nr').value = '';
-  sichernZu();
+  const P = V;   // nur dieses Projekt; die anderen Listen bleiben
+  try{ await tx('readwrite', s => { P.fotos.forEach(f => s.delete(fKey(f, P))); }); }catch(e){}
+  try{ localStorage.removeItem(LISTE(P.uid)); }catch(e){}
+  projektWechseln(leereListe()); sichernZu();
+  if (alleListen().length) projektAuf();   // nächstes Projekt bewusst wählen, nicht still in ein anderes rutschen
 };
 
 /* ---------- Hilfe, Start ---------- */
 $('hilfeAuf').onclick = () => { $('hilfe').hidden = false; };
 $('hilfeZu').onclick = () => { $('hilfe').hidden = true; };
-document.addEventListener('keydown', e => { if (e.key === 'Escape'){ if (!$('hilfe').hidden) $('hilfe').hidden = true; else if (!$('sichern').hidden) sichernZu(); else if (!$('raumBlatt').hidden) raumZu(); else if (!$('blatt').hidden) blattZu(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape'){ if (!$('hilfe').hidden) $('hilfe').hidden = true; else if (!$('sichern').hidden) sichernZu(); else if (!$('projektBlatt').hidden) projektZu(); else if (!$('raumBlatt').hidden) raumZu(); else if (!$('blatt').hidden) blattZu(); } });
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});   /* Fotos nicht vom Browser wegräumen lassen */
-if ((location.protocol === 'https:' || location.hostname === 'localhost') && 'serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});
+if (startNr) projektOeffnen(startNr);
 zeichne();
-/* Fotos, die in der IndexedDB liegen, aber in der Liste fehlen (Liste ließ sich nicht speichern): wieder aufnehmen, nie still verlieren */
-if (V.uid) tx('readonly', s => s.getAll(IDBKeyRange.bound(V.uid + '#', V.uid + '#\uffff'))).then(l => {
-  const da = new Set(V.fotos.map(f => f.nr)), fehlt = (l || []).filter(o => o && !da.has(o.nr)).sort((a, b) => a.nr - b.nr);
-  if (!fehlt.length) return;
-  fehlt.forEach(o => { V.fotos.push({ nr: o.nr, typ: o.typ || 'image/jpeg', aufgenommen: o.zeit || new Date().toISOString(), raum: '', beschreibung: '', probe: '' }); V.zaehler = Math.max(V.zaehler || 0, o.nr); });
-  V.fotos.sort((a, b) => a.nr - b.nr); sichere(); zeichne();
-  fehlerZeigen(`${fehlt.length === 1 ? '1 Foto war' : fehlt.length + ' Fotos waren'} noch auf dem Handy, aber nicht in der Liste – ${fehlt.length === 1 ? 'es steht' : 'sie stehen'} wieder drin (Beschreibung bitte prüfen).`);
-}).catch(() => {});
+offlinePruefen();
+/* Bleibt die App über Nacht offen, stimmen die Hinweise beim nächsten Hinsehen wieder */
+document.addEventListener('visibilitychange', () => { if (!document.hidden) schutzZeichnen(); });
+/* dieselbe Liste in einem zweiten Tab geändert: übernehmen, statt sie mit dem alten Stand zu überschreiben */
+window.addEventListener('storage', e => {
+  if (!V.uid || e.key !== LISTE(V.uid) || NIMMT_AUF || !$('blatt').hidden || !$('sichern').hidden) return;
+  V = lies(LISTE(V.uid)) || leereListe(); ZIP = null; zeichne();
+});
+/* Fotos, die in der IndexedDB liegen, aber in keiner Liste stehen (Liste ließ sich nicht speichern): wieder aufnehmen, nie still verlieren */
+async function verwaisteAufnehmen(){
+  const keys = await tx('readonly', s => s.getAllKeys());
+  const da = new Set(); alleListen().forEach(P => P.fotos.forEach(f => da.add(fKey(f, P))));
+  const wo = new Set(); let n = 0;
+  for (const key of (keys || []).filter(k => !da.has(k))){
+    const o = await tx('readonly', s => s.get(key)); if (!o) continue;
+    const l = alleListen();
+    let P = l.find(x => x.uid === o.uid) || (nrOk(o.projekt) && l.find(x => x.nr === o.projekt));
+    if (P && P.fotos.some(f => fKey(f, P) === key)) continue;
+    if (!P) P = Object.assign(leereListe(), { nr: nrOk(o.projekt) ? o.projekt : '', uid: o.uid });
+    const f = { nr: o.nr, typ: o.typ || 'image/jpeg', aufgenommen: o.zeit || new Date().toISOString(), dazu: new Date().toISOString(), raum: '', beschreibung: '', probe: '' };
+    if (P.uid !== o.uid){ f.k = key; f.nr = P.zaehler + 1; }
+    P.zaehler = Math.max(P.zaehler || 0, f.nr); P.fotos.push(f); if (P.uid === o.uid) P.fotos.sort((a, b) => a.nr - b.nr);
+    if (!sichere(P)) return;
+    n++; wo.add(P.nr || 'ohne Projekt-Nr.');
+  }
+  if (!n) return;
+  zeichne();
+  fehlerZeigen(`${n === 1 ? '1 Foto war' : n + ' Fotos waren'} noch auf dem Handy, aber nicht in der Liste – ${n === 1 ? 'es steht' : 'sie stehen'} wieder drin (${[...wo].join(', ')}). Beschreibung bitte prüfen.`);
+}
+verwaisteAufnehmen().catch(() => {});
 </script>
 </body>
 </html>

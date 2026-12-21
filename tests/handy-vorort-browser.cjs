@@ -59,8 +59,12 @@ const shot = async (page, name) => { if (SHOTS) { await page.waitForTimeout(250)
   const bilder = [await jpeg(0), await jpeg(1), await jpeg(2)];
   assert.equal(await h.locator('#pille').textContent(), 'Noch keine Fotos');
   assert.equal(await h.locator('#zipAuf').isDisabled(), true);
+  await h.locator('#projekt').click();
   await h.locator('#nr').fill('99,9001');
   assert.equal(await h.locator('#nr').inputValue(), '99.9001', 'Komma wird zum Punkt (Zahlentastatur)');
+  await h.locator('#nrOkKnopf').click();
+  await h.locator('#projektBlatt').waitFor({ state: 'hidden' });
+  assert.equal(await h.locator('#projekt').textContent(), '99.9001');
   assert.deepEqual(await h.evaluate(() => [{ type: '', name: 'IMG_1234.HEIC' }, { type: '', name: 'bild.png' }, { type: 'image/jpeg', name: 'x.jpg' }, { type: '', name: '' }, { type: '', name: 'notiz.pdf' }, { type: 'image/avif', name: 'a.avif' }].map(f => { const t = typVon(f); return t && endung(t); })),
     ['heic', 'png', 'jpg', 'jpg', null, null], 'Fototyp ohne MIME aus der Endung, nicht lesbare Typen abgelehnt (Codex #101)');
   assert.deepEqual(await h.evaluate(() => ['99.12', '99.123456', '99.1', '99.1234567'].map(nrOk)), [true, true, false, false], 'Projekt-Nr. wie FotoKit: 2–6 Ziffern nach dem Punkt');
@@ -204,7 +208,7 @@ const shot = async (page, name) => { if (SHOTS) { await page.waitForTimeout(250)
   // nach Neuladen ist alles noch da (localStorage + IndexedDB)
   await h.reload();
   await h.waitForFunction(() => document.querySelectorAll('#liste .zeile').length === 3);
-  assert.equal(await h.locator('#nr').inputValue(), '99.9001');
+  assert.equal(await h.locator('#projekt').textContent(), '99.9001');
   assert.equal(await h.locator('#liste .zeile').nth(1).locator('b').textContent(), 'Wandputz');
   // Als ZIP: Hinweis auf das offene Foto, ZIP entsteht schon beim Öffnen, „Nur auf dem Handy speichern“ lädt sie herunter
   await h.locator('#zipAuf').click();
