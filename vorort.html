@@ -200,6 +200,7 @@ textarea.feld{height:52px;min-height:52px;padding:13px 14px;resize:none;line-hei
 .zulreihe .chip.zul{flex:1 1 0;min-width:0;padding:0 12px;text-align:left}
 .zulreihe .chip.fest{flex:none}
 .blatt-fuss{background:#fff;border-top:1px solid var(--sp-line);padding:10px 14px calc(12px + env(safe-area-inset-bottom));display:flex;gap:10px}
+.blatt-fuss[hidden]{display:none}
 .blatt-fuss .sp-knopf{flex:none;width:112px;height:68px;border-radius:16px;font-size:16px;font-weight:700;border-color:#9fb0bc}
 /* Raum wechseln: Blatt von unten */
 .vo-grau{position:fixed;inset:0;background:rgba(23,34,44,.5);z-index:20}
@@ -361,7 +362,15 @@ textarea.feld{height:52px;min-height:52px;padding:13px 14px;resize:none;line-hei
     <p class="hin">Die Fotos liegen bis dahin nur in diesem Browser auf dem Handy – nicht in der Galerie. Browserdaten löschen löscht auch die Fotos. Darum am besten noch am selben Tag sichern.</p>
     <p class="hin"><b>Auf den Startbildschirm legen</b> und immer dort öffnen (iPhone: Teilen › „Zum Home-Bildschirm“, Android: Menü › „App installieren“). Im normalen Safari-Tab kann das iPhone die Fotos löschen, wenn die Seite 7 Tage nicht geöffnet wurde. Fotos aus dem Safari-Tab erscheinen nicht in der App vom Startbildschirm.</p>
     <p class="hin"><b>Ohne Netz</b> (z. B. im Keller): Die App vorher einmal mit Internet öffnen, bis unten „✓ Bereit für offline“ steht. In OneDrive sichern geht erst wieder mit Netz.</p>
+    <p class="hin"><button type="button" class="vo-link2" id="kamHilfeAuf">Die Kamera geht nicht auf?</button></p>
   </div>
+</section>
+
+<!-- Kamera ging nicht auf: Browser melden das nicht selbst -->
+<section class="blatt vo-hilfe" id="kamHilfe" hidden role="dialog" aria-modal="true" aria-labelledby="kamHilfeT">
+  <div class="band"><div><b id="kamHilfeT">Die Kamera ging nicht auf</b><small>FotoKit Vor Ort</small></div><button type="button" id="kamHilfeZu" aria-label="Schließen">✕</button></div>
+  <div class="blatt-inhalt" id="kamHilfeText"></div>
+  <div class="blatt-fuss" id="kamErsatzKnopf"><label class="vo-naechstes">Foto aus der Galerie holen<input type="file" id="kamErsatz" accept="image/*"></label></div>
 </section>
 
 <script>
@@ -377,7 +386,7 @@ textarea.feld{height:52px;min-height:52px;padding:13px 14px;resize:none;line-hei
    Ab 1.2.0 (Wunsch Dr. S 21.12.2026) hat jedes Projekt seine eigene Liste:
      localStorage „fotokit-vorort:<uid>“ = { nr, uid, zaehler, fotos, gesichert }   (je Projekt)
      localStorage „fotokit-vorort“       = { fassung: 2, aktiv: <uid> }              (bis 1.1.0 stand hier die einzige Liste; laden() übernimmt sie) */
-const VO_VERSION = '1.4.0';
+const VO_VERSION = '1.4.1';
 const SPEICHER = 'fotokit-vorort';
 const GESCHOSSE = ['KG', 'EG', '1. OG', '2. OG', '3. OG', 'DG', 'außen'];
 const RAEUME = ['Flur', 'Treppenhaus', 'Küche', 'Bad', 'Wohnen', 'Schlafen', 'Heizung', 'Technik', 'Dachboden'];
@@ -700,8 +709,39 @@ async function offlinePruefen(){
   if (nrOk(p) && nrNorm(p) !== nrNorm(V.nr)) startNr = nrNorm(p); })();
 
 /* Kamera: das neue Foto übernimmt den Raum des Fotos davor (meist entstehen mehrere Fotos im selben Raum). Galerie: kein Raum geraten. */
-$('kamera').addEventListener('change', async e => { const f = await fotosDazu(e.target.files, true); e.target.value = ''; if (f) blattAuf(V.fotos.indexOf(f)); });
+async function fotoDa(e){
+  const f = await fotosDazu(e.target.files, true); e.target.value = ''; if (!f) return;
+  if (PRUEF && PRUEF.blaettern) PRUEF.fotos.splice(PRUEF.fotos.indexOf(V.fotos[AKT]) + 1, 0, f);   // gehört zu den gemeinten Fotos: ‹ › bleibt dort
+  blattAuf(V.fotos.indexOf(f));
+}
+for (const id of ['kamera', 'naechstes', 'kamErsatz']) $(id).addEventListener('change', fotoDa);
 $('galerie').addEventListener('change', async e => { const f = await fotosDazu(e.target.files, false); e.target.value = ''; if (f) blattAuf(V.fotos.indexOf(f)); });
+
+/* ---------- Kamera ging nicht auf ----------
+   Chrome für Android: Ist dem Browser die Kamera verboten, bricht <input capture> still ab – nur „cancel“ am Feld, keine Meldung
+   (Chromium SelectFileDialog.java, onFileNotSelected). Eingebaute Browser anderer Apps (WebView) melden oft gar nichts.
+   Geht die Kamera auf, wird die Seite verdeckt; war sie das nie, sagt die App, was zu tun ist. Nur Android: Am iPhone liegt die Kamera über der noch sichtbaren Seite. */
+const ANDROID = /Android/i.test(navigator.userAgent), EINGEBAUT = /; wv\)/.test(navigator.userAgent);
+const BROWSER = [[/SamsungBrowser/, 'Samsung Internet'], [/EdgA\//, 'Edge'], [/Firefox\//, 'Firefox'], [/OPR\//, 'Opera']].find(([m]) => m.test(navigator.userAgent))?.[1] || 'Chrome';
+let WACHT = null;   // läuft vom Tipp auf den Knopf, bis Kamera, Foto oder Abbruch kommt
+function wachtAus(){ if (WACHT) clearTimeout(WACHT.zeit); WACHT = null; }
+function kamHilfe(an){
+  if (an) $('kamHilfeText').innerHTML = EINGEBAUT
+    ? '<p>Die Seite ist gerade <b>in einer anderen App</b> geöffnet, zum Beispiel aus einem Chat. Dort gehen Kamera und Galerie oft nicht.</p><ol><li>Oben rechts das Menü <b>⋮</b> antippen.</li><li><b>„In Chrome öffnen“</b> wählen (oder „Im Browser öffnen“).</li></ol>'
+    : ANDROID
+    ? `<p>Meist darf <b>${BROWSER}</b> die Kamera nicht benutzen. So geht es wieder:</p><ol><li>Am Handy <b>Einstellungen</b> öffnen, dann <b>Apps</b> › <b>${BROWSER}</b> › <b>Berechtigungen</b> › <b>Kamera</b>.</li><li><b>„Bei Nutzung der App zulassen“</b> wählen.</li><li>Hierher zurück und noch einmal <b>📷</b> antippen.</li></ol><p><b>Wenn es eilt:</b> mit der normalen Kamera-App fotografieren und das Foto hier aus der Galerie holen.</p>`
+    : '<p>Meist darf der Browser die Kamera nicht benutzen. So geht es wieder:</p><ol><li>Am iPhone <b>Einstellungen</b> › <b>Apps</b> › <b>Safari</b> › <b>Kamera</b> öffnen.</li><li><b>„Fragen“</b> oder <b>„Erlauben“</b> wählen.</li><li>Hierher zurück und noch einmal <b>📷</b> antippen.</li></ol><p><b>Wenn es eilt:</b> mit der normalen Kamera-App fotografieren und das Foto hier aus der Galerie holen.</p>';
+  $('kamErsatzKnopf').hidden = EINGEBAUT; $('kamHilfe').hidden = !an;
+}
+if (ANDROID) for (const id of ['kamera', 'naechstes', 'galerie']){
+  if (id === 'galerie' && !EINGEBAUT) continue;   // die Galerie braucht keine Berechtigung
+  $(id).addEventListener('click', () => { wachtAus(); WACHT = { zeit: setTimeout(() => { if (!document.hidden && document.hasFocus()) kamHilfe(true); }, 2500) }; });
+  $(id).addEventListener('cancel', () => { const offen = WACHT; wachtAus(); if (offen) kamHilfe(true); });
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden){ if (WACHT) kamHilfe(false); wachtAus(); } });
+for (const id of ['kamera', 'naechstes', 'galerie', 'kamErsatz']) $(id).addEventListener('change', () => { wachtAus(); kamHilfe(false); });
+$('kamHilfeAuf').onclick = () => { $('hilfe').hidden = true; kamHilfe(true); };
+$('kamHilfeZu').onclick = () => kamHilfe(false);
 
 /* ---------- Foto beschreiben ---------- */
 let AKT = -1;
@@ -941,9 +981,6 @@ function lupeZeigen(q){
 })();
 
 $('fertig').onclick = blattZu;
-$('naechstes').addEventListener('change', async e => { const f = await fotosDazu(e.target.files, true); e.target.value = ''; if (!f) return;
-  if (PRUEF && PRUEF.blaettern) PRUEF.fotos.splice(PRUEF.fotos.indexOf(V.fotos[AKT]) + 1, 0, f);   // gehört zu den gemeinten Fotos: ‹ › bleibt dort
-  blattAuf(V.fotos.indexOf(f)); });
 let loeschZeit = 0;
 function loeschFrage(an){ const b = $('loeschen'); clearTimeout(loeschZeit); b.classList.toggle('frage', an); b.textContent = an ? 'Löschen?' : '🗑'; b.dataset.frage = an ? '1' : ''; if (an) loeschZeit = setTimeout(() => loeschFrage(false), 5000); }
 $('loeschen').onclick = async () => {
@@ -1207,7 +1244,7 @@ $('leeren').onclick = async () => {
 /* ---------- Hilfe, Start ---------- */
 $('hilfeAuf').onclick = () => { $('hilfe').hidden = false; };
 $('hilfeZu').onclick = () => { $('hilfe').hidden = true; };
-document.addEventListener('keydown', e => { if (e.key === 'Escape'){ if (!$('hilfe').hidden) $('hilfe').hidden = true; else if (!$('sichern').hidden) sichernZu(); else if (!$('projektBlatt').hidden) projektZu(); else if (!$('raumBlatt').hidden) raumZu(); else if (!$('mark').hidden) markZu(); else if (!$('blatt').hidden) blattZu(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape'){ if (!$('kamHilfe').hidden) kamHilfe(false); else if (!$('hilfe').hidden) $('hilfe').hidden = true; else if (!$('sichern').hidden) sichernZu(); else if (!$('projektBlatt').hidden) projektZu(); else if (!$('raumBlatt').hidden) raumZu(); else if (!$('mark').hidden) markZu(); else if (!$('blatt').hidden) blattZu(); } });
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});   /* Fotos nicht vom Browser wegräumen lassen */
 if (startNr) projektOeffnen(startNr);
 zeichne();
