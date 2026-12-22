@@ -185,5 +185,7 @@ jobs:
         run: node tests/ci-wiederholen.cjs tests/abschnitte-browser.cjs ${{ matrix.browser }}
       - name: 2.14.3 – FotoKit Vor Ort ZIP sichern (Android speichert, iPhone teilt die ZIP)
         run: node tests/ci-wiederholen.cjs tests/zip-sichern-browser.cjs ${{ matrix.browser }}
+      - name: 2.15.0 – FotoKit Vor Ort Umschalter „Fotos | Asbest“ (Frage „Gleiches Projekt?“, Start mit der zuletzt benutzten App)
+        run: node tests/ci-wiederholen.cjs tests/umschalter-browser.cjs ${{ matrix.browser }}
       - name: 2.13.0 – Sicherung aus AsbestKit (ZIP) und „FotoKit Vor Ort“ in einen Ordner, Probe-Nr. aus LabelKit, nichts doppelt
         run: node tests/ci-wiederholen.cjs tests/asbestkit-zip-browser.cjs ${{ matrix.browser }}
