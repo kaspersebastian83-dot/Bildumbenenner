@@ -2,11 +2,19 @@
 
 Projektfotos beschreiben, sortieren und umbenennen – und daraus eine Bilddokumentation als PDF (oder ein ZIP für eine KI) erstellen.
 
-**App öffnen:** https://kaspersebastian83-dot.github.io/Bildumbenenner/ · aktuelle Version **2.13.2** (Änderungen in der App unter der Versionsnummer) · Schritt für Schritt im [Handbuch](https://kaspersebastian83-dot.github.io/aidkit/#app-fotokit)
+**App öffnen:** https://kaspersebastian83-dot.github.io/Bildumbenenner/ · aktuelle Version **2.14.0** (Änderungen in der App unter der Versionsnummer) · Schritt für Schritt im [Handbuch](https://kaspersebastian83-dot.github.io/aidkit/#app-fotokit)
 
 Schritt ② der Büro-App-Suite **Spektron** (Projektzentrale, LabelKit, FotoKit, PlanKit, BelegKit, SpesenKit; Übersicht im [README der Projektzentrale](https://github.com/kaspersebastian83-dot/Projektzentrale#readme)).
 
 Die Webadresse, die Projektdatei `_Bildumbenenner.json` und die gespeicherten Einstellungen behalten den alten Namen – so funktionieren bestehende Projekte, Lesezeichen und installierte Apps weiter. Die aktuelle Version steht oben links in der blauen Kopfzeile (Klick darauf: Änderungen, Problem melden). Daneben öffnet „? Kurzanleitung“ (oder F1) die Kurzanleitung – auch zum Ausdrucken.
+
+## Neu in 2.14.0 · 22.12.2026 – Abschnitte vom Handy, z. B. Wohnungen (FotoKit Vor Ort 1.5.0)
+
+Wunsch Dr. S (22.12.2026): mehrere Wohnungen in einem Projekt. Austauschformat `fotokit-handy` bleibt Fassung 1, neu ist das freiwillige Feld `abschnitt` je Foto; `_Bildumbenenner.json` unverändert (`abschnitt` gab es schon).
+- **Handy:** Oben „Abschnitt“ wählen (nächste freie „Whg. n“, Treppenhaus, Keller, Außen, Dachboden) oder eintippen. Gilt für alle folgenden Fotos (`V.abschnitt`), jedes Foto trägt seinen eigenen. Nach einem Wechsel wird der Raum nicht mitgenommen. Am einzelnen Foto änderbar, ganze Abschnitte lassen sich umbenennen. Groß/klein zählt nicht als neuer Abschnitt.
+- **Liste** nach Abschnitt und Raum; **„Alles dabei?“** prüft Übersichtsfotos je Abschnitt und Raum und meldet Fotos ohne Abschnitt, sobald es welche gibt. Treppenhaus, Keller, Außen und Dachboden brauchen keinen Raum.
+- **FotoKit:** Abschnitt je Foto fest in „Raum / Abschnitt“, nur in leere Felder. Fotos ohne eigenen Abschnitt erben wie immer den des Fotos davor – Vorschau und Meldung nennen sie, ebenso wenn Abschnitte durcheinander liegen („Sortierung …“ › „Nach Abschnitt“).
+- Tests: `tests/abschnitte-browser.cjs`, `tests/alles-dabei.cjs`.
 
 ## Neu in 2.13.2 · 22.12.2026 – Kamera geht nicht auf (FotoKit Vor Ort 1.4.1)
 

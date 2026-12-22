@@ -577,7 +577,7 @@ body{font-family:var(--sp-font);background:var(--sp-bg);color:var(--sp-text)}
 
 <dialog id="dlgHandy" class="fk-dlg" aria-labelledby="dlgHandyT">
   <h3 id="dlgHandyT">📲 Fotos vom Handy einlesen</h3>
-  <p class="m">Aus „FotoKit Vor Ort“ (<a href="vorort.html" target="_blank" rel="noopener">auf dem Handy öffnen</a>) oder aus AsbestKit („Sichern (ZIP)“): Fotos in Originalgröße mit Raum, Beschreibung und Probe-Nr.</p>
+  <p class="m">Aus „FotoKit Vor Ort“ (<a href="vorort.html" target="_blank" rel="noopener">auf dem Handy öffnen</a>) oder aus AsbestKit („Sichern (ZIP)“): Fotos in Originalgröße mit Abschnitt, Raum, Beschreibung und Probe-Nr.</p>
   <div id="hzPruef" class="hz-pruef"></div>
   <div class="hz-tab"><table id="hzTabelle"></table></div>
   <div class="btns"><button class="sp-knopf" id="hzAbbrechen">Abbrechen</button><button class="sp-knopf sp-knopf-app" id="hzLos">Einlesen</button></div>
@@ -635,11 +635,12 @@ body{font-family:var(--sp-font);background:var(--sp-bg);color:var(--sp-text)}
 
 /* ---------- version ---------- */
 const APP_NAME = 'FotoKit';   // display name (technical names – web address, _Bildumbenenner.json, storage keys – stay „Bildumbenenner“)
-const APP_VERSION = '2.13.2';
+const APP_VERSION = '2.14.0';
 // Generated from this HTML's bytes with the build value normalized; no project format change.
-const APP_BUILD = 'sha256:2f2301422403d30b2a183eac3d91402bae569c6ecfc90daadbba923d64d1946d';
+const APP_BUILD = 'sha256:1b7bc71694fbe3d74d12b6d7fd2d3df535ee01bdf80012644ca70e81dd3db053';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  ['2.14.0', '22.12.2026', 'Abschnitte vom Handy, z. B. Wohnungen: In der Handy-App „FotoKit Vor Ort“ (1.5.0) lässt sich oben ein Abschnitt wählen („Whg. 1“, „Treppenhaus“ …) oder eintippen („Whg. 1 EG links“). Er gilt für alle folgenden Fotos, bis gewechselt wird. Die Fotoliste ist danach geordnet, „Alles dabei?“ prüft je Wohnung. Beim Einlesen der ZIP trägt FotoKit den Abschnitt bei „Raum / Abschnitt“ ein (nur in leere Felder); im PDF wird daraus wie bisher eine Zwischenüberschrift. Fotos ohne eigenen Abschnitt gehören in FotoKit zum Abschnitt des Fotos davor – darauf weisen Vorschau und Meldung hin. Ohne Wohnungen bleibt alles wie bisher.'],
   ['2.13.2', '22.12.2026', 'Handy-App „FotoKit Vor Ort“ (1.4.1): Geht auf einem Android-Handy die Kamera nicht auf, sagt die App jetzt, was zu tun ist. Meist darf der Browser die Kamera nicht benutzen; die App zeigt den Weg in die Einstellungen. Ist die Seite in einer anderen App geöffnet (z. B. aus einem Chat), rät sie zum Öffnen in Chrome. Bis dahin lässt sich ein Foto aus der Galerie holen. Die Hilfe steht auch unter „Anleitung“. FotoKit selbst ist unverändert.'],
   ['2.13.1', '22.12.2026', 'Handy-App „FotoKit Vor Ort“ (1.4.0): „Alles dabei?“ vor der Abfahrt. Beim Antippen von „ZIP ↗“ steht jetzt oben, was noch fehlen könnte: Räume ohne Übersichtsfoto, Lücken bei den Probe-Nummern (z. B. P4 zwischen P3 und P5) und Fotos ohne Beschreibung oder Raum. Ein Tipp auf den Hinweis öffnet das passende Foto, „Fertig“ führt zurück zum Sichern. Es bleibt ein Hinweis – sichern geht immer trotzdem.'],
   ['2.13.0', '22.12.2026', 'Fotos aus AsbestKit und „FotoKit Vor Ort“ an einer Stelle: „Mehr …“ › „Fotos vom Handy einlesen …“ nimmt jetzt auch die Sicherung aus AsbestKit („Sichern (ZIP)“). Entpacken ist nicht mehr nötig. Die Fotos kommen in Originalgröße in denselben Ordner wie die übrigen Handy-Fotos des Tages (z. B. „Fotos/Handy 22.12.2026“), Raum und Bauteil werden zur Beschreibung. Hat LabelKit die Probenahme schon übernommen, trägt FotoKit auch die Probe-Nr. ein – sonst bietet es sie später über den Fotos an. Wie bisher: Vorschau vorher, andere Projekt-Nr. wird abgelehnt, nur leere Felder, nichts doppelt – auch nicht, wenn die Fotos schon einzeln im Ordner liegen. Steht in einer ZIP keine Projekt-Nr., sagt die Vorschau das jetzt deutlich.'],
@@ -6019,7 +6020,7 @@ function akUebernehmen(){
   recompute(); saveDrafts(); saveExtra(); updatePreviewMeta();
 }
 /* 2.11.0 Fotos vom Handy (Wunsch Dr. S 18.12.2026, Variante A): „FotoKit Vor Ort“ (vorort.html, Handy) sichert Fotos in Originalgröße
-   mit Raum, Beschreibung und Probe-Nr. als eine ZIP (fotokit-handy.json, Fassung 1, und Fotos/…). „Mehr …“ › „Fotos vom Handy einlesen …“
+   mit Abschnitt, Raum, Beschreibung und Probe-Nr. als eine ZIP (fotokit-handy.json, Fassung 1, und Fotos/…). „Mehr …“ › „Fotos vom Handy einlesen …“
    prüft die Projekt-Nr., zeigt eine Vorschau und legt die Fotos in einen eigenen Unterordner von „Fotos“ („Handy TT.MM.JJJJ“ je
    Aufnahmetag, Entscheidung Dr. S) – dort bleiben sie liegen (2.7.0), die Termin-Frage je Ordner gilt wie sonst. Beschreibung
    („Raum, Text“) und Probe-Nr. werden eingetragen, aber nur in leere Felder. Ein Foto, das schon gleich groß dort liegt, wird nicht
@@ -6072,7 +6073,7 @@ function handyCrcTafel(){ if (!HANDY_CRC){ HANDY_CRC = new Uint32Array(256); for
 const handyNr = s => String(s == null ? '' : s).normalize('NFC').trim().replace(/,/g, '.').replace(/\s+/g, '');
 const handyOrdner = iso => { const d = new Date(iso); return isNaN(d) ? 'Handy' : `Handy ${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`; };
 const handyText = f => [f.raum, f.beschreibung].map(x => String(x == null ? '' : x).replace(/\s+/g, ' ').trim()).filter(Boolean).join(', ');
-/** „FotoKit Vor Ort“: fotokit-handy.json → { d, zipNr, roh: [{ pfad, tag, text, probe, mark }] } */
+/** „FotoKit Vor Ort“: fotokit-handy.json → { d, zipNr, roh: [{ pfad, tag, text, probe, abschnitt, mark }] } */
 async function handyAusVorOrt(file, j){
   const basis = j.name.slice(0, j.name.length - 'fotokit-handy.json'.length);
   let d;
@@ -6080,7 +6081,7 @@ async function handyAusVorOrt(file, j){
   if (!d || d.art !== HANDY_ART || !Array.isArray(d.fotos)) throw new Error('„fotokit-handy.json“ hat nicht das erwartete Format.');
   if (+d.fassung > HANDY_FASSUNG) throw new Error(`Die ZIP stammt aus einer neueren Fassung von „FotoKit Vor Ort“ (Format ${d.fassung}). Bitte FotoKit aktualisieren.`);
   return { d, zipNr: handyNr(d.projektNr), roh: d.fotos.filter(f => f && typeof f.datei === 'string').map(f => ({ pfad: basis + f.datei, tag: f.aufgenommen, text: handyText(f),
-    probe: String(f.probe == null ? '' : f.probe).trim(), mark: Array.isArray(f.markierung) ? markSauber(f.markierung) : null })) };   // null: ZIP aus Vor Ort bis 1.2.0
+    probe: String(f.probe == null ? '' : f.probe).trim(), abschnitt: String(f.abschnitt == null ? '' : f.abschnitt).replace(/\s+/g, ' ').trim(), mark: Array.isArray(f.markierung) ? markSauber(f.markierung) : null })) };   // null: ZIP aus Vor Ort bis 1.2.0
 }
 /** AsbestKit „Sichern (ZIP)“ (2.13.0): Fotos stehen nur im Ordner Fotos/, ihre Einheit im Dateinamen (AK_FOTO). Beschreibung = Raum, Bauteil der
     Einheit; hat LabelKit die Probenahme schon übernommen, von dort (im Büro berichtigt) samt Probe-Nr. Tag = Aufnahmedatum im Foto, sonst das
@@ -6120,7 +6121,7 @@ async function handyPlan(file){
     if (!e){ fehlt.push(datei); continue; }
     let tag = f.tag;
     if (jAk && /\.jpe?g$/i.test(datei)) try{ tag = await readExifDate(await zipEintrag(file, e, false)) || tag; }catch(x){}   // beschädigtes Foto: meldet das Einlesen
-    fotos.push({ e, datei, original: datei, ordner: handyOrdner(tag), text: f.text, probe: f.probe, mark: f.mark, ohneStufe: f.ohneStufe });
+    fotos.push({ e, datei, original: datei, ordner: handyOrdner(tag), text: f.text, probe: f.probe, abschnitt: f.abschnitt || '', mark: f.mark, ohneStufe: f.ohneStufe });
   }
   if (!fotos.length) throw new Error(fehlt.length ? 'Die Fotos fehlen in der ZIP – wurde sie ganz heruntergeladen?' : 'In der ZIP sind keine Fotos.');
   /* schon im Projekt? Nach dem Inhalt, nicht nach dem Namen (Codex #101): gleiche Größe → SHA-256 vergleichen, über alle Fotos der Liste –
@@ -6174,12 +6175,15 @@ function handyDialog(plan){
   if (plan.fehlt.length) z.push(`<div class="hz-warn">⚠ ${plan.fehlt.length} Foto${plan.fehlt.length === 1 ? ' fehlt' : 's fehlen'} in der ZIP: ${esc(plan.fehlt.slice(0, 3).join(', '))}${plan.fehlt.length > 3 ? ' …' : ''}</div>`);
   if (ohneStufe) z.push(`<div class="hz-warn">⚠ ${ohneStufe} Foto${ohneStufe === 1 ? '' : 's'} ohne Beschreibung, weil die Einheit in AsbestKit noch keine Stufe hat – bitte hier von Hand beschreiben.</div>`);
   if (akOhne) z.push(`<div class="hz-info">${akOhne} Foto${akOhne === 1 ? '' : 's'} noch ohne Probe-Nr. – ${AK_SPAETER}</div>`);
+  const abschnitte = [...new Set(plan.fotos.map(f => f.abschnitt).filter(Boolean))], ohneAb = abschnitte.length ? plan.fotos.filter(f => !f.abschnitt).length : 0;
+  if (abschnitte.length) z.push(`<div class="hz-ok">✓ ${abschnitte.length === 1 ? 'Abschnitt' : abschnitte.length + ' Abschnitte'}: ${esc(abschnitte.join(', '))}</div>`);
+  if (ohneAb) z.push(`<div class="hz-warn">⚠ ${ohneAb} Foto${ohneAb === 1 ? '' : 's'} ohne Abschnitt – in FotoKit ${ohneAb === 1 ? 'gehört es' : 'gehören sie'} dann zum Abschnitt des Fotos davor. Bitte danach bei „Raum / Abschnitt“ prüfen.</div>`);
   const schon = plan.fotos.length - neu.length;
   if (schon) z.push(`<div class="hz-info">${schon === plan.fotos.length && schon > 1 ? 'Alle Fotos sind' : schon + ' Foto' + (schon === 1 ? ' ist' : 's sind')} schon im Projekt – ${schon === 1 ? 'es wird' : 'sie werden'} nicht noch einmal angelegt${schon === plan.fotos.length ? '; leere Beschreibungen werden ergänzt' : ''}${plan.fotos.some(f => f.schonDa && f.mark && f.mark.length) ? ', neue Markierungen übernommen' : ''}.</div>`);
-  z.push(`<div>→ Ziel: Ordner ${ordner.map(o => `<b>Fotos/${esc(o)}</b>`).join(', ')} – die Fotos bleiben dort liegen. Beschreibung und Probe-Nr. werden nur in leere Felder eingetragen.</div>`);
+  z.push(`<div>→ Ziel: Ordner ${ordner.map(o => `<b>Fotos/${esc(o)}</b>`).join(', ')} – die Fotos bleiben dort liegen. ${abschnitte.length ? 'Beschreibung, Abschnitt' : 'Beschreibung'} und Probe-Nr. werden nur in leere Felder eingetragen.</div>`);
   $('hzPruef').innerHTML = z.join('');
-  const zeilen = plan.fotos.map((f, i) => `<tr${f.schonDa ? ' class="hz-da"' : ''}><td><img data-i="${i}" alt="" width="48" height="36"></td><td>${esc(f.datei)}${f.schonDa ? ` <small>(schon da${f.vorhanden && f.vorhanden !== fotoSchluessel(f.ordner, f.datei) ? ': ' + esc(f.vorhanden) : ''})</small>` : ''}</td><td>${f.text ? esc(f.text) : '<span class="hz-leer">ohne Beschreibung</span>'}${f.mark && f.mark.length ? ' <small class="hz-mark">markiert</small>' : ''}</td><td>${esc(f.probe)}</td></tr>`);
-  $('hzTabelle').innerHTML = `<tr><th></th><th>Datei</th><th>Beschreibung</th><th>Probe</th></tr>` + zeilen.join('');
+  const zeilen = plan.fotos.map((f, i) => `<tr${f.schonDa ? ' class="hz-da"' : ''}><td><img data-i="${i}" alt="" width="48" height="36"></td><td>${esc(f.datei)}${f.schonDa ? ` <small>(schon da${f.vorhanden && f.vorhanden !== fotoSchluessel(f.ordner, f.datei) ? ': ' + esc(f.vorhanden) : ''})</small>` : ''}</td><td>${f.text ? esc(f.text) : '<span class="hz-leer">ohne Beschreibung</span>'}${f.mark && f.mark.length ? ' <small class="hz-mark">markiert</small>' : ''}</td>${abschnitte.length ? `<td>${f.abschnitt ? esc(f.abschnitt) : '<span class="hz-leer">–</span>'}</td>` : ''}<td>${esc(f.probe)}</td></tr>`);
+  $('hzTabelle').innerHTML = `<tr><th></th><th>Datei</th><th>Beschreibung</th>${abschnitte.length ? '<th>Abschnitt</th>' : ''}<th>Probe</th></tr>` + zeilen.join('');
   $('hzLos').textContent = neu.length ? `${neu.length} Foto${neu.length === 1 ? '' : 's'} einlesen` : 'Beschreibungen ergänzen';
   $('dlgHandy').showModal();
   // kleine Vorschau (nur ungepackte Fotos, nacheinander, ohne Prüfung – nur Ansicht)
@@ -6223,7 +6227,9 @@ async function handyEinlesen(plan){
   }); }catch(e){ banner('err', `Das Einlesen der Fotos vom Handy ging nicht: ${esc(e && e.message || e)}`); return; }
   if (!ok) return;
   // Beschreibung und Probe nur in leere Felder (wie 2.9.0 AsbestKit)
-  let nDesc = 0, nProbe = 0, nMark = 0, akOhne = 0;
+  let nDesc = 0, nProbe = 0, nSec = 0, nMark = 0, akOhne = 0;
+  if (plan.fotos.some(f => f.abschnitt)) recompute();
+  const secVorher = new Map(S.view.map(it => [it, it.secEff]));
   const stand = typeof plan.d.erstellt === 'string' ? plan.d.erstellt : '';
   const nachName = new Map((S.items || []).map(it => [String(it.name).normalize('NFC'), it])), da = [];
   for (const f of plan.fotos){
@@ -6233,18 +6239,24 @@ async function handyEinlesen(plan){
     const lk = plan.quelle === 'asbestkit' ? akVonName(f.original) : null, text = lk && lk.komma || f.text, probe = plan.quelle === 'asbestkit' ? (lk ? lk.probe : '') : f.probe;
     if (text && !it.desc.trim()){ it.desc = text; nDesc++; }
     if (probe && !it.probe.trim()){ it.probe = probe; nProbe++; }
+    if (f.abschnitt && !it.sec.trim()){ it.sec = f.abschnitt; nSec++; }   // jedes Foto fest: so bleibt er auch nach dem Umsortieren
     if (plan.quelle === 'asbestkit' && !it.probe.trim() && !(f.ohneStufe && !lk)) akOhne++;
     /* Markierung (2.12.0): wird nur am Handy gesetzt, darum gilt die jüngere ZIP – auch wenn dort alle weggenommen wurden. „Ausgeblendet“ bleibt.
        Der Zeitstempel wird immer gemerkt, auch bei leerer oder gleicher Markierung – sonst käme eine ältere ZIP danach wieder durch (Codex #104). */
     const m = markRoh(it);
     if (f.mark && (!m || String(m.stand || '') < stand)){ const neu = !same(markFormen(it), f.mark); markSetzen(it, { ...(m || {}), formen: f.mark, stand }); if (neu && f.mark.length) nMark++; }
   }
-  if (nDesc || nProbe){ recompute(); saveDrafts(); saveExtra(); const fo = S.view[S.focus]; if (fo){ $('fDesc').value = fo.desc; $('fProbe').value = fo.probe; } updatePreviewMeta(); }
+  if (nDesc || nProbe || nSec){ recompute(); saveDrafts(); saveExtra(); const fo = S.view[S.focus]; if (fo){ $('fDesc').value = fo.desc; $('fProbe').value = fo.probe; $('fSec').value = fo.sec; } updatePreviewMeta(); }
+  /* Fotos ohne eigenen Abschnitt erben den des Fotos davor (recompute) – sagen, bei welchen sich das durch das Einlesen geändert hat, z. B. AsbestKit-Fotos im selben Ordner */
+  const geerbt = nSec ? S.view.filter(it => it.secInh && it.secEff !== (secVorher.get(it) || '')) : [];
+  const folge = plan.fotos.map(f => f.abschnitt).filter((a, i, l) => a && a !== l[i - 1]), gemischt = nSec && new Set(folge).size < folge.length;
   const ordner = [...new Set(plan.fotos.map(f => f.ordner))].map(o => '„Fotos/' + esc(o) + '“').join(', ');
   const schon = plan.fotos.filter(f => f.schonDa).length;
   const text = (geschrieben ? `✓ ${geschrieben} Foto${geschrieben === 1 ? '' : 's'} vom Handy eingelesen in ${ordner}.` : `Keine neuen Fotos – ${schon === 1 ? 'das Foto war' : 'alle Fotos waren'} schon da.`) +
     (schon && geschrieben ? ` ${schon} ${schon === 1 ? 'war' : 'waren'} schon da.` : '') +
-    (nDesc || nProbe ? ` Eingetragen: ${nDesc} Beschreibung${nDesc === 1 ? '' : 'en'}${nProbe ? `, ${nProbe} Probe-Nr.` : ''} (nur leere Felder).` : '') +
+    (nDesc || nProbe || nSec ? ` Eingetragen: ${nDesc} Beschreibung${nDesc === 1 ? '' : 'en'}${nSec ? `, Abschnitt bei ${nSec} Foto${nSec === 1 ? '' : 's'}` : ''}${nProbe ? `, ${nProbe} Probe-Nr.` : ''} (nur leere Felder).` : '') +
+    (geerbt.length ? ` ⚠ ${geerbt.length} Foto${geerbt.length === 1 ? '' : 's'} ohne eigenen Abschnitt ${geerbt.length === 1 ? 'steht' : 'stehen'} jetzt bei ${[...new Set(geerbt.map(it => it.secEff))].map(a => '„' + esc(a) + '“').join(', ')} – ${geerbt.length === 1 ? 'gehört es' : 'gehören sie'} woanders hin, bei „Raum / Abschnitt“ eintragen.` : '') +
+    (gemischt ? ' Fotos eines Abschnitts liegen nicht alle hintereinander – „Mehr …“ › „Sortierung …“ › „Nach Abschnitt“ fasst sie zusammen.' : '') +
     (nMark ? ` ${nMark} Foto${nMark === 1 ? '' : 's'} mit Markierung.` : '') +
     (akOhne ? ` ${akOhne} Foto${akOhne === 1 ? '' : 's'} noch ohne Probe-Nr. – ${AK_SPAETER}` : '');
   if (fehler){ banner('err', `${text} ⚠ Abgebrochen: ${esc(fehler)} Die übrigen Fotos bitte noch einmal einlesen – schon vorhandene werden übersprungen.`); return; }
@@ -6874,7 +6886,7 @@ const HELP_HTML = `
 </ol>
 <h4>Unter „Mehr …“ (unten links)</h4>
 <ul>
-  <li><b>📲 Fotos vom Handy einlesen …</b> – ZIP aus der Handy-App „FotoKit Vor Ort“ oder Sicherung aus AsbestKit: Projekt-Nr. wird geprüft, Vorschau, Fotos in einen eigenen Unterordner von <code>Fotos</code>, Beschreibung und Probe-Nr. in leere Felder, Markierungen dazu. Schon eingelesene Fotos werden übersprungen (eine neuere Markierung wird übernommen).</li>
+  <li><b>📲 Fotos vom Handy einlesen …</b> – ZIP aus der Handy-App „FotoKit Vor Ort“ oder Sicherung aus AsbestKit: Projekt-Nr. wird geprüft, Vorschau, Fotos in einen eigenen Unterordner von <code>Fotos</code>, Beschreibung, Abschnitt (z. B. Wohnung) und Probe-Nr. in leere Felder, Markierungen dazu. Schon eingelesene Fotos werden übersprungen (eine neuere Markierung wird übernommen).</li>
   <li><b>Dateinamen …</b> – wie die Fotos nach „Dateien umbenennen“ heißen (Präfix, Datum, Nummer, Probe-Nr., Trenner …), mit Beispiel. Die Dateinummer folgt der Bildnummer (mit der eingestellten Startnummer); ohne Beschreibung bleibt der Dateiname erhalten. Sortieren ändert keine Dateien – geplante Namen werden erst mit „Dateien umbenennen“ und „Jetzt ausführen“ übernommen.</li>
   <li><b>Dateien umbenennen …</b> – benennt die Fotos im Ordner nach der Beschreibung (z. B. <code>07_P2_Küche_Decke.jpg</code> = Bild 7) und verschiebt Weg-Fotos nach <code>_aussortiert</code> (einstellbar). Für die Bilddokumentation nicht nötig – hilft aber, einzelne Fotos im Explorer wiederzufinden, etwa um eines direkt in den Bericht einzufügen. Beim ersten Erstellen der Bilddoku eines Projekts bietet der Dialog „Bilddokumentation erstellen“ es einmal an – vorher, damit das PDF die neuen Namen nennt. Rückgängig ist danach möglich.</li>
   <li><b>ZIP für KI exportieren …</b> – Fotos mit neuen Namen plus Anweisung und Projektdaten, wenn eine KI die Dokumentation erstellen soll.</li>

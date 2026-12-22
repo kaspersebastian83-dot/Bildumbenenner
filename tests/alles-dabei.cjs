@@ -45,4 +45,12 @@ test('Ohne Beschreibung und ohne Raum, mit Foto-Nummern', () => {
   const h = roh(c.dabeiPruefen([foto('', ''), foto('EG Küche', 'Übersicht'), foto('EG Küche', '  ')]));
   assert.deepEqual(h.map(x => [x.text, x.klein]), [['2 Fotos noch ohne Beschreibung', 'Foto 1, 3'], ['1 Foto noch ohne Raum', 'Foto 1']]);
 });
+test('Abschnitte (1.5.0): je Wohnung getrennt, Treppenhaus braucht keinen Raum', () => {
+  const ab = (abschnitt, ...x) => ({ abschnitt, ...foto(...x) });
+  const l = [ab('Whg. 1', 'Küche', 'Übersicht'), ab('Whg. 2', 'Küche', 'Decke'), ab('whg. 1 ', 'küche', 'Wand')];
+  assert.deepEqual(texte(l), ['Whg. 2, Küche: kein Übersichtsfoto']); assert.equal(c.dabeiPruefen(l)[0].blaettern, 'Whg. 2, Küche');
+  const h = roh(c.dabeiPruefen([ab('Treppenhaus', '', 'Wand'), ab('Außen Nord', '', 'Übersicht'), ab('Whg. 1', '', 'Übersicht'), foto('EG Flur', 'Übersicht')]));
+  assert.deepEqual(h.map(x => [x.text, x.klein]), [['Treppenhaus: kein Übersichtsfoto', '1 Foto in diesem Abschnitt'], ['1 Foto noch ohne Raum', 'Foto 3'], ['1 Foto noch ohne Abschnitt', 'Foto 4']]);
+  assert.deepEqual(texte([foto('EG Flur', 'Übersicht')]), [], 'ohne Abschnitte im Projekt kein Hinweis darauf');
+});
 console.log(n + ' Prüfungen bestanden');
