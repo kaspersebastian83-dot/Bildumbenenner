@@ -3,7 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#17222c">
+<meta name="theme-color" content="#1f6580">
+<script>
+/* 1.6.0 Umschalter Fotos | Asbest: Das Symbol auf dem Startbildschirm öffnet die zuletzt benutzte App. Nur beim Start der App (sw-da), nicht im
+   Browser-Tab und nicht mit ?nr=. „app“ steht danach auf fotos, bis AsbestKit wirklich läuft: Käme es nicht hoch, startet das Symbol beim nächsten Mal wieder hier. */
+try{ (() => {
+  if (sessionStorage.getItem('sw-da')) return; sessionStorage.setItem('sw-da', '1');
+  const o = JSON.parse(localStorage.getItem('spektron-vorort') || '{}');
+  if (o.app !== 'asbest' || !(navigator.standalone === true || matchMedia('(display-mode: standalone)').matches) || new URLSearchParams(location.search).has('nr')) return;
+  o.app = 'fotos'; localStorage.setItem('spektron-vorort', JSON.stringify(o)); location.replace('/asbestkit/');
+})(); }catch(e){}
+</script>
 <title>FotoKit Vor Ort</title>
 <link rel="manifest" href="vorort.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -50,32 +60,31 @@ body{font-family:var(--sp-font);background:var(--sp-bg);color:var(--sp-text)}
 .sp-pille{display:inline-flex;align-items:center;gap:10px;height:40px;padding:0 16px;border-radius:20px;border:0;background:var(--sp-pille);color:var(--sp-text);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 @media print{.sp-wahl,.sp-rueckfrage{display:none!important}}
 /* ===== Ende SPEKTRON-LOOK v1 ===== */
-:root{--sp-app:#2f87a6; --sp-app-dunkel:#287692}
+:root{--sp-app:#2f87a6; --sp-app-dunkel:#287692; --sw:#1f6580; --sw-hell:#e8f3f7}
 /* FotoKit Vor Ort – Handy zuerst (1.1.0, Wunsch Dr. S 18.12.2026: schnell fotografieren und benennen beim Ortstermin):
    Kamera unten am Daumen, Beschreiben ohne Scrollen, Raum bleibt bis zum Wechsel, kräftige Ränder (lesbar in der Sonne) */
 *{box-sizing:border-box}
 html,body{margin:0}
 body{min-height:100vh;padding-bottom:calc(104px + env(safe-area-inset-bottom));font-size:16px;-webkit-text-size-adjust:100%}
 button,input,textarea{font:inherit}
-.vo-kopf{background:#17222c;color:#fff;padding:calc(10px + env(safe-area-inset-top)) 12px 10px 14px;display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:4}
+.vo-kopf{background:var(--sw);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:4}
 .vo-kopf{flex-wrap:wrap}
 .vo-kopf .titel{flex:1;min-width:0}
-.vo-kopf b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.vo-kopf small{display:block;color:#b9c6d0;font-size:12.5px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.vo-kopf small.gruen{color:#9fdcb7}
-.vo-nr{flex:none;max-width:142px;height:44px;border-radius:10px;border:1.5px solid #4a5d6c;background:#24323e;color:#fff;font-size:16px;font-weight:700;padding:0 10px;text-align:center;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.vo-nr::after{content:" ▾";color:#9fb0bc;font-weight:500}
+.vo-kopf small{display:block;color:#fff;font-size:15.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vo-kopf small.gruen{color:#c9f2d9}
+.vo-nr{flex:none;max-width:142px;height:44px;border-radius:10px;border:1.5px solid rgba(255,255,255,.4);background:rgba(0,0,0,.24);color:#fff;font-size:16px;font-weight:700;padding:0 10px;text-align:center;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vo-nr::after{content:" ▾";color:#d5e8ef;font-weight:500}
 .vo-nr.fehlt{border-color:var(--sp-pille);background:#3a3520}
 .vo-nr:focus{outline:3px solid rgba(47,135,166,.6)}
-.vo-zip{flex:none;height:44px;padding:0 12px;border-radius:10px;border:0;background:#3c4d5b;color:#fff;font-size:15px;font-weight:800;cursor:pointer;white-space:nowrap}
+.vo-zip{flex:none;height:44px;padding:0 12px;border-radius:10px;border:0;background:rgba(0,0,0,.3);color:#fff;font-size:15px;font-weight:800;cursor:pointer;white-space:nowrap}
 .vo-zip:disabled{opacity:.45;cursor:not-allowed}
 .vo-zip.offen{background:var(--sp-pille);color:#17222c}
 .vo-zip.gruen{background:#cfe9d9;color:#14532d}
-.vo-ab{flex:1 0 100%;display:flex;align-items:center;gap:8px;min-width:0;height:44px;border-radius:10px;border:1.5px solid #4a5d6c;background:#24323e;color:#fff;padding:0 12px;text-align:left;cursor:pointer}
+.vo-ab{flex:1 0 100%;display:flex;align-items:center;gap:8px;min-width:0;height:44px;border-radius:10px;border:1.5px solid rgba(255,255,255,.4);background:rgba(0,0,0,.24);color:#fff;padding:0 12px;text-align:left;cursor:pointer}
 .vo-ab[hidden]{display:none}
 .vo-ab b{flex:1;font-size:16px}
-.vo-ab span{flex:none;color:#9fd0e2;font-size:14.5px;font-weight:700}
-.vo-ab.ohne b{font-weight:500;color:#b9c6d0;font-size:15px}
+.vo-ab span{flex:none;color:#cfeaf4;font-size:14.5px;font-weight:700}
+.vo-ab.ohne b{font-weight:500;color:#d5e8ef;font-size:15px}
 main{max-width:640px;margin:0 auto;padding:10px 14px 8px}
 .lab{display:block;font-size:12px;font-weight:800;letter-spacing:.05em;color:var(--sp-muted);text-transform:uppercase;margin:11px 0 6px}
 .feld{width:100%;height:52px;border:1.5px solid #9fb0bc;border-radius:var(--sp-radius-k);background:#fff;padding:0 14px;font-size:17px;color:var(--sp-text)}
@@ -248,7 +257,7 @@ textarea.feld{height:52px;min-height:52px;padding:13px 14px;resize:none;line-hei
 </head>
 <body>
 <header class="vo-kopf">
-  <div class="titel"><b>FotoKit Vor Ort</b><small id="pille">Noch keine Fotos</small></div>
+  <div class="titel"><small id="pille">Noch keine Fotos</small></div>
   <button type="button" id="projekt" class="vo-nr" aria-haspopup="dialog">Projekt</button>
   <button type="button" class="vo-zip" id="zipAuf" disabled>ZIP ↗</button>
   <button type="button" class="vo-ab" id="abAuf" aria-haspopup="dialog" hidden><b id="abT"></b><span id="abA"></span></button>
@@ -383,6 +392,7 @@ textarea.feld{height:52px;min-height:52px;padding:13px 14px;resize:none;line-hei
   <div class="blatt-inhalt">
     <ol>
       <li>Oben <b>Projekt</b> antippen und die Nummer eintippen (z. B. 26.0123). Jedes Projekt hat seine <b>eigene Fotoliste</b>. Beim nächsten Ortstermin genauso: die andere Nummer eintippen oder antippen. Die Fotos vom ersten Termin bleiben, wo sie sind.</li>
+      <li><b>Asbestproben?</b> Oben auf <b>Asbest</b> tippen, zurück mit <b>Fotos</b>. Beides bleibt getrennt gespeichert. Ist drüben ein anderes Projekt offen, fragt die App nach.</li>
       <li>Unten <b>📷 Foto</b> antippen und fotografieren.</li>
       <li><b>Was ist zu sehen?</b> Ein Wort antippen (Decke, Wand, Detail …) – fertig. Mehr dazu ins Feld tippen oder diktieren. „↺“ holt eine frühere Beschreibung.</li>
       <li>Der <b>Raum</b> bleibt, bis er gewechselt wird: „ändern“ antippen, Geschoss und Raum wählen. Er gilt dann auch für die nächsten Fotos.</li>
@@ -422,7 +432,7 @@ textarea.feld{height:52px;min-height:52px;padding:13px 14px;resize:none;line-hei
    Ab 1.2.0 (Wunsch Dr. S 21.12.2026) hat jedes Projekt seine eigene Liste:
      localStorage „fotokit-vorort:<uid>“ = { nr, uid, zaehler, fotos, gesichert }   (je Projekt)
      localStorage „fotokit-vorort“       = { fassung: 2, aktiv: <uid> }              (bis 1.1.0 stand hier die einzige Liste; laden() übernimmt sie) */
-const VO_VERSION = '1.5.3';
+const VO_VERSION = '1.6.0';
 const SPEICHER = 'fotokit-vorort';
 const GESCHOSSE = ['KG', 'EG', '1. OG', '2. OG', '3. OG', '4. OG', '5. OG', '6. OG', '7. OG', 'DG', 'außen'];
 const RAEUME = ['Flur', 'Treppenhaus', 'Küche', 'Bad', 'Wohnen', 'Schlafen', 'Heizung', 'Technik', 'Dachboden'];
@@ -1401,6 +1411,84 @@ async function verwaisteAufnehmen(){
   fehlerZeigen(`${n === 1 ? '1 Foto war' : n + ' Fotos waren'} noch auf dem Handy, aber nicht in der Liste – ${n === 1 ? 'es steht' : 'sie stehen'} wieder drin (${[...wo].join(', ')}). Beschreibung bitte prüfen.${voll ? ' Der Speicher des Handys ist voll: Bitte jetzt oben „ZIP ↗“ sichern und Platz schaffen.' : ''}`);
 }
 verwaisteAufnehmen().catch(() => {});
+</script>
+<!-- VORORT-WECHSEL – Umschalter „Fotos | Asbest“ (Wunsch Dr. S 22.12.2026). Dieser Block steht gleich in AsbestKit/index.html und FotoKit/vorort.html:
+     hier ändern heißt dort mitändern. Beide Apps bleiben eigene Seiten mit eigenem Speicher. Gemeinsam ist nur localStorage „spektron-vorort“
+     = { app: zuletzt benutzte App, nr: Projekt-Nr. beim Umschalten (nur bis zur Ankunft), nein: Nummern-Paar, für das „Nein“ gewählt wurde }. -->
+<style>
+.sw{flex:1 0 100%;display:grid;grid-template-columns:1fr 1fr;gap:4px;background:rgba(0,0,0,.28);border-radius:12px;padding:4px}
+.sw a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:9px;color:#fff;font-size:17px;font-weight:700;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.sw a svg{width:21px;height:21px;flex:none}
+.sw a[aria-current]{background:#fff;color:var(--sw);cursor:default}
+.sw a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.sw-frage{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border:2px solid var(--sw);border-radius:12px;background:var(--sw-hell);padding:12px 14px;margin:2px 0 12px;font-size:15.5px;line-height:1.4}
+.sw-frage span{flex:1 1 100%}
+.sw-frage button{flex:1;min-height:46px;border-radius:10px;border:1.5px solid var(--sw);background:none;color:inherit;font:inherit;font-weight:700;cursor:pointer;padding:4px 10px}
+.sw-frage button.ja{background:var(--sw);color:#fff}
+@media print{.sw,.sw-frage{display:none!important}}
+</style>
+<script>
+/* app = { ich: 'fotos'|'asbest', kopf: Kopfband, frageIn: Element, nr(): offene Projekt-Nr., hinweis(nr): Satz zur Liste hier, oeffnen(nr), laeuft(): speichert gerade ein Foto } */
+function vorortWechsel(app){
+  const KEY = 'spektron-vorort', ICH = app.ich, ANDERE = ICH === 'fotos' ? 'asbest' : 'fotos';
+  const APPS = {
+    fotos: { name: 'Fotos', url: '/Bildumbenenner/vorort.html', sw: '/Bildumbenenner/sw.js', opt: { scope: '/Bildumbenenner/', updateViaCache: 'none' },
+      bild: '<path d="M4 7.5h3.5L9 5h6l1.5 2.5H20a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8.5a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/>' },
+    asbest: { name: 'Asbest', url: '/asbestkit/', sw: '/asbestkit/sw.js', opt: { scope: '/asbestkit/' },
+      bild: '<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3M7.5 15h9"/>' } };
+  if (!location.pathname.startsWith(APPS[ICH].opt.scope)) return;   // als Datei oder unter anderer Adresse geöffnet: die andere App liegt dann nicht daneben
+  const lies = () => { try{ return JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e){ return {}; } };
+  const merke = o => { try{ localStorage.setItem(KEY, JSON.stringify(Object.assign(lies(), o))); }catch(e){} };
+  const merkeTab = (k, v) => { try{ sessionStorage.setItem(k, v); }catch(e){} };
+  const nrOk = s => /^\d{2}\.\d{2,6}$/.test(s);
+  const nav = document.createElement('nav'); nav.className = 'sw'; nav.setAttribute('aria-label', 'App wechseln');
+  nav.innerHTML = ['fotos', 'asbest'].map(a => `<a data-app="${a}" href="${APPS[a].url}"${a === ICH ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${APPS[a].bild}</svg>${APPS[a].name}</a>`).join('');
+  app.kopf.prepend(nav);
+  let unterwegs = false;
+  nav.addEventListener('click', e => {
+    const a = e.target.closest('a'); if (!a) return; e.preventDefault(); if (a.dataset.app === ICH || unterwegs) return;
+    unterwegs = true;
+    (function los(rest){
+      if (app.laeuft() && rest){ setTimeout(los, 150, rest - 1); return; }   // erst das Foto fertig speichern (höchstens 15 s warten)
+      const nr = app.nr(); merke({ nr: nrOk(nr) ? nr : '' });
+      merkeTab('sw-y-' + ICH, scrollY); merkeTab('sw-da', '1');
+      location.replace(a.href);   // replace: „Zurück“ springt nicht zwischen den Apps hin und her
+    })(100);
+  });
+  /* Ankunft. „Zuletzt benutzt“ setzt jede App erst selbst, wenn sie wirklich läuft – aus einer kaputten Seite käme man sonst nicht mehr heraus. */
+  const da = lies(), nr = String(da.nr || ''), hier = app.nr(), paar = [nr, hier].sort().join('|');
+  merke({ app: ICH, nr: '' }); merkeTab('sw-da', '1');
+  let y = 0; try{ y = +sessionStorage.getItem('sw-y-' + ICH) || 0; sessionStorage.removeItem('sw-y-' + ICH); }catch(e){}
+  const rollen = w => { try{ history.scrollRestoration = w; }catch(e){} };
+  const anStelle = () => { if (y) requestAnimationFrame(() => scrollTo(0, y)); };
+  if (nrOk(nr) && nr !== hier && da.nein !== paar){   // nach „Nein“ erst bei einem anderen Projekt wieder fragen
+    const d = document.createElement('div'), t = document.createElement('span'), titel = document.createElement('b');
+    d.className = 'sw-frage'; d.setAttribute('role', 'group'); d.setAttribute('aria-label', 'Gleiches Projekt?');
+    titel.textContent = 'Gleiches Projekt?';
+    t.append(titel, document.createElement('br'), `${ICH === 'fotos' ? 'Bei Asbest' : 'Bei den Fotos'} ist ${nr} offen. ${app.hinweis(nr)}`); d.append(t);
+    const knopf = (text, cls, tun) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.className = cls; b.onclick = () => { d.remove(); rollen('auto'); tun(); }; d.append(b); };
+    knopf(`Ja, ${nr}`, 'ja', () => { merke({ nein: '' }); app.oeffnen(nr); });
+    knopf(hier ? `Nein, ${hier}` : 'Nein', 'nein', () => { merke({ nein: paar }); anStelle(); });
+    app.frageIn.prepend(d);
+    /* Die Frage steht oben, darum nicht an die alte Stelle rollen. Ohne beides hielte der Browser den alten Inhalt fest (oder stellte beim Neuladen
+       die alte Stelle wieder her), und die Frage läge hinter dem Kopfband. */
+    rollen('manual'); scrollTo(0, 0); requestAnimationFrame(() => scrollTo(0, 0));
+  } else anStelle();
+  /* die andere App gleich mit für offline vorbereiten – sonst ginge der erste Wechsel im Keller nicht */
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register(APPS[ANDERE].sw, APPS[ANDERE].opt).catch(() => {});
+}
+</script>
+<!-- /VORORT-WECHSEL -->
+<script>
+vorortWechsel({
+  ich: 'fotos', kopf: document.querySelector('.vo-kopf'), frageIn: $('start'), nr: () => nrNorm(V.nr), laeuft: () => NIMMT_AUF > 0,
+  hinweis(nr){
+    const n = V.fotos.length, da = listeZuNr(nr);
+    if (nrOk(V.nr)) return `Hier ist es ${nrNorm(V.nr)}${n ? ` (${fotosWort(n)}, ${n === 1 ? 'bleibt' : 'bleiben'} gespeichert)` : ''}.`;
+    return n ? `Hier: ${fotosWort(n)} ohne Projekt-Nr. Mit „Ja“ ${n === 1 ? 'kommt es' : 'kommen sie'} ${da ? 'dort dazu' : 'zu diesem Projekt'}.` : '';
+  },
+  oeffnen(nr){ if (V.fotos.length && !nrOk(V.nr)) nummerSetzen(nr); else projektOeffnen(nr); },
+});
 </script>
 </body>
 </html>

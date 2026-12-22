@@ -2,11 +2,15 @@
 
 Projektfotos beschreiben, sortieren und umbenennen – und daraus eine Bilddokumentation als PDF (oder ein ZIP für eine KI) erstellen.
 
-**App öffnen:** https://kaspersebastian83-dot.github.io/Bildumbenenner/ · aktuelle Version **2.14.3** (Änderungen in der App unter der Versionsnummer) · Schritt für Schritt im [Handbuch](https://kaspersebastian83-dot.github.io/aidkit/#app-fotokit)
+**App öffnen:** https://kaspersebastian83-dot.github.io/Bildumbenenner/ · aktuelle Version **2.15.0** (Änderungen in der App unter der Versionsnummer) · Schritt für Schritt im [Handbuch](https://kaspersebastian83-dot.github.io/aidkit/#app-fotokit)
 
 Schritt ② der Büro-App-Suite **Spektron** (Projektzentrale, LabelKit, FotoKit, PlanKit, BelegKit, SpesenKit; Übersicht im [README der Projektzentrale](https://github.com/kaspersebastian83-dot/Projektzentrale#readme)).
 
 Die Webadresse, die Projektdatei `_Bildumbenenner.json` und die gespeicherten Einstellungen behalten den alten Namen – so funktionieren bestehende Projekte, Lesezeichen und installierte Apps weiter. Die aktuelle Version steht oben links in der blauen Kopfzeile (Klick darauf: Änderungen, Problem melden). Daneben öffnet „? Kurzanleitung“ (oder F1) die Kurzanleitung – auch zum Ausdrucken.
+
+## Neu in 2.15.0 · 22.12.2026 – Umschalter „Fotos | Asbest“ (FotoKit Vor Ort 1.6.0)
+
+Wunsch Dr. S (22.12.2026): FotoKit Vor Ort und AsbestKit an einem Ort, aber getrennt. Der Umschalter im Kopf wechselt zwischen `vorort.html` und `/asbestkit/` (AsbestKit ab 1.26.0, derselbe Block `VORORT-WECHSEL` in beiden Dateien). Jede App behält ihren Speicher. Gemeinsam ist nur `spektron-vorort` (zuletzt benutzte App, Projekt-Nr. beim Umschalten). Bei verschiedenen Projekten kommt die Frage „Gleiches Projekt?“, nichts wird still übernommen. Das Symbol auf dem Startbildschirm öffnet die zuletzt benutzte App. `scope` im Manifest ist jetzt `/`, sonst zeigt die installierte App nach dem Wechsel eine Adressleiste. Nebenwirkung: Auf Android können Links auf andere Spektron-Apps im Fenster dieser App aufgehen. Am iPhone das Symbol neu anlegen (vorher ZIP sichern, jedes Symbol hat seinen eigenen Speicher). Test: `tests/umschalter-browser.cjs`.
 
 ## Neu in 2.14.3 · 22.12.2026 – Android: ZIP speichern statt teilen (FotoKit Vor Ort 1.5.3)
 

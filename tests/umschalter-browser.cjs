@@ -1,0 +1,125 @@
+// Umschalter „Fotos | Asbest“ zwischen FotoKit Vor Ort und AsbestKit (Wunsch Dr. S 22.12.2026). Diese Datei liegt gleich in beiden Repos.
+// node tests/umschalter-browser.cjs [chromium|firefox|webkit]   SHOTS=<Ordner> legt Bilder ab.   (nur erfundene Werte – die Repos sind öffentlich)
+// Liegt das andere Repo daneben (../asbestkit, ../bildumbenenner oder Umgebungsvariable ASBESTKIT / FOTOKIT), laufen beide echten Apps, sonst steht für die andere eine leere Seite.
+const assert = require('node:assert/strict');
+const fs = require('node:fs'), http = require('node:http'), os = require('node:os'), path = require('node:path');
+const playwright = require('playwright');
+const name = process.argv[2] || 'chromium', HIER = path.join(__dirname, '..');
+const finde = (datei, env, ...namen) => [HIER, env, ...namen.map(n => path.join(HIER, '..', n))].find(d => d && fs.existsSync(path.join(d, datei)) && (datei === 'vorort.html' || !fs.existsSync(path.join(d, 'vorort.html'))));
+const FOTOS = finde('vorort.html', process.env.FOTOKIT, 'bildumbenenner', 'Bildumbenenner'), ASBEST = finde('index.html', process.env.ASBESTKIT, 'asbestkit');
+const TYP = {html: 'text/html; charset=utf-8', js: 'text/javascript', webmanifest: 'application/manifest+json', png: 'image/png', svg: 'image/svg+xml'};
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+const VK = 'asbestkit-vorort-v1', SK = 'spektron-vorort';
+let KAPUTT = '';
+const starte = () => new Promise(ok => {
+  const s = http.createServer((q, r) => {
+    const p = decodeURIComponent(q.url.split('?')[0]), m = p.match(/^\/(Bildumbenenner|asbestkit)\/(.*)$/), dir = m && (m[1] === 'asbestkit' ? ASBEST : FOTOS);
+    if (!m || (KAPUTT && p.startsWith(KAPUTT))) { r.writeHead(p === '/leer' ? 200 : 404, {'content-type': TYP.html}); return r.end(p === '/leer' ? '<h1>leer</h1>' : '<h1>404</h1>'); }
+    if (!dir) { r.writeHead(/\.js$/.test(p) ? 404 : 200, {'content-type': TYP.html}); return r.end('<h1 id="ersatz">andere App</h1>'); }
+    const f = path.join(dir, m[2] || 'index.html'); if (!f.startsWith(dir) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); }
+    r.writeHead(200, {'content-type': TYP[f.split('.').pop()] || 'application/octet-stream', 'cache-control': 'no-store'}); r.end(fs.readFileSync(f));
+  });
+  s.listen(0, '127.0.0.1', () => ok(s));
+});
+const HANDY = {viewport: {width: 390, height: 844}, hasTouch: true, isMobile: name !== 'firefox', deviceScaleFactor: process.env.SHOTS ? 2 : 1};
+const bild = (p, n) => process.env.SHOTS ? p.screenshot({path: path.join(process.env.SHOTS, n + '.png')}) : null;
+const errors = [], hoere = p => { p.on('pageerror', e => errors.push(e.message)); return p; };
+const sw = (p, app) => p.locator(`.sw a[data-app="${app}"]`);
+const da = {fotos: p => p.locator('#kameraKnopf').waitFor(), asbest: p => p.locator('#voneu button').first().waitFor()};
+const zu = async (p, app) => { await sw(p, app).click(); await p.waitForURL(app === 'fotos' ? '**/Bildumbenenner/vorort.html' : '**/asbestkit/'); await da[app](p); };
+const frage = p => p.locator('.sw-frage');
+/* die Frage liegt ganz im Bild und nicht hinter dem festen Kopfband */
+const sichtbar = async p => { await p.waitForTimeout(150); const [f, k, h] = await p.evaluate(() => [document.querySelector('.sw-frage').getBoundingClientRect(), document.querySelector('header').getBoundingClientRect(), innerHeight].map(r => r.top === undefined ? r : {top: r.top, bottom: r.bottom})); assert.ok(f.top >= k.bottom - 1 && f.bottom <= h, `Frage verdeckt: ${JSON.stringify([f, k])}`); };
+const nichts = async p => { await p.waitForTimeout(150); assert.equal(await frage(p).count(), 0, 'keine Frage erwartet'); };
+const merk = p => p.evaluate(k => JSON.parse(localStorage.getItem(k)), SK);
+const fotoDazu = async p => { await p.locator('#kamera').setInputFiles({name: 'a.png', mimeType: 'image/png', buffer: PNG}); await p.locator('#blatt').waitFor(); await p.keyboard.press('Escape'); await p.locator('#blatt').waitFor({state: 'hidden'}).catch(() => {}); };
+
+/* FotoKit Vor Ort allein: Kopf, Frage, Start über das Symbol */
+async function fotosAllein(browser, U) {
+  const c = await browser.newContext({...HANDY, serviceWorkers: 'block'}), p = hoere(await c.newPage()), F = U + '/Bildumbenenner/vorort.html';
+  const mit = async o => { await p.goto(U + '/leer'); await p.evaluate(([k, o]) => { sessionStorage.clear(); localStorage.setItem(k, JSON.stringify(o)); }, [SK, o]); await p.goto(F); await da.fotos(p); };
+  await p.goto(F); await da.fotos(p);
+  assert.equal(await sw(p, 'fotos').getAttribute('aria-current'), 'page'); assert.equal(await sw(p, 'asbest').getAttribute('aria-current'), null);
+  assert.equal(await p.locator('.vo-kopf').evaluate(e => getComputedStyle(e).backgroundColor), 'rgb(31, 101, 128)');
+  for (const a of ['fotos', 'asbest']) { const b = await sw(p, a).boundingBox(); assert.ok(b.height >= 44 && b.width >= 150, 'Antippfläche ' + a); }
+  assert.ok(await p.evaluate(() => document.documentElement.scrollWidth) <= 390); await nichts(p); assert.equal((await merk(p)).app, 'fotos');
+  // Fotos ohne Nummer + „Ja“: sie gehören zu diesem Projekt
+  await fotoDazu(p); await mit({app: 'asbest', nr: '99.9001'});
+  assert.match(await frage(p).textContent(), /Gleiches Projekt\?Bei Asbest ist 99\.9001 offen\. Hier: 1 Foto ohne Projekt-Nr\. Mit „Ja“ kommt es zu diesem Projekt\./);
+  await frage(p).locator('.ja').click(); assert.equal(await p.locator('#projekt').textContent(), '99.9001'); assert.equal(await p.locator('.zeile').count(), 1);
+  await mit({app: 'asbest', nr: '99.9001'}); await nichts(p);
+  // anderes Projekt: „Nein“ wird für dieses Paar gemerkt, „Ja“ öffnet eine eigene Liste
+  await mit({app: 'asbest', nr: '99.9002'}); assert.match(await frage(p).textContent(), /Hier ist es 99\.9001 \(1 Foto, bleibt gespeichert\)\./); await sichtbar(p); await bild(p, 'frage-fotos');
+  await frage(p).locator('.nein').click(); assert.equal(await p.locator('#projekt').textContent(), '99.9001');
+  await mit({...await merk(p), app: 'asbest', nr: '99.9002'}); await nichts(p);
+  await mit({app: 'asbest', nr: '99.9002'}); await frage(p).locator('.ja').click(); assert.equal(await p.locator('#projekt').textContent(), '99.9002'); assert.equal(await p.locator('.zeile').count(), 0);
+  // die Frage kommt nur beim Umschalten, nicht bei jedem Öffnen; Text ohne gültige Nummer wird nicht angeboten
+  await mit({app: 'asbest', nr: ''}); await nichts(p); await mit({app: 'asbest', nr: 'Musterweg'}); await nichts(p);
+  await c.close();
+  // Symbol auf dem Startbildschirm: zuletzt benutzte App, einmal je Start; im Browser-Tab und mit ?nr= bleibt es bei den Fotos
+  const c2 = await browser.newContext({...HANDY, serviceWorkers: 'block'});
+  await c2.addInitScript(() => { if (sessionStorage.getItem('alsApp')) Object.defineProperty(navigator, 'standalone', {value: true}); });
+  const q = await c2.newPage(), start = async (o, app, adr) => { await q.goto(U + '/leer'); await q.evaluate(([k, o, app]) => { sessionStorage.clear(); if (app) sessionStorage.setItem('alsApp', '1'); if (o) localStorage.setItem(k, JSON.stringify(o)); }, [SK, o, app]); await q.goto(adr || F).catch(() => {}); await q.waitForTimeout(400); return new URL(q.url()).pathname; };
+  assert.equal(await start({app: 'asbest'}, true), '/asbestkit/'); assert.equal(await start({app: 'asbest'}, false), '/Bildumbenenner/vorort.html');
+  assert.equal(await start({app: 'fotos'}, true), '/Bildumbenenner/vorort.html'); assert.equal(await start({app: 'asbest'}, true, F + '?nr=99.9001'), '/Bildumbenenner/vorort.html');
+  KAPUTT = '/asbestkit/'; assert.equal(await start({app: 'asbest'}, true), '/asbestkit/'); assert.equal(await start(null, true), '/Bildumbenenner/vorort.html', 'AsbestKit kaputt: nächster Start wieder bei den Fotos'); KAPUTT = '';
+  await c2.close();
+}
+
+/* beide echten Apps, offline */
+async function beide(U, server) {
+  const prof = fs.mkdtempSync(path.join(os.tmpdir(), 'sw-')), offline = name === 'chromium';
+  const c = await playwright[name].launchPersistentContext(prof, HANDY), p = hoere(c.pages()[0] || await c.newPage());
+  try {
+    await p.goto(U + '/Bildumbenenner/vorort.html'); await da.fotos(p);
+    if (offline) {   // nur die Foto-App war je offen; danach Netz weg
+      await p.waitForFunction(async () => !!(await caches.match('/asbestkit/index.html')) && !!(await caches.match('/Bildumbenenner/vorort.html')) && (await navigator.serviceWorker.getRegistrations()).filter(r => r.active).length === 2);
+      await c.setOffline(true); server.closeAllConnections(); await new Promise(r => server.close(r));
+    }
+    await p.evaluate(() => projektOeffnen('99.9001')); await fotoDazu(p); await bild(p, 'fotos');
+    // leere Asbest-Liste: Projekt anbieten, nicht still übernehmen
+    await zu(p, 'asbest'); assert.equal(await p.locator('#vonr').inputValue(), ''); assert.match(await frage(p).textContent(), /Bei den Fotos ist 99\.9001 offen\./);
+    assert.equal(await p.locator('.band').evaluate(e => getComputedStyle(e).backgroundColor), 'rgb(179, 71, 11)');
+    await frage(p).locator('.ja').click(); assert.equal(await p.locator('#vonr').inputValue(), '99.9001');
+    await p.locator('#voneu button').first().click(); await p.locator('input[data-foto="galerie"]').setInputFiles({name: 'b.png', mimeType: 'image/png', buffer: PNG});
+    await p.waitForFunction(k => (JSON.parse(localStorage.getItem(k)).e[0].fotos || []).length === 1, VK); await p.keyboard.press('Escape'); await bild(p, 'asbest');
+    // gleiches Projekt: keine Frage, Daten getrennt
+    await zu(p, 'fotos'); await nichts(p); assert.equal(await p.locator('.zeile').count(), 1);
+    // anderes Projekt bei den Fotos → Frage in Asbest; „Nein“ gilt in beide Richtungen
+    await p.evaluate(() => projektOeffnen('99.9002')); await zu(p, 'asbest');
+    assert.match(await frage(p).textContent(), /Bei den Fotos ist 99\.9002 offen\. Hier ist es 99\.9001 \(1 Einheit, 1 Foto, bleibt gespeichert\)\./); await sichtbar(p); await bild(p, 'frage-asbest');
+    await p.evaluate(k => localStorage.setItem(k, JSON.stringify({app: 'fotos', nr: '99.9002'})), SK); await p.evaluate(() => scrollTo(0, 300)); await p.reload(); await da.asbest(p); await sichtbar(p);
+    await frage(p).locator('.nein').click(); await zu(p, 'fotos'); await nichts(p); await zu(p, 'asbest'); await nichts(p); assert.equal(await p.locator('.vz').count(), 1);
+    // „Ja“ → eigene Liste; zurück zu 99.9001 → Einheit und Foto wieder da
+    await zu(p, 'fotos'); await p.evaluate(() => projektOeffnen('99.9003')); await zu(p, 'asbest');
+    await Promise.all([p.waitForEvent('load'), frage(p).locator('.ja').click()]); await da.asbest(p); await nichts(p);
+    assert.equal(await p.locator('#vonr').inputValue(), '99.9003'); assert.equal(await p.locator('.vz').count(), 0); assert.match(await p.locator('#voprojekte summary').textContent(), /Andere Projekte \(1\)/);
+    await zu(p, 'fotos'); await p.evaluate(() => projektOeffnen('99.9001')); await zu(p, 'asbest');
+    await Promise.all([p.waitForEvent('load'), frage(p).locator('.ja').click()]); await da.asbest(p); assert.equal(await p.locator('.vz').count(), 1);
+    await p.locator('.vz-auf').click(); await p.waitForFunction(() => { const i = document.querySelector('img[data-fkey]'); return i && i.src.startsWith('blob:'); }); await p.keyboard.press('Escape');
+    // Einheiten ohne Nummer bekommen sie mit „Ja“
+    await p.locator('#voprojekte summary').click(); await Promise.all([p.waitForEvent('load'), p.locator('#voneuprojekt').click()]); await da.asbest(p);
+    await p.locator('#voneu button').first().click(); await p.keyboard.press('Escape'); await zu(p, 'fotos'); await nichts(p); await p.evaluate(() => projektOeffnen('99.9004')); await zu(p, 'asbest');
+    assert.match(await frage(p).textContent(), /Hier: 1 Einheit ohne Projekt-Nr\. Mit „Ja“ gilt dafür diese Nummer\./); await frage(p).locator('.ja').click();
+    assert.equal(await p.locator('#vonr').inputValue(), '99.9004'); assert.equal(await p.locator('.vz').count(), 1); assert.equal(await p.locator('#vofremd').isVisible(), false);
+    // Reiter und Stelle bleiben; „Zurück“ sammelt keine Wechsel
+    await p.locator('#tabbtn-cl').click(); await p.locator('#tab-cl .typen button').first().click(); await p.evaluate(() => scrollTo(0, 400));
+    const h = await p.evaluate(() => history.length); await zu(p, 'fotos'); await sw(p, 'asbest').click(); await p.waitForURL('**/asbestkit/'); await p.locator('#tab-cl').waitFor();
+    await p.waitForFunction(() => scrollY === 400); assert.equal(await p.evaluate(() => history.length), h);
+    // Umschalten, während das Foto noch gespeichert wird: es wird gewartet, nicht abgebrochen
+    await p.evaluate(() => scrollTo(0, 0)); await zu(p, 'fotos'); const n = await p.locator('.zeile').count();
+    await p.evaluate(() => { NIMMT_AUF++; setTimeout(() => { NIMMT_AUF--; }, 700); }); await sw(p, 'asbest').click(); await p.waitForTimeout(300); assert.match(p.url(), /vorort\.html/); await p.waitForURL('**/asbestkit/');
+    await p.locator('#tabbtn-vorort').click(); await zu(p, 'fotos'); assert.equal(await p.locator('.zeile').count(), n);
+  } finally { await c.close(); fs.rmSync(prof, {recursive: true, force: true}); }
+}
+
+(async () => {
+  const server = await starte(), U = `http://localhost:${server.address().port}`, browser = await playwright[name].launch();
+  try {
+    assert.equal(JSON.parse(fs.readFileSync(path.join(HIER, HIER === FOTOS ? 'vorort.webmanifest' : 'manifest.webmanifest'), 'utf8')).scope, '/', 'ohne gemeinsamen Bereich zeigt die App nach dem Wechsel eine Adressleiste');
+    if (FOTOS) await fotosAllein(browser, U);
+    if (FOTOS && ASBEST) await beide(U, server);
+    assert.deepEqual(errors, []);
+    console.log(`umschalter-browser (${name}): OK – ${FOTOS && ASBEST ? 'beide Apps' : 'nur diese App, die andere liegt nicht daneben'}`);
+  } finally { await browser.close(); server.closeAllConnections(); server.close(); }
+})().catch(e => { console.error(e); process.exit(1); });
