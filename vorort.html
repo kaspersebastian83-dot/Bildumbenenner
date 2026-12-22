@@ -58,6 +58,7 @@ html,body{margin:0}
 body{min-height:100vh;padding-bottom:calc(104px + env(safe-area-inset-bottom));font-size:16px;-webkit-text-size-adjust:100%}
 button,input,textarea{font:inherit}
 .vo-kopf{background:#17222c;color:#fff;padding:calc(10px + env(safe-area-inset-top)) 12px 10px 14px;display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:4}
+.vo-kopf{flex-wrap:wrap}
 .vo-kopf .titel{flex:1;min-width:0}
 .vo-kopf b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vo-kopf small{display:block;color:#b9c6d0;font-size:12.5px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -70,6 +71,11 @@ button,input,textarea{font:inherit}
 .vo-zip:disabled{opacity:.45;cursor:not-allowed}
 .vo-zip.offen{background:var(--sp-pille);color:#17222c}
 .vo-zip.gruen{background:#cfe9d9;color:#14532d}
+.vo-ab{flex:1 0 100%;display:flex;align-items:center;gap:8px;min-width:0;height:44px;border-radius:10px;border:1.5px solid #4a5d6c;background:#24323e;color:#fff;padding:0 12px;text-align:left;cursor:pointer}
+.vo-ab[hidden]{display:none}
+.vo-ab b{flex:1;font-size:16px}
+.vo-ab span{flex:none;color:#9fd0e2;font-size:14.5px;font-weight:700}
+.vo-ab.ohne b{font-weight:500;color:#b9c6d0;font-size:15px}
 main{max-width:640px;margin:0 auto;padding:10px 14px 8px}
 .lab{display:block;font-size:12px;font-weight:800;letter-spacing:.05em;color:var(--sp-muted);text-transform:uppercase;margin:11px 0 6px}
 .feld{width:100%;height:52px;border:1.5px solid #9fb0bc;border-radius:var(--sp-radius-k);background:#fff;padding:0 14px;font-size:17px;color:var(--sp-text)}
@@ -123,6 +129,9 @@ textarea.feld{height:52px;min-height:52px;padding:13px 14px;resize:none;line-hei
 .vo-f[aria-pressed="true"]{background:#17222c;color:#fff;border-color:#17222c}
 .vo-f.gelb{background:#fff6d6;border-color:var(--sp-pille);color:#7a5b00}
 .vo-f.gelb[aria-pressed="true"]{background:#7a5b00;border-color:#7a5b00;color:#fff}
+.abk{display:flex;align-items:baseline;gap:8px;font-size:18px;font-weight:800;color:#17222c;border-bottom:2px solid #17222c;margin:20px 0 0;padding:0 2px 4px}
+.abk span{margin-left:auto;font-size:13.5px;font-weight:600;color:var(--sp-muted);flex:none}
+.abk + .raumk{margin-top:9px}
 .raumk{display:flex;font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--sp-muted);margin:14px 2px 6px}
 .raumk span{margin-left:auto;font-weight:600;text-transform:none;letter-spacing:0}
 .zeile{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:#fff;border:1.5px solid var(--sp-line);border-radius:12px;padding:8px;margin-bottom:8px;cursor:pointer;color:var(--sp-text)}
@@ -184,6 +193,11 @@ textarea.feld{height:52px;min-height:52px;padding:13px 14px;resize:none;line-hei
 .mark .blatt-fuss .sp-knopf:disabled{opacity:.4}
 .mark .vo-ok{flex:1;width:auto;height:68px;margin:0;border-radius:16px;font-size:21px}
 @media (orientation:landscape) and (max-height:500px){ .gesten svg,.gesten span{display:none} .mark .blatt-fuss{padding-top:6px;padding-bottom:6px} .mark .blatt-fuss button{height:48px!important} }
+.labz{display:flex;align-items:center;gap:10px}
+.labz .lab{flex:none}
+.f-ab{margin:4px 0 2px auto;min-width:0;max-width:78%;height:40px;border:0;background:none;color:#1f6580;font-size:15px;font-weight:700;padding:0 2px 0 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.f-ab[hidden]{display:none}
+.f-ab.ohne{color:#7a5b00}
 .raumz{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#e8f3f7;border:1.5px solid var(--sp-app);border-radius:12px;padding:0 8px 0 14px;min-height:56px;color:#1f6580;cursor:pointer}
 .raumz .t{flex:1;min-width:0}
 .raumz b{display:block;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -232,6 +246,7 @@ textarea.feld{height:52px;min-height:52px;padding:13px 14px;resize:none;line-hei
   <div class="titel"><b>FotoKit Vor Ort</b><small id="pille">Noch keine Fotos</small></div>
   <button type="button" id="projekt" class="vo-nr" aria-haspopup="dialog">Projekt</button>
   <button type="button" class="vo-zip" id="zipAuf" disabled>ZIP ↗</button>
+  <button type="button" class="vo-ab" id="abAuf" aria-haspopup="dialog" hidden><b id="abT"></b><span id="abA"></span></button>
 </header>
 
 <main id="start">
@@ -272,7 +287,7 @@ textarea.feld{height:52px;min-height:52px;padding:13px 14px;resize:none;line-hei
       <button type="button" class="pf rechts" id="nach" aria-label="Nächstes Foto in der Liste">›</button>
       <button type="button" class="stift" id="markAuf" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2"><ellipse cx="12" cy="12" rx="9.5" ry="8"/></svg><span id="markT">Markieren</span></button>
     </div>
-    <span class="lab">Raum</span>
+    <div class="labz"><span class="lab">Raum</span><button type="button" class="f-ab" id="fAbAuf" aria-haspopup="dialog" hidden></button></div>
     <button type="button" class="raumz" id="raumAuf"><span class="t"><b id="raumT">Raum wählen</b><small id="raumU"></small></span><span class="a" id="raumA">ändern</span></button>
     <span class="lab">Was ist zu sehen?</span>
     <div class="chips" id="was"></div>
@@ -312,6 +327,20 @@ textarea.feld{height:52px;min-height:52px;padding:13px 14px;resize:none;line-hei
   <button type="button" class="vo-ok" id="raumOk">Übernehmen</button>
 </section>
 
+<!-- Abschnitt wechseln (Blatt von unten), z. B. Wohnung: gilt für alle folgenden Fotos; aus einem Foto heraus nur für dieses -->
+<div class="vo-grau" id="abGrau" hidden></div>
+<section class="vo-sheet" id="abBlatt" hidden role="dialog" aria-modal="true" aria-labelledby="abBT">
+  <div class="griff"></div>
+  <h3 id="abBT">Abschnitt</h3>
+  <p class="hin" id="abErkl"></p>
+  <div id="abDaBox"><span class="lab">In diesem Projekt</span><div class="chips" id="abDa"></div></div>
+  <span class="lab">Neu</span>
+  <div class="chips" id="abNeu"></div>
+  <input id="fAb" class="feld" type="text" maxlength="60" autocomplete="off" aria-label="Abschnitt frei eintippen" placeholder="oder eintippen, z. B. Whg. 1 EG links" enterkeyhint="done">
+  <button type="button" class="vo-ok" id="abOk">Übernehmen</button>
+  <button type="button" class="vo-link2" id="abUm" hidden></button>
+</section>
+
 <!-- Projekt wählen (Blatt von unten): jedes Projekt hat seine eigene Fotoliste -->
 <div class="vo-grau" id="projektGrau" hidden></div>
 <section class="vo-sheet" id="projektBlatt" hidden role="dialog" aria-modal="true" aria-labelledby="projektBT">
@@ -337,7 +366,7 @@ textarea.feld{height:52px;min-height:52px;padding:13px 14px;resize:none;line-hei
     <p class="hin">Im Teilen-Menü <b>OneDrive</b> wählen und den Projektordner aussuchen (iPhone: „In Dateien sichern“ › OneDrive).</p>
     <button type="button" class="gross weiss" id="laden" disabled>⬇ Nur auf dem Handy speichern</button>
     <p class="hin" id="sichernMeldung" role="status"></p>
-    <div class="box">Am PC: FotoKit › <b>„Mehr …“ › „Fotos vom Handy einlesen …“</b> und diese ZIP-Datei wählen. Die Fotos kommen in einen eigenen Unterordner in „Fotos“, Beschreibung und Probe-Nr. stehen schon dabei.</div>
+    <div class="box">Am PC: FotoKit › <b>„Mehr …“ › „Fotos vom Handy einlesen …“</b> und diese ZIP-Datei wählen. Die Fotos kommen in einen eigenen Unterordner in „Fotos“, Abschnitt, Beschreibung und Probe-Nr. stehen schon dabei.</div>
     <button type="button" class="loeschen" id="leeren">Projekt vom Handy löschen …</button>
   </div>
 </section>
@@ -351,10 +380,11 @@ textarea.feld{height:52px;min-height:52px;padding:13px 14px;resize:none;line-hei
       <li>Unten <b>📷 Foto</b> antippen und fotografieren.</li>
       <li><b>Was ist zu sehen?</b> Ein Wort antippen (Decke, Wand, Detail …) – fertig. Mehr dazu ins Feld tippen oder diktieren. „↺“ holt eine frühere Beschreibung.</li>
       <li>Der <b>Raum</b> bleibt, bis er gewechselt wird: „ändern“ antippen, Geschoss und Raum wählen. Er gilt dann auch für die nächsten Fotos.</li>
+      <li><b>Mehrere Wohnungen?</b> Auf der Startseite oben <b>Abschnitt</b> antippen und z. B. „Whg. 1“ wählen oder „Whg. 1 EG links“ eintippen. Er gilt für alle folgenden Fotos, bis du wechselst. Die Liste ist danach geordnet, und in FotoKit steht er bei „Raum / Abschnitt“. Ohne Wohnungen einfach weglassen.</li>
       <li><b>Probe</b> nur, wenn es eine gibt: die nächste Nummer antippen.</li>
       <li><b>Markieren</b> nur, wenn es nötig ist: Foto antippen, dann mit dem Finger <b>tippen</b> (Kreis), <b>ziehen</b> (Pfeil) oder eine Stelle <b>umfahren</b> (Oval), „Fertig“. „Letzte weg“ nimmt die letzte Markierung zurück. Das Original bleibt unverändert; am PC lässt sich die Markierung ausblenden.</li>
       <li><b>📷 Nächstes Foto</b> – so weiter durch das Objekt. Gelb in der Liste = noch ohne Beschreibung.</li>
-      <li><b>Vor der Abfahrt</b> oben <b>ZIP ↗</b> antippen: <b>„Alles dabei?“</b> zeigt, was fehlen könnte – Räume ohne Übersichtsfoto, Lücken bei den Probe-Nummern, Fotos ohne Beschreibung oder Raum. Ein Tipp führt zur Stelle, „Fertig“ wieder zurück. Sichern geht immer trotzdem.</li>
+      <li><b>Vor der Abfahrt</b> oben <b>ZIP ↗</b> antippen: <b>„Alles dabei?“</b> zeigt, was fehlen könnte – Räume ohne Übersichtsfoto (je Wohnung), Lücken bei den Probe-Nummern, Fotos ohne Beschreibung, Raum oder Abschnitt. Ein Tipp führt zur Stelle, „Fertig“ wieder zurück. Sichern geht immer trotzdem.</li>
       <li>Dort <b>„In OneDrive sichern“</b>: Die ZIP enthält alle Fotos in Originalgröße und die Beschreibungen.</li>
       <li>Am PC in <b>FotoKit</b>: „Mehr …“ › „Fotos vom Handy einlesen …“ und die ZIP wählen.</li>
       <li>Erst wenn die Fotos in FotoKit angekommen sind: <b>Projekt vom Handy löschen</b> (unter „ZIP ↗“).</li>
@@ -379,14 +409,14 @@ textarea.feld{height:52px;min-height:52px;padding:13px 14px;resize:none;line-hei
    alles als eine ZIP sichern (OneDrive), am PC in FotoKit „Fotos vom Handy einlesen …“.
    Austauschformat „fotokit-handy“ Fassung 1 (fotokit-handy.json in der ZIP) – wird es geändert, FotoKit (index.html, HANDY_*) mit anpassen:
      { app, art: "fotokit-handy", fassung: 1, version, projektNr, kennung, erstellt,
-       fotos: [{ datei: "Fotos/<Name>", nr, raum, beschreibung, probe, aufgenommen, markierung }] }
+       fotos: [{ datei: "Fotos/<Name>", nr, abschnitt, raum, beschreibung, probe, aufgenommen, markierung }] }
      markierung (ab 1.3.0, siehe MARKIERUNG v1): Liste der Kreise/Pfeile, leer = keine. Das Foto selbst bleibt unverändert. Ältere FotoKit überlesen das Feld.
    Fotos in Originalgröße (Entscheidung Dr. S 18.12.2026), ungepackt in der ZIP. Ablage bis zum Sichern nur auf diesem Gerät:
    Listen in localStorage, Fotos in IndexedDB „fotokit-vorort“.
    Ab 1.2.0 (Wunsch Dr. S 21.12.2026) hat jedes Projekt seine eigene Liste:
      localStorage „fotokit-vorort:<uid>“ = { nr, uid, zaehler, fotos, gesichert }   (je Projekt)
      localStorage „fotokit-vorort“       = { fassung: 2, aktiv: <uid> }              (bis 1.1.0 stand hier die einzige Liste; laden() übernimmt sie) */
-const VO_VERSION = '1.4.1';
+const VO_VERSION = '1.5.0';
 const SPEICHER = 'fotokit-vorort';
 const GESCHOSSE = ['KG', 'EG', '1. OG', '2. OG', '3. OG', 'DG', 'außen'];
 const RAEUME = ['Flur', 'Treppenhaus', 'Küche', 'Bad', 'Wohnen', 'Schlafen', 'Heizung', 'Technik', 'Dachboden'];
@@ -463,9 +493,10 @@ function nrNorm(s){ return String(s || '').trim().replace(/,/g, '.').replace(/\s
 function nrOk(s){ return /^\d{2}\.\d{2,6}$/.test(nrNorm(s)); } // wie PROJ_RE in index.html und projektNr() in spektron-ordner.js
 /* „offen“ = ohne Beschreibung. Der Raum zählt dafür nicht mehr: er wird ab 1.1.0 vom Foto davor übernommen. */
 const beschrieben = f => !!String(f.beschreibung || '').trim();
+const abVon = f => String(f.abschnitt || '').trim(), abKey = a => String(a || '').normalize('NFC').toLocaleLowerCase('de');
 const markiert = f => Array.isArray(f.markierung) && f.markierung.length > 0;
-/* Stand für „gesichert“: was in die ZIP geht (Nr. und Fotos mit Text). Markierung nur, wenn es eine gibt – sonst gälten vor 1.3.0 gesicherte Listen als ungesichert */
-const stand = (P = V) => JSON.stringify([nrNorm(P.nr), P.fotos.map(f => [f.nr, f.raum || '', f.beschreibung || '', f.probe || '', ...(markiert(f) ? [f.markierung] : [])])]);
+/* Stand für „gesichert“: was in die ZIP geht (Nr. und Fotos mit Text). Markierung und Abschnitt nur, wenn es sie gibt – sonst gälten vorher gesicherte Listen als ungesichert */
+const stand = (P = V) => JSON.stringify([nrNorm(P.nr), P.fotos.map(f => [f.nr, f.raum || '', f.beschreibung || '', f.probe || '', ...(markiert(f) ? [f.markierung] : []), ...(abVon(f) ? ['§' + abVon(f)] : [])])]);
 const ungesichert = P => P.fotos.length > 0 && P.gesichert !== stand(P);
 
 /* ---------- Fotos (IndexedDB) ---------- */
@@ -517,7 +548,8 @@ async function fotosAufnehmen(files, raumErben){
   if (files.length < alle.length) fehlerZeigen(`${alle.length - files.length === 1 ? 'Eine Datei ist' : (alle.length - files.length) + ' Dateien sind'} kein Foto, das FotoKit lesen kann (JPG, PNG, HEIC, WebP, GIF, BMP, TIFF) – nicht übernommen.`);
   if (!files.length) return null;
   uid();
-  const neu = [];
+  /* Abschnitt: der oben gewählte; aus „Alles dabei?“ der des gezeigten Fotos */
+  const neu = [], abschnitt = PRUEF && V.fotos[AKT] ? abVon(V.fotos[AKT]) : abVon(V);
   for (const f of files){
     const nr = ++V.zaehler, zeit = new Date(f.lastModified && Math.abs(Date.now() - f.lastModified) < 864e5 * 3650 ? f.lastModified : Date.now());
     const klein = await vorschau(f);
@@ -525,14 +557,14 @@ async function fotosAufnehmen(files, raumErben){
       await tx('readwrite', s => s.add({ key: V.uid + '#' + nr, uid: V.uid, projekt: V.nr, nr, typ: typVon(f), blob: f, klein, zeit: zeit.toISOString() }));
     }catch(e){ V.zaehler--; fehlerZeigen(`Foto ${neu.length ? neu.length + 1 + ' ' : ''}konnte nicht gespeichert werden – ist der Speicher des Handys voll? Bitte Platz schaffen und das Foto noch einmal aufnehmen.`); break; }
     const davor = V.fotos[PRUEF && AKT >= 0 ? AKT : V.fotos.length - 1];   // aus „Alles dabei?“: der Raum des gezeigten Fotos, sonst der zuletzt fotografierte
-    const e = { nr, typ: typVon(f), aufgenommen: zeit.toISOString(), dazu: new Date().toISOString(), raum: raumErben && davor ? String(davor.raum || '').trim() : '', beschreibung: '', probe: '' };
+    const e = { nr, typ: typVon(f), aufgenommen: zeit.toISOString(), dazu: new Date().toISOString(), raum: raumErben && davor && abKey(abVon(davor)) === abKey(abschnitt) ? String(davor.raum || '').trim() : '', beschreibung: '', probe: '', ...(abschnitt ? { abschnitt } : {}) };   // neue Wohnung: Raum neu wählen
     V.fotos.push(e); neu.push(e); sichere();
   }
   zeichne();
   return neu[0] || null;
 }
 
-/* ---------- Liste: nach Raum gruppiert, Neuestes oben ---------- */
+/* ---------- Liste: nach Abschnitt und Raum gruppiert, Neuestes oben ---------- */
 let FILTER = 'alle';   // alle | offen | probe – nur für die Anzeige, wird nicht gespeichert
 function zeichne(){
   const n = V.fotos.length, offen = V.fotos.filter(f => !beschrieben(f)).length, mitProbe = V.fotos.filter(f => String(f.probe || '').trim()).length, gesichert = n && V.gesichert === stand();
@@ -543,15 +575,21 @@ function zeichne(){
   if (offen) fKnopf('offen', `Offen ${offen}`, 'gelb');
   if (mitProbe) fKnopf('probe', `Mit Probe ${mitProbe}`);
   const L = $('liste'); L.textContent = '';
-  const gruppen = new Map();   // Raum → Fotos, in der Reihenfolge „zuletzt fotografiert zuerst“
+  const abschnitte = new Map(), mitAb = V.fotos.some(abVon);   // Abschnitt → Raum → Fotos, in der Reihenfolge „zuletzt fotografiert zuerst“
   for (let i = n - 1; i >= 0; i--){
     const f = V.fotos[i];
     if ((FILTER === 'offen' && beschrieben(f)) || (FILTER === 'probe' && !String(f.probe || '').trim())) continue;
-    const r = String(f.raum || '').trim();
-    if (!gruppen.has(r)) gruppen.set(r, []);
-    gruppen.get(r).push(i);
+    const r = String(f.raum || '').trim(), a = abKey(abVon(f));
+    if (!abschnitte.has(a)) abschnitte.set(a, { name: abVon(f), n: 0, gruppen: new Map() });
+    const A = abschnitte.get(a); A.n++;
+    if (!A.gruppen.has(r)) A.gruppen.set(r, []);
+    A.gruppen.get(r).push(i);
   }
-  for (const [raum, idx] of gruppen){
+  for (const A of abschnitte.values()) for (const [raum, idx] of A.gruppen){
+    if (mitAb && idx === A.gruppen.values().next().value){
+      const a = document.createElement('div'); a.className = 'abk'; a.textContent = A.name || 'Ohne Abschnitt';
+      const z = document.createElement('span'); z.textContent = fotosWort(A.n); a.append(z); L.append(a);
+    }
     const k = document.createElement('div'); k.className = 'raumk'; k.textContent = raum || 'Ohne Raum';
     const z = document.createElement('span'); z.textContent = `${idx.length} Foto${idx.length === 1 ? '' : 's'}`; k.append(z); L.append(k);
     for (const i of idx){
@@ -575,7 +613,7 @@ function zeichne(){
   zip.classList.toggle('offen', !!n && !gesichert); zip.classList.toggle('gruen', !!gesichert);
   $('listeHin').textContent = n && !gesichert ? 'Noch nicht gesichert: Die Fotos liegen nur auf diesem Handy. Oben „ZIP ↗“ sichert sie.' : 'Die Fotos bleiben nur auf diesem Handy, bis sie als ZIP gesichert sind.';
   $('listeHin').className = 'hin' + (n && !gesichert ? ' gelb' : '');
-  nrHinweis(); schutzZeichnen();
+  nrHinweis(); abZeile(); schutzZeichnen();
 }
 function nrHinweis(){
   const ok = nrOk(V.nr), k = $('projekt');
@@ -601,7 +639,7 @@ function nummerSetzen(nr){   // die offene Liste bekommt diese Nummer; gibt es d
   const ziel = listeZuNr(nr);
   if (!ziel || ziel === V){ uid(); V.nr = nr; ZIP = null; sichere(); zeichne(); return; }
   const quelle = V;
-  const neu = Object.assign({}, ziel, { fotos: ziel.fotos.slice() });
+  const neu = Object.assign({}, ziel, { fotos: ziel.fotos.slice(), abschnitt: abVon(quelle) || abVon(ziel) });
   quelle.fotos.forEach(f => neu.fotos.push(Object.assign({}, f, { k: fKey(f, quelle), nr: ++neu.zaehler })));
   if (!schreibe(neu)) return;   // Meldung steht schon da, beide Listen bleiben, wie sie sind
   entferne(quelle.uid);
@@ -817,7 +855,9 @@ function probenZeichnen(){
 }
 function raumZeile(){
   const f = V.fotos[AKT]; if (!f) return;
-  const r = String(f.raum || '').trim(), davor = AKT > 0 ? String(V.fotos[AKT - 1].raum || '').trim() : '';
+  const vorher = V.fotos[AKT - 1], r = String(f.raum || '').trim(), davor = vorher && abKey(abVon(vorher)) === abKey(abVon(f)) ? String(vorher.raum || '').trim() : '';
+  const a = abVon(f), A = $('fAbAuf'); A.hidden = !a && !abVon(V) && !V.fotos.some(abVon);   // ohne Wohnungen bleibt die Zeile weg
+  A.textContent = a || 'Abschnitt wählen'; A.classList.toggle('ohne', !a); A.setAttribute('aria-label', a ? `Abschnitt ${a} ändern` : 'Abschnitt wählen');
   $('raumAuf').classList.toggle('ohne', !r);
   $('raumT').textContent = r || 'Raum wählen';
   $('raumU').textContent = r && r === davor ? 'wie beim Foto davor' : '';
@@ -1027,6 +1067,68 @@ $('raumGrau').onclick = raumZu;
 $('fRaum').addEventListener('input', () => { const f = V.fotos[AKT]; if (!f) return; f.raum = $('fRaum').value.replace(/\s+/g, ' ').trim(); sichere(); raumChips(); raumZeile(); });
 $('fRaum').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); e.target.blur(); raumZu(); } });
 
+/* ---------- Abschnitt, z. B. Wohnung (Wunsch Dr. S 22.12.2026) ----------
+   V.abschnitt = der gewählte, gilt für alle folgenden Fotos; jedes Foto trägt seinen eigenen. In FotoKit wird daraus „Raum / Abschnitt“ (it.sec). */
+let AB_FOTO = null;   // Foto, dessen Abschnitt geändert wird; null = der für die folgenden Fotos
+const abJetzt = () => abVon(AB_FOTO || V), abSauber = t => String(t || '').replace(/\s+/g, ' ').trim();
+function abListe(){   // Abschnitte dieses Projekts, zuletzt benutzte zuerst: { name, n }
+  const m = new Map();
+  for (let i = V.fotos.length - 1; i >= 0; i--){ const a = abVon(V.fotos[i]), k = abKey(a); if (!a) continue; if (!m.has(k)) m.set(k, { name: a, n: 0 }); m.get(k).n++; }
+  if (abVon(V) && !m.has(abKey(abVon(V)))) m.set(abKey(abVon(V)), { name: abVon(V), n: 0 });
+  return [...m.values()];
+}
+function abVorschlaege(da){   // die nächsten freien Wohnungen und die üblichen Bereiche
+  const nr = new Set(da.map(a => /^(?:Whg\.?|Wohnung)\s*(\d{1,3})(?!\d)/i.exec(a.name)).filter(Boolean).map(m => +m[1])), whg = [];
+  for (let i = 1; whg.length < 3; i++) if (!nr.has(i)) whg.push(`Whg. ${i}`);
+  return whg.concat(AB_ORTE.filter(o => !da.some(a => abKey(a.name) === abKey(o))));
+}
+function abZeile(){
+  const a = abVon(V), k = $('abAuf'); k.hidden = !nrOk(V.nr) && !V.fotos.length;
+  k.classList.toggle('ohne', !a); $('abT').textContent = a || 'Abschnitt, z. B. Wohnung'; $('abA').textContent = a ? 'wechseln' : 'wählen';
+  k.setAttribute('aria-label', a ? `Abschnitt ${a} – wechseln` : 'Abschnitt wählen, z. B. Wohnung');
+}
+function abSetzen(name){
+  name = abSauber(name); const da = abListe().find(a => abKey(a.name) === abKey(name)); if (da) name = da.name;   // „whg. 1“ = „Whg. 1“
+  if (AB_FOTO){
+    const letztes = AB_FOTO === V.fotos[V.fotos.length - 1];
+    if (name) AB_FOTO.abschnitt = name; else delete AB_FOTO.abschnitt;
+    if (letztes && !PRUEF) V.abschnitt = name;   // wie beim Raum: vom neuesten Foto an gilt er weiter
+  } else { uid(); V.abschnitt = name; }
+  sichere(); abZu();
+}
+function abUmbenennen(name){   // Tippfehler oder Lage ergänzen: alle Fotos dieses Abschnitts
+  const alt = abKey(abJetzt()); V.fotos.forEach(f => { if (abKey(abVon(f)) === alt) f.abschnitt = name; }); if (abKey(abVon(V)) === alt) V.abschnitt = name;
+  sichere(); abZu();
+}
+function abKnoepfe(){
+  const t = abSauber($('fAb').value), jetzt = abJetzt(), da = abListe(), hier = da.find(a => abKey(a.name) === abKey(jetzt));
+  $('abOk').textContent = t ? `„${t}“ übernehmen` : 'Ohne Abschnitt weiter';
+  const um = !!hier && hier.n > 0 && !!t && t !== jetzt && !da.some(a => a !== hier && abKey(a.name) === abKey(t));
+  $('abUm').hidden = !um; if (um){ $('abUm').textContent = `Nur umbenennen: „${jetzt}“ heißt jetzt „${t}“ (${fotosWort(hier.n)})`; $('abUm').onclick = () => abUmbenennen(t); }
+}
+function abAuf(foto){
+  if (NIMMT_AUF) return;
+  AB_FOTO = foto || null; const jetzt = abJetzt(), da = abListe(), D = $('abDa'), N = $('abNeu');
+  $('abErkl').textContent = !AB_FOTO ? 'Zum Beispiel eine Wohnung. Gilt für alle folgenden Fotos, bis du wechselst.'
+    : AB_FOTO === V.fotos[V.fotos.length - 1] && !PRUEF ? 'Gilt für dieses und alle folgenden Fotos.' : 'Gilt nur für dieses Foto.';
+  $('abDaBox').hidden = !da.length; D.textContent = ''; N.textContent = '';
+  da.forEach(a => D.append(chip(a.n ? `${a.name} · ${a.n}` : a.name, abKey(a.name) === abKey(jetzt), () => abSetzen(a.name))));
+  if (da.length) D.append(chip('ohne Abschnitt', !jetzt, () => abSetzen('')));
+  abVorschlaege(da).forEach(a => N.append(chip(a, false, () => abSetzen(a))));
+  $('fAb').value = jetzt; abKnoepfe();
+  $('abGrau').hidden = false; $('abBlatt').hidden = false; $('abBlatt').scrollTop = 0; document.body.style.overflow = 'hidden';
+}
+function abZu(){
+  AB_FOTO = null; $('fAb').blur(); $('abGrau').hidden = true; $('abBlatt').hidden = true;
+  if (AKT >= 0) raumZeile(); else { document.body.style.overflow = ''; zeichne(); }
+}
+$('abAuf').onclick = () => abAuf();
+$('fAbAuf').onclick = () => { if (V.fotos[AKT]) abAuf(V.fotos[AKT]); };
+$('abGrau').onclick = abZu;
+$('abOk').onclick = () => abSetzen($('fAb').value);
+$('fAb').addEventListener('input', abKnoepfe);
+$('fAb').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); abSetzen($('fAb').value); } });
+
 /* ---------- ZIP ---------- */
 const z2 = n => String(n).padStart(2, '0');
 const nrDatei = () => (nrNorm(V.nr).replace(/[^\w.\-]+/g, '_') || 'Projekt');
@@ -1079,11 +1181,11 @@ async function zipBlob(eintraege, fortschritt){
 }
 function austausch(namen){
   return { app: 'FotoKit Vor Ort', art: 'fotokit-handy', fassung: 1, version: VO_VERSION, projektNr: nrNorm(V.nr), kennung: kennung(), erstellt: new Date().toISOString(),
-    fotos: V.fotos.map((f, i) => ({ datei: 'Fotos/' + namen[i], nr: f.nr, raum: f.raum || '', beschreibung: f.beschreibung || '', probe: f.probe || '', aufgenommen: f.aufgenommen, markierung: markiert(f) ? f.markierung : [] })) };
+    fotos: V.fotos.map((f, i) => ({ datei: 'Fotos/' + namen[i], nr: f.nr, abschnitt: abVon(f), raum: f.raum || '', beschreibung: f.beschreibung || '', probe: f.probe || '', aufgenommen: f.aufgenommen, markierung: markiert(f) ? f.markierung : [] })) };
 }
 function listeText(namen){
   const L = [`FotoKit Vor Ort ${VO_VERSION} – Projekt ${nrNorm(V.nr)} – ${V.fotos.length} Fotos – erstellt ${new Date().toLocaleString('de-DE')}`, ''];
-  V.fotos.forEach((f, i) => L.push(`${z2(i + 1)}  ${namen[i]}\n    ${[f.raum, f.beschreibung].filter(Boolean).join(', ') || '(ohne Beschreibung)'}${f.probe ? '  · Probe ' + f.probe : ''}${markiert(f) ? '  · markiert' : ''}`));
+  V.fotos.forEach((f, i) => L.push(`${z2(i + 1)}  ${namen[i]}\n    ${abVon(f) ? `[${abVon(f)}] ` : ''}${[f.raum, f.beschreibung].filter(Boolean).join(', ') || '(ohne Beschreibung)'}${f.probe ? '  · Probe ' + f.probe : ''}${markiert(f) ? '  · markiert' : ''}`));
   return L.join('\r\n') + '\r\n';
 }
 async function zipBauen(){
@@ -1117,6 +1219,7 @@ function probenAus(text){
   }
   return out;
 }
+const AB_ORTE = ['Treppenhaus', 'Keller', 'Außen', 'Dachboden'];   // Abschnitte, die selbst schon ein Ort sind: dort braucht es keinen Raum
 /** → Hinweise in der Reihenfolge der Anzeige: { art, text, klein, fotos (Stellen; das erste wird geöffnet), blaettern, nummer } */
 function dabeiPruefen(fotos){
   const out = [], sauber = s => String(s || '').normalize('NFC').replace(/\s+/g, ' ').trim(), wort = n => `${n} Foto${n === 1 ? '' : 's'}`;
@@ -1135,15 +1238,17 @@ function dabeiPruefen(fotos){
     out.push({ art: 'probe', text: `${eine ? 'Probe' : 'Proben'} ${namen.slice(0, 4).join(', ')}${namen.length > 4 ? ' …' : ''} ${eine ? 'fehlt' : 'fehlen'}`,
       klein: luecken.length === 1 ? `zwischen ${nr(e.von.b, e.von)} und ${nr(e.zu.a, e.zu)}` : `in der Reihe ${nr(l[0].a, l[0])} bis ${nr(bis.b, bis)}`, fotos: [e.von.f], nummer: nr(e.a, e.von) });
   }
-  // Räume ohne Übersichtsfoto
+  // Räume ohne Übersichtsfoto, je Abschnitt (Küche in Whg. 1 und in Whg. 2 zählen getrennt)
+  const ort = f => { const a = sauber(f.abschnitt); return AB_ORTE.some(o => (a + ' ').toLocaleLowerCase('de').startsWith(o.toLocaleLowerCase('de') + ' ')); };
   const raeume = new Map();
-  for (const f of fotos){ const r = sauber(f.raum), k = r.toLocaleLowerCase('de'); if (!k) continue; if (!raeume.has(k)) raeume.set(k, { r, l: [] }); raeume.get(k).l.push(f); }
+  for (const f of fotos){ const a = sauber(f.abschnitt), w = sauber(f.raum), r = [a, w].filter(Boolean).join(', '), k = JSON.stringify([a, w]).toLocaleLowerCase('de'); if (!w && !ort(f)) continue; if (!raeume.has(k)) raeume.set(k, { r, l: [] }); raeume.get(k).l.push(f); }
   for (const { r, l } of raeume.values()) if (!l.some(f => /übersicht|gesamtansicht/i.test(sauber(f.beschreibung))))
-    out.push({ art: 'raum', text: `${r}: kein Übersichtsfoto`, klein: `${wort(l.length)} in diesem Raum`, fotos: l.slice().reverse(), blaettern: r });
-  // Fotos ohne Beschreibung bzw. ohne Raum
-  for (const [feld, was] of [['beschreibung', 'Beschreibung'], ['raum', 'Raum']]){
-    const l = fotos.filter(f => !sauber(f[feld]));
-    if (l.length) out.push({ art: feld === 'raum' ? 'ohneRaum' : 'ohneText', text: `${wort(l.length)} noch ohne ${was}`, klein: stellen(l), fotos: l, blaettern: `ohne ${was}` });
+    out.push({ art: 'raum', text: `${r}: kein Übersichtsfoto`, klein: `${wort(l.length)} ${sauber(l[0].raum) ? 'in diesem Raum' : 'in diesem Abschnitt'}`, fotos: l.slice().reverse(), blaettern: r });
+  // Fotos ohne Beschreibung bzw. ohne Raum; ohne Abschnitt nur, wenn es in diesem Projekt welche gibt
+  const mitAb = fotos.some(f => sauber(f.abschnitt));
+  for (const [feld, was, art] of [['beschreibung', 'Beschreibung', 'ohneText'], ['raum', 'Raum', 'ohneRaum'], ...(mitAb ? [['abschnitt', 'Abschnitt', 'ohneAbschnitt']] : [])]){
+    const l = fotos.filter(f => !sauber(f[feld]) && !(feld === 'raum' && ort(f)));
+    if (l.length) out.push({ art, text: `${wort(l.length)} noch ohne ${was}`, klein: stellen(l), fotos: l, blaettern: `ohne ${was}` });
   }
   return out;
 }
@@ -1244,7 +1349,7 @@ $('leeren').onclick = async () => {
 /* ---------- Hilfe, Start ---------- */
 $('hilfeAuf').onclick = () => { $('hilfe').hidden = false; };
 $('hilfeZu').onclick = () => { $('hilfe').hidden = true; };
-document.addEventListener('keydown', e => { if (e.key === 'Escape'){ if (!$('kamHilfe').hidden) kamHilfe(false); else if (!$('hilfe').hidden) $('hilfe').hidden = true; else if (!$('sichern').hidden) sichernZu(); else if (!$('projektBlatt').hidden) projektZu(); else if (!$('raumBlatt').hidden) raumZu(); else if (!$('mark').hidden) markZu(); else if (!$('blatt').hidden) blattZu(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape'){ if (!$('kamHilfe').hidden) kamHilfe(false); else if (!$('hilfe').hidden) $('hilfe').hidden = true; else if (!$('sichern').hidden) sichernZu(); else if (!$('projektBlatt').hidden) projektZu(); else if (!$('abBlatt').hidden) abZu(); else if (!$('raumBlatt').hidden) raumZu(); else if (!$('mark').hidden) markZu(); else if (!$('blatt').hidden) blattZu(); } });
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});   /* Fotos nicht vom Browser wegräumen lassen */
 if (startNr) projektOeffnen(startNr);
 zeichne();
