@@ -218,7 +218,7 @@ const shot = async (page, name) => { if (SHOTS) { await page.waitForTimeout(250)
   assert.deepEqual(await h.locator('#liste .raumk').evaluateAll(l => l.map(x => x.firstChild.textContent)), ['Ohne Raum', 'EG Küche', 'KG Heizung']);
   assert.deepEqual(await h.locator('#liste .zeile').evaluateAll(l => l.map(z => [z.dataset.nr, z.querySelector('b').textContent, z.querySelector('small').textContent, z.querySelector('.pr') ? z.querySelector('.pr').textContent : ''])),
     [['3', 'Beschreibung fehlt', 'Antippen zum Ergänzen', ''], ['2', 'Wandputz', '', 'P1'], ['1', 'Decke', 'verrußt über dem Kessel', '']]);
-  assert.deepEqual(await h.locator('#filter .vo-f').allTextContents(), ['Alle 3', 'Offen 1', 'Mit Probe 1']);
+  assert.deepEqual(await h.locator('#filter .vo-f').allTextContents(), ['Alle 3', 'Offen 1', 'Mit Probe 1', '☑ Mehrere']);
   assert.equal(await h.locator('#zipAuf').evaluate(b => b.classList.contains('offen')), true);
   assert.equal(await h.evaluate(() => { const k = document.getElementById('kameraKnopf').getBoundingClientRect(); return k.bottom > innerHeight - 40 && k.height >= 60 && k.width > innerWidth * .6; }), true, 'Kamera groß in der Fußleiste');
   await shot(h, 'vorort-1-liste.png');

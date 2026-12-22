@@ -2,11 +2,17 @@
 
 Projektfotos beschreiben, sortieren und umbenennen – und daraus eine Bilddokumentation als PDF (oder ein ZIP für eine KI) erstellen.
 
-**App öffnen:** https://kaspersebastian83-dot.github.io/Bildumbenenner/ · aktuelle Version **2.15.0** (Änderungen in der App unter der Versionsnummer) · Schritt für Schritt im [Handbuch](https://kaspersebastian83-dot.github.io/aidkit/#app-fotokit)
+**App öffnen:** https://kaspersebastian83-dot.github.io/Bildumbenenner/ · aktuelle Version **2.16.0** (Änderungen in der App unter der Versionsnummer) · Schritt für Schritt im [Handbuch](https://kaspersebastian83-dot.github.io/aidkit/#app-fotokit)
 
 Schritt ② der Büro-App-Suite **Spektron** (Projektzentrale, LabelKit, FotoKit, PlanKit, BelegKit, SpesenKit; Übersicht im [README der Projektzentrale](https://github.com/kaspersebastian83-dot/Projektzentrale#readme)).
 
 Die Webadresse, die Projektdatei `_Bildumbenenner.json` und die gespeicherten Einstellungen behalten den alten Namen – so funktionieren bestehende Projekte, Lesezeichen und installierte Apps weiter. Die aktuelle Version steht oben links in der blauen Kopfzeile (Klick darauf: Änderungen, Problem melden). Daneben öffnet „? Kurzanleitung“ (oder F1) die Kurzanleitung – auch zum Ausdrucken.
+
+## Neu in 2.16.0 · 22.12.2026 – Mehrere Fotos auf einmal beschreiben, Raum beim Umschalten (FotoKit Vor Ort 1.7.0)
+
+- **Mehrere Fotos zusammen beschreiben:** erst alles fotografieren, dann „☑ Mehrere“ über der Liste antippen, Fotos ankreuzen (oder „alle“ neben dem Raum) und Raum und Text einmal eingeben. Der Raum ersetzt den bisherigen, der Text kommt zu einer vorhandenen Beschreibung dazu, leer Gelassenes ändert nichts. „Rückgängig“ stellt alles wieder her.
+- **Raum mitnehmen:** Beim Umschalten zwischen „Fotos“ und „Asbest“ schlägt die andere App den Raum vor, in dem zuletzt gearbeitet wurde. Nur im selben Projekt, höchstens 12 Stunden alt, eingetragen erst nach Antippen. Braucht AsbestKit ab 1.27.0.
+- Austauschformat unverändert.
 
 ## Neu in 2.15.0 · 22.12.2026 – Umschalter „Fotos | Asbest“ (FotoKit Vor Ort 1.6.0)
 
