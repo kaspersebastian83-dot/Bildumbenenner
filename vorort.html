@@ -941,7 +941,9 @@ function lupeZeigen(q){
 })();
 
 $('fertig').onclick = blattZu;
-$('naechstes').addEventListener('change', async e => { const f = await fotosDazu(e.target.files, true); e.target.value = ''; if (f) blattAuf(V.fotos.indexOf(f)); });
+$('naechstes').addEventListener('change', async e => { const f = await fotosDazu(e.target.files, true); e.target.value = ''; if (!f) return;
+  if (PRUEF && PRUEF.blaettern) PRUEF.fotos.splice(PRUEF.fotos.indexOf(V.fotos[AKT]) + 1, 0, f);   // gehört zu den gemeinten Fotos: ‹ › bleibt dort
+  blattAuf(V.fotos.indexOf(f)); });
 let loeschZeit = 0;
 function loeschFrage(an){ const b = $('loeschen'); clearTimeout(loeschZeit); b.classList.toggle('frage', an); b.textContent = an ? 'Löschen?' : '🗑'; b.dataset.frage = an ? '1' : ''; if (an) loeschZeit = setTimeout(() => loeschFrage(false), 5000); }
 $('loeschen').onclick = async () => {
@@ -949,8 +951,10 @@ $('loeschen').onclick = async () => {
   const f = V.fotos[AKT]; if (!f) return;
   try{ await tx('readwrite', s => s.delete(fKey(f))); }catch(e){}
   urlsFrei(fKey(f));
-  V.fotos.splice(AKT, 1); sichere();
-  if (V.fotos.length) blattAuf(Math.min(AKT, V.fotos.length - 1)); else blattZu();
+  const l = pruefListe(), k = l.indexOf(f), weiter = l[k + 1] || l[k - 1];   // aus „Alles dabei?“: beim nächsten gemeinten Foto weiter, sonst zurück zum Sichern
+  V.fotos.splice(V.fotos.indexOf(f), 1); sichere();
+  const ziel = PRUEF ? V.fotos.indexOf(weiter) : Math.min(AKT, V.fotos.length - 1);
+  if (ziel >= 0) blattAuf(ziel); else blattZu();
   zeichne();
 };
 

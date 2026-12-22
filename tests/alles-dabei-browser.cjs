@@ -65,15 +65,28 @@ let browser, server;
   assert.equal(await h.locator('#blattU').textContent(), 'ohne Beschreibung: 1 von 2'); await h.locator('#was .chip', { hasText: 'Decke' }).tap();
   await h.locator('#nach').tap(); assert.equal(await h.locator('#blattT').textContent(), 'Foto 8'); await h.locator('#was .chip', { hasText: 'Wand' }).tap();
   await h.locator('#fertig').tap(); await h.locator('#sichern').waitFor(); assert.deepEqual(await zeilen(), ['1 Foto noch ohne Raum']);
-  // letztes gelöscht statt ergänzt → zurück über „Fertig“, alles dabei
+  // letztes gelöscht statt ergänzt → gleich zurück, alles dabei
   await h.locator('#dabei button', { hasText: 'Raum' }).tap(); assert.equal(await h.locator('#blattT').textContent(), 'Foto 8');
   await h.locator('#loeschen').tap(); await h.locator('#loeschen').tap(); await h.waitForFunction(() => V.fotos.length === 8);
-  await h.locator('#fertig').tap(); await h.locator('#sichern').waitFor();
+  await h.locator('#sichern').waitFor();
   assert.equal(await titel(), '✓ Alles dabei'); assert.deepEqual(await zeilen(), []); assert.equal(await h.locator('#dabei').evaluate(e => e.classList.contains('gut')), true);
   await shot('3-alles-da.png');
   // danach ist alles wie sonst: Liste → Foto → Fertig → Liste, normales Blättern
   await h.locator('#sichernZu').tap(); await h.locator('#liste .zeile').first().tap(); assert.match(await h.locator('#blattU').textContent(), /^99\.9001 · \d von 8 · /);
   await h.locator('#fertig').tap(); assert.equal(await h.locator('#sichern').isVisible(), false);
+
+  // Löschen bleibt bei den gemeinten Fotos: nächstes, sonst voriges, sonst zurück zum Sichern; ein neues Foto gehört dazu
+  await setze([['EG Küche', 'Übersicht', ''], ['EG Küche', '', ''], ['EG Küche', 'Decke', ''], ['EG Küche', '', ''], ['EG Küche', 'Wand', ''], ['EG Küche', 'Tür', ''], ['EG Küche', 'Boden', ''], ['EG Küche', 'Detail', '']]);
+  const loesche = async n => { await h.locator('#loeschen').tap(); await h.locator('#loeschen').tap(); await h.waitForFunction(n => V.fotos.length === n, n); };
+  await h.locator('#zipAuf').tap(); await h.locator('#dabei button', { hasText: '2 Fotos noch ohne Beschreibung' }).tap(); assert.equal(await h.locator('#blattT').textContent(), 'Foto 2');
+  await loesche(7); await h.waitForFunction(() => document.getElementById('blattT').textContent === 'Foto 3');
+  assert.equal(await h.locator('#blattU').textContent(), 'ohne Beschreibung: 1 von 1', 'nicht das vollständige Foto dazwischen'); assert.equal(await h.locator('#nach').isDisabled(), true);
+  await h.setInputFiles('#naechstes', datei); await h.waitForFunction(() => V.fotos.length === 8 && document.getElementById('blattT').textContent === 'Foto 8');
+  assert.equal(await h.locator('#blattU').textContent(), 'ohne Beschreibung: 2 von 2'); assert.equal(await h.locator('#nach').isDisabled(), true);
+  await loesche(7); await h.waitForFunction(() => document.getElementById('blattT').textContent === 'Foto 3');
+  await loesche(6); await h.locator('#sichern').waitFor({ timeout: 5000 }); assert.equal(await h.locator('#blatt').isVisible(), false); assert.equal(await titel(), '✓ Alles dabei');
+  await h.locator('#sichernZu').tap();
+  await h.setInputFiles('#galerie', [datei, datei]); await h.waitForFunction(() => V.fotos.length === 8 && !document.getElementById('blatt').hidden); await h.locator('#fertig').tap();
 
   // viele Räume: zwei gezeigt, der Rest auf Antippen
   await setze(['EG Küche', 'EG Flur', 'EG Bad', 'OG Bad', 'KG Keller'].map((r, i) => [r, 'Decke', `P${i * 2 + 1}`]).concat([['EG WC', 'Übersicht', ''], ['EG WC', '', ''], ['', 'Wand', '']]));
