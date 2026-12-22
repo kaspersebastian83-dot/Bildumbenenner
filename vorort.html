@@ -1429,7 +1429,8 @@ verwaisteAufnehmen().catch(() => {});
 @media print{.sw,.sw-frage{display:none!important}}
 </style>
 <script>
-/* app = { ich: 'fotos'|'asbest', kopf: Kopfband, frageIn: Element, nr(): offene Projekt-Nr., hinweis(nr): Satz zur Liste hier, oeffnen(nr), laeuft(): speichert gerade ein Foto } */
+/* app = { ich: 'fotos'|'asbest', kopf: Kopfband, frageIn: Element, nr(): offene Projekt-Nr., hinweis(nr): Satz zur Liste hier, oeffnen(nr), laeuft(): speichert gerade ein Foto,
+   gesichert(): alles liegt auf dem Handy, sonst Meldung zeigen und false } */
 function vorortWechsel(app){
   const KEY = 'spektron-vorort', ICH = app.ich, ANDERE = ICH === 'fotos' ? 'asbest' : 'fotos';
   const APPS = {
@@ -1456,6 +1457,7 @@ function vorortWechsel(app){
     const a = e.target.closest('a'); if (!a) return; e.preventDefault(); if (a.dataset.app === ICH || unterwegs) return;
     unterwegs = true;
     wennFertig(a, () => {
+      if (!app.gesichert()){ unterwegs = false; return; }   // Speicher voll: die letzten Eingaben stehen nur im Arbeitsspeicher und wären nach dem Wechsel weg. Die App zeigt die Meldung.
       const nr = app.nr(); merke({ nr: nrOk(nr) ? nr : '' });
       merkeTab('sw-y-' + ICH, scrollY); merkeTab('sw-da', '1');
       location.replace(a.href);   // replace: „Zurück“ springt nicht zwischen den Apps hin und her
@@ -1488,6 +1490,7 @@ function vorortWechsel(app){
 <script>
 vorortWechsel({
   ich: 'fotos', kopf: document.querySelector('.vo-kopf'), frageIn: $('start'), nr: () => nrNorm(V.nr), laeuft: () => NIMMT_AUF > 0,
+  gesichert: () => [...NUR_IM_SPEICHER.values()].map(P => schreibe(P)).every(Boolean),
   hinweis(nr){
     const n = V.fotos.length, da = listeZuNr(nr);
     if (nrOk(V.nr)) return `Hier ist es ${nrNorm(V.nr)}${n ? ` (${fotosWort(n)}, ${n === 1 ? 'bleibt' : 'bleiben'} gespeichert)` : ''}.`;

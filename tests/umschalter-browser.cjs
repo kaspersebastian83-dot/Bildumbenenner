@@ -52,6 +52,10 @@ async function fotosAllein(browser, U) {
   await mit({app: 'asbest', nr: '99.9002'}); assert.match(await frage(p).textContent(), /Hier ist es 99\.9001 \(1 Foto, bleibt gespeichert\)\./); await sichtbar(p); await bild(p, 'frage-fotos');
   await frage(p).locator('.nein').click(); assert.equal(await p.locator('#projekt').textContent(), '99.9001');
   await mit({...await merk(p), app: 'asbest', nr: '99.9002'}); await nichts(p);
+  // Speicher voll: Die letzte Änderung steht nur im Arbeitsspeicher, dann wird nicht gewechselt und die Meldung kommt (Codex #112)
+  await p.evaluate(() => { window.__set = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (String(k).startsWith('fotokit-vorort')) throw new DOMException('voll', 'QuotaExceededError'); return window.__set.call(this, k, v); }; V.fotos[0].beschreibung = 'Decke'; sichere(); document.getElementById('hinweis').hidden = true; });
+  await sw(p, 'asbest').click(); await p.waitForTimeout(300); assert.match(p.url(), /vorort\.html/); assert.match(await p.locator('#hinweis').textContent(), /Speichern auf dem Handy ging nicht/);
+  await p.evaluate(() => { Storage.prototype.setItem = window.__set; }); await p.locator('#hinweis button').click(); await sw(p, 'asbest').click(); await p.waitForURL('**/asbestkit/'); await p.goto(F); await da.fotos(p); assert.equal(await p.evaluate(() => V.fotos[0].beschreibung), 'Decke');
   // Galerie-Import läuft noch: „Ja“ und der Umschalter warten, bis alle Fotos im bisherigen Projekt gespeichert sind (Codex #112)
   await mit({app: 'asbest', nr: '99.9009'}); await p.evaluate(() => { NIMMT_AUF++; }); await frage(p).locator('.ja').click(); await p.waitForTimeout(400);
   assert.equal(await p.locator('#projekt').textContent(), '99.9001'); assert.match(await frage(p).locator('.ja').textContent(), /Foto wird noch gespeichert/);
@@ -108,6 +112,10 @@ async function beide(U, server) {
     await p.locator('#voneu button').first().click(); await p.keyboard.press('Escape'); await zu(p, 'fotos'); await nichts(p); await p.evaluate(() => projektOeffnen('99.9004')); await zu(p, 'asbest');
     assert.match(await frage(p).textContent(), /Hier: 1 Einheit ohne Projekt-Nr\. Mit „Ja“ gilt dafür diese Nummer\./); await frage(p).locator('.ja').click();
     assert.equal(await p.locator('#vonr').inputValue(), '99.9004'); assert.equal(await p.locator('.vz').count(), 1); assert.equal(await p.locator('#vofremd').isVisible(), false);
+    // Asbest, Speicher voll: kein Wechsel, Meldung in „Vor Ort“; mit Platz geht es weiter und die Eingabe ist da
+    await p.evaluate(k => { window.__set = Storage.prototype.setItem; Storage.prototype.setItem = function (a, b) { if (a === k) throw new DOMException('voll', 'QuotaExceededError'); return window.__set.call(this, a, b); }; }, VK);
+    await p.fill('#voobjekt', 'Musterweg 4'); await p.locator('#tabbtn-cl').click(); await sw(p, 'fotos').click(); await p.waitForTimeout(300); assert.match(p.url(), /asbestkit/); assert.equal(await p.locator('#vowmeld').isVisible(), true); assert.match(await p.locator('#vowmeld').textContent(), /Speicher ist voll/);
+    await p.evaluate(() => { Storage.prototype.setItem = window.__set; }); await zu(p, 'fotos'); await zu(p, 'asbest'); assert.equal(await p.locator('#voobjekt').inputValue(), 'Musterweg 4');
     // Reiter und Stelle bleiben; „Zurück“ sammelt keine Wechsel
     await p.locator('#tabbtn-cl').click(); await p.locator('#tab-cl .typen button').first().click(); await p.evaluate(() => scrollTo(0, 400));
     const h = await p.evaluate(() => history.length); await zu(p, 'fotos'); await sw(p, 'asbest').click(); await p.waitForURL('**/asbestkit/'); await p.locator('#tab-cl').waitFor();
