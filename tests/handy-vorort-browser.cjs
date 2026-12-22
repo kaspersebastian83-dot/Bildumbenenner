@@ -103,6 +103,12 @@ const shot = async (page, name) => { if (SHOTS) { await page.waitForTimeout(250)
   await h.locator('#geschosse .chip', { hasText: 'EG' }).click();
   assert.equal(await h.locator('#fRaum').inputValue(), 'EG Heizung', 'Geschoss-Chip tauscht nur das Geschoss');
   assert.equal(await h.locator('#raumBlatt').isVisible(), true);
+  // 1.5.1: Geschosse bis 7. OG, dann DG
+  assert.deepEqual(await h.locator('#geschosse .chip').allTextContents(), ['KG', 'EG', '1. OG', '2. OG', '3. OG', '4. OG', '5. OG', '6. OG', '7. OG', 'DG', 'außen']);
+  for (const g of ['7. OG', 'DG', 'EG']){
+    await h.locator('#geschosse').getByRole('button', { name: g, exact: true }).click();
+    assert.equal(await h.locator('#fRaum').inputValue(), g + ' Heizung');
+  }
   await h.locator('#raeume .chip', { hasText: 'Küche' }).click();
   await h.locator('#raumBlatt').waitFor({ state: 'hidden' });
   assert.equal(await h.locator('#raumT').textContent(), 'EG Küche');

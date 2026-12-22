@@ -224,6 +224,9 @@ textarea.feld{height:52px;min-height:52px;padding:13px 14px;resize:none;line-hei
 .vo-sheet h3{margin:0 0 2px;font-size:19px}
 .vo-sheet .chip{min-height:50px;font-size:17px;padding:0 17px;border-radius:25px}
 .vo-ok{width:100%;height:60px;border-radius:14px;border:0;background:var(--sp-app-dunkel);color:#fff;font-weight:800;font-size:18px;margin-top:12px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 12px}
+/* kleines Handy: „Übernehmen“ bleibt sichtbar, auch wenn das Blatt länger ist als der Bildschirm (Geschosse bis 7. OG) */
+#raumBlatt{scroll-padding-bottom:84px}
+#raumOk{position:sticky;bottom:0;box-shadow:0 0 0 10px #fff,0 calc(16px + env(safe-area-inset-bottom)) 0 0 #fff}
 .loeschen{margin-top:18px;background:none;border:0;color:var(--sp-err);text-decoration:underline;font-size:15px;padding:8px 0;cursor:pointer}
 .loeschen.frage{background:#fdecea;border:1.5px solid var(--sp-err);border-radius:10px;padding:10px 14px;text-decoration:none;font-weight:700}
 .box{background:#fff;border:1px solid var(--sp-line);border-radius:12px;padding:14px;margin:0 0 12px;line-height:1.5}
@@ -416,9 +419,9 @@ textarea.feld{height:52px;min-height:52px;padding:13px 14px;resize:none;line-hei
    Ab 1.2.0 (Wunsch Dr. S 21.12.2026) hat jedes Projekt seine eigene Liste:
      localStorage „fotokit-vorort:<uid>“ = { nr, uid, zaehler, fotos, gesichert }   (je Projekt)
      localStorage „fotokit-vorort“       = { fassung: 2, aktiv: <uid> }              (bis 1.1.0 stand hier die einzige Liste; laden() übernimmt sie) */
-const VO_VERSION = '1.5.0';
+const VO_VERSION = '1.5.1';
 const SPEICHER = 'fotokit-vorort';
-const GESCHOSSE = ['KG', 'EG', '1. OG', '2. OG', '3. OG', 'DG', 'außen'];
+const GESCHOSSE = ['KG', 'EG', '1. OG', '2. OG', '3. OG', '4. OG', '5. OG', '6. OG', '7. OG', 'DG', 'außen'];
 const RAEUME = ['Flur', 'Treppenhaus', 'Küche', 'Bad', 'Wohnen', 'Schlafen', 'Heizung', 'Technik', 'Dachboden'];
 const RAEUME_MEHR = ['Keller', 'WC', 'Büro', 'Lager', 'Halle', 'Garage', 'Abstellraum', 'Balkon', 'Fassade', 'Dach'];
 /* „Was ist zu sehen?“ – ein Antipper benennt das Foto; die Wörter stehen als Text in der Beschreibung (Austauschformat unverändert) */

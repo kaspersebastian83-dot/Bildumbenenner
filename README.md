@@ -2,11 +2,15 @@
 
 Projektfotos beschreiben, sortieren und umbenennen – und daraus eine Bilddokumentation als PDF (oder ein ZIP für eine KI) erstellen.
 
-**App öffnen:** https://kaspersebastian83-dot.github.io/Bildumbenenner/ · aktuelle Version **2.14.0** (Änderungen in der App unter der Versionsnummer) · Schritt für Schritt im [Handbuch](https://kaspersebastian83-dot.github.io/aidkit/#app-fotokit)
+**App öffnen:** https://kaspersebastian83-dot.github.io/Bildumbenenner/ · aktuelle Version **2.14.1** (Änderungen in der App unter der Versionsnummer) · Schritt für Schritt im [Handbuch](https://kaspersebastian83-dot.github.io/aidkit/#app-fotokit)
 
 Schritt ② der Büro-App-Suite **Spektron** (Projektzentrale, LabelKit, FotoKit, PlanKit, BelegKit, SpesenKit; Übersicht im [README der Projektzentrale](https://github.com/kaspersebastian83-dot/Projektzentrale#readme)).
 
 Die Webadresse, die Projektdatei `_Bildumbenenner.json` und die gespeicherten Einstellungen behalten den alten Namen – so funktionieren bestehende Projekte, Lesezeichen und installierte Apps weiter. Die aktuelle Version steht oben links in der blauen Kopfzeile (Klick darauf: Änderungen, Problem melden). Daneben öffnet „? Kurzanleitung“ (oder F1) die Kurzanleitung – auch zum Ausdrucken.
+
+## Neu in 2.14.1 · 22.12.2026 – Geschosse bis 7. OG (FotoKit Vor Ort 1.5.1)
+
+Wunsch Dr. S (22.12.2026): Im Blatt „Raum wechseln“ gibt es zusätzlich 4. OG bis 7. OG (DG war schon da). Von Hand eingetippte Räume wie „5. OG Küche“ werden jetzt ebenfalls als Geschoss + Raum erkannt. Auf kleinen Handys bleibt „Übernehmen“ unten sichtbar. Test: `tests/handy-vorort-browser.cjs`.
 
 ## Neu in 2.14.0 · 22.12.2026 – Abschnitte vom Handy, z. B. Wohnungen (FotoKit Vor Ort 1.5.0)
 
