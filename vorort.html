@@ -1613,7 +1613,8 @@ function vorortWechsel(app){
     wennFertig(a, () => {
       if (!app.gesichert()){ unterwegs = false; return; }   // Speicher voll: die letzten Eingaben stehen nur im Arbeitsspeicher und wären nach dem Wechsel weg. Die App zeigt die Meldung.
       const nr = app.nr(), ort = lies().ort; merke({ nr: nrOk(nr) ? nr : '' });
-      if (ort && ort.app === ICH && !ort.nr) merke({ ort: ort.liste === app.liste() ? Object.assign(ort, { nr }) : null });   // die Projekt-Nr. kam erst nach dem Raum dazu; ist inzwischen eine andere Liste offen, gehört er nicht zu dieser Nummer (Codex #34)
+      /* Projekt-Nr. erst nach dem Raum eingetragen oder berichtigt: Der Ort geht mit. Ist inzwischen eine andere Liste offen, gehört er nicht zu ihrer Nummer (Codex #34, #113) */
+      if (ort && ort.app === ICH && (!ort.nr || ort.liste === app.liste())) merke({ ort: ort.liste === app.liste() ? Object.assign(ort, { nr }) : null });
       merkeTab('sw-y-' + ICH, scrollY); merkeTab('sw-da', '1');
       location.replace(a.href);   // replace: „Zurück“ springt nicht zwischen den Apps hin und her
     });

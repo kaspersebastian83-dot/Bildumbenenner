@@ -127,7 +127,7 @@ async function beide(U, server) {
     await p.locator('#kamera').setInputFiles({name: 'd.png', mimeType: 'image/png', buffer: PNG}); await p.locator('#ortVor').waitFor(); await p.keyboard.press('Escape'); await p.locator('#blatt').waitFor({state: 'hidden'});
     assert.deepEqual(await merk(p).then(m => [m.ort.app, m.ort.nr, m.ort.raum, m.ort.ab]), ['fotos', '99.9001', 'KG Heizung', 'Whg. 1']);
     await p.evaluate(k => { const m = JSON.parse(localStorage.getItem(k)); m.ort.zeit -= 13 * 36e5; localStorage.setItem(k, JSON.stringify(m)); }, SK); await zu(p, 'asbest'); assert.equal(await p.locator('#voneu [data-neu="ort"]').count(), 0, 'nicht vom Vortag');
-    await zu(p, 'fotos'); await raum('EG Bad'); await p.evaluate(k => { const m = JSON.parse(localStorage.getItem(k)); m.ort.nr = '99.9008'; localStorage.setItem(k, JSON.stringify(m)); }, SK); await zu(p, 'asbest'); assert.equal(await p.locator('#voneu [data-neu="ort"]').count(), 0, 'anderes Projekt');
+    await zu(p, 'fotos'); await raum('EG Bad'); await p.evaluate(k => { const m = JSON.parse(localStorage.getItem(k)); m.ort.nr = '99.9008'; m.ort.liste = 'andere|1'; localStorage.setItem(k, JSON.stringify(m)); }, SK); await zu(p, 'asbest'); assert.equal(await p.locator('#voneu [data-neu="ort"]').count(), 0, 'anderes Projekt');
     // Raum aus einer Liste ohne Nummer: gehört nicht zum nächsten Projekt, auch wenn dort erst später eine Nummer steht (Codex #34); in derselben Liste schon
     const neuesProjekt = async () => { if (await p.locator('#voprojekte').evaluate(d => !d.open)) await p.locator('#voprojekte summary').click(); await Promise.all([p.waitForEvent('load'), p.locator('#voneuprojekt').click()]); await da.asbest(p); };
     const ohneNr = async r => { await p.locator('#voneu button').first().click(); await p.locator('[data-f="raum"]').fill(r); await p.locator('[data-f="raum"]').press('Tab'); await p.keyboard.press('Escape'); };
@@ -142,6 +142,8 @@ async function beide(U, server) {
     await zu(p, 'fotos'); await raum('EG Bad'); await ab(true, 'Whg. 2'); assert.deepEqual(await merk(p).then(m => [m.ort.raum, m.ort.ab]), ['EG Bad', 'Whg. 2']);
     await p.evaluate(() => { AB_FOTO = null; abUmbenennen('Whg. 2 links'); }); assert.equal((await merk(p)).ort.ab, 'Whg. 2 links');
     await ab(false, 'Whg. 3'); assert.equal((await merk(p)).ort, null); await ab(false, 'Whg. 2 links'); assert.equal((await merk(p)).ort.raum, 'EG Bad'); await raum(''); assert.equal((await merk(p)).ort, null);
+    // Projekt-Nr. berichtigt: der Ort gehört zur neuen Nummer
+    await raum('EG Bad'); await p.evaluate(() => nummerSetzen('99.9013')); await zu(p, 'asbest'); assert.equal((await merk(p)).ort.nr, '99.9013'); await zu(p, 'fotos');
     // beide ohne Projekt-Nr.: niemand weiß, ob es dasselbe Projekt ist (Codex #34)
     await zu(p, 'asbest'); await neuesProjekt(); await p.evaluate(k => localStorage.setItem(k, JSON.stringify({app: 'fotos', nr: '', ort: {app: 'fotos', nr: '', liste: 'x', raum: 'EG Bad', ab: '', zeit: Date.now()}})), SK); await p.reload(); await da.asbest(p); assert.equal(await p.locator('#voneu [data-neu="ort"]').count(), 0);
     // Einheiten ohne Nummer bekommen sie mit „Ja“
