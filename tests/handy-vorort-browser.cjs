@@ -109,6 +109,21 @@ const shot = async (page, name) => { if (SHOTS) { await page.waitForTimeout(250)
     await h.locator('#geschosse').getByRole('button', { name: g, exact: true }).click();
     assert.equal(await h.locator('#fRaum').inputValue(), g + ' Heizung');
   }
+  // 1.5.2: eingetippter Text bleibt neben dem Raum-Knopf stehen, das Blatt bleibt dann offen; Vorhandenes ersetzt der Knopf ganz
+  const raumKnopf = name => h.locator('#raeume').getByRole('button', { name, exact: true });
+  await h.locator('#fRaum').fill('EG links');
+  await raumKnopf('Bad').click();
+  assert.equal(await h.locator('#fRaum').inputValue(), 'EG Bad links');
+  assert.equal(await raumKnopf('Bad').getAttribute('aria-pressed'), 'true');
+  await raumKnopf('Flur').click();
+  assert.equal(await h.locator('#fRaum').inputValue(), 'EG Flur links');
+  await h.waitForTimeout(400);
+  assert.equal(await h.locator('#raumBlatt').isVisible(), true);
+  await h.locator('#raumOk').click();
+  await h.locator('#was').getByRole('button', { name: 'Wand', exact: true }).click();
+  assert.equal(await h.locator('#raumT').textContent(), 'EG Flur links', 'Schnellwort lässt den Raum stehen');
+  await h.locator('#was').getByRole('button', { name: 'Wand', exact: true }).click();
+  await h.locator('#raumAuf').click();
   await h.locator('#raeume .chip', { hasText: 'Küche' }).click();
   await h.locator('#raumBlatt').waitFor({ state: 'hidden' });
   assert.equal(await h.locator('#raumT').textContent(), 'EG Küche');

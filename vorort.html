@@ -419,7 +419,7 @@ textarea.feld{height:52px;min-height:52px;padding:13px 14px;resize:none;line-hei
    Ab 1.2.0 (Wunsch Dr. S 21.12.2026) hat jedes Projekt seine eigene Liste:
      localStorage „fotokit-vorort:<uid>“ = { nr, uid, zaehler, fotos, gesichert }   (je Projekt)
      localStorage „fotokit-vorort“       = { fassung: 2, aktiv: <uid> }              (bis 1.1.0 stand hier die einzige Liste; laden() übernimmt sie) */
-const VO_VERSION = '1.5.1';
+const VO_VERSION = '1.5.2';
 const SPEICHER = 'fotokit-vorort';
 const GESCHOSSE = ['KG', 'EG', '1. OG', '2. OG', '3. OG', '4. OG', '5. OG', '6. OG', '7. OG', 'DG', 'außen'];
 const RAEUME = ['Flur', 'Treppenhaus', 'Küche', 'Bad', 'Wohnen', 'Schlafen', 'Heizung', 'Technik', 'Dachboden'];
@@ -1040,6 +1040,10 @@ $('loeschen').onclick = async () => {
 
 /* ---------- Raum wechseln (Blatt von unten) ---------- */
 let mehrRaeume = false, raumZeit = 0;
+/* Von Hand Getipptes bleibt stehen, solange das Blatt offen ist: „links“ + Knopf „Küche“ = „Küche links“ (Dr. S 22.12.2026: der Text verschwand).
+   Was schon vorher beim Foto stand, ersetzt ein Raum-Knopf wie bisher ganz. */
+let raumFrei = '';
+const raumKnopf = rest => RAEUME.concat(RAEUME_MEHR).sort((a, b) => b.length - a.length).find(x => rest === x || rest.startsWith(x + ' ')) || '';
 function raumChips(){
   const f = V.fotos[AKT]; if (!f) return;
   const t = raumTeile(f.raum), setze = r => { f.raum = r.trim(); $('fRaum').value = f.raum; sichere(); raumChips(); raumZeile(); };
@@ -1051,15 +1055,16 @@ function raumChips(){
   const G = $('geschosse'); G.textContent = '';
   GESCHOSSE.forEach(g => G.append(chip(g, t.g === g, () => setze((t.g === g ? '' : g) + ' ' + t.rest))));
   const R = $('raeume'); R.textContent = '';
-  const liste = mehrRaeume || RAEUME_MEHR.includes(t.rest) ? RAEUME.concat(RAEUME_MEHR) : RAEUME;
+  const gewaehlt = raumFrei ? raumKnopf(t.rest) : t.rest;
+  const liste = mehrRaeume || RAEUME_MEHR.includes(gewaehlt) ? RAEUME.concat(RAEUME_MEHR) : RAEUME;
   /* Raum gewählt und das Geschoss steht schon: fertig – das Blatt geht von selbst zu (ein Antipper weniger) */
-  liste.forEach(r => R.append(chip(r, t.rest === r, () => { const an = t.rest !== r; setze(t.g + ' ' + (an ? r : '')); if (an && t.g){ clearTimeout(raumZeit); raumZeit = setTimeout(raumZu, 260); } })));
+  liste.forEach(r => R.append(chip(r, gewaehlt === r, () => { const an = gewaehlt !== r; setze([t.g, an ? r : '', raumFrei].filter(Boolean).join(' ')); if (an && t.g && !raumFrei){ clearTimeout(raumZeit); raumZeit = setTimeout(raumZu, 260); } })));
   if (liste.length === RAEUME.length) R.append(chip('mehr …', false, () => { mehrRaeume = true; raumChips(); }));
   $('raumOk').textContent = (f.raum || '').trim() ? `„${f.raum.trim()}“ übernehmen` : 'Ohne Raum weiter';
 }
 function raumAuf(){
   const f = V.fotos[AKT]; if (!f) return;
-  mehrRaeume = false; $('fRaum').value = f.raum || '';
+  mehrRaeume = false; raumFrei = ''; $('fRaum').value = f.raum || '';
   $('raumGrau').hidden = false; $('raumBlatt').hidden = false; $('raumBlatt').scrollTop = 0;
   raumChips();
 }
@@ -1067,7 +1072,7 @@ function raumZu(){ clearTimeout(raumZeit); $('raumGrau').hidden = true; $('raumB
 $('raumAuf').onclick = raumAuf;
 $('raumOk').onclick = raumZu;
 $('raumGrau').onclick = raumZu;
-$('fRaum').addEventListener('input', () => { const f = V.fotos[AKT]; if (!f) return; f.raum = $('fRaum').value.replace(/\s+/g, ' ').trim(); sichere(); raumChips(); raumZeile(); });
+$('fRaum').addEventListener('input', () => { const f = V.fotos[AKT]; if (!f) return; f.raum = $('fRaum').value.replace(/\s+/g, ' ').trim(); const t = raumTeile(f.raum).rest; raumFrei = t.slice(raumKnopf(t).length).trim(); sichere(); raumChips(); raumZeile(); });
 $('fRaum').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); e.target.blur(); raumZu(); } });
 
 /* ---------- Abschnitt, z. B. Wohnung (Wunsch Dr. S 22.12.2026) ----------

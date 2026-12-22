@@ -635,11 +635,12 @@ body{font-family:var(--sp-font);background:var(--sp-bg);color:var(--sp-text)}
 
 /* ---------- version ---------- */
 const APP_NAME = 'FotoKit';   // display name (technical names – web address, _Bildumbenenner.json, storage keys – stay „Bildumbenenner“)
-const APP_VERSION = '2.14.1';
+const APP_VERSION = '2.14.2';
 // Generated from this HTML's bytes with the build value normalized; no project format change.
-const APP_BUILD = 'sha256:975ebacf01a34869becca63ec6793c04fb7468d5a2a68892eff1536b7f1f6461';
+const APP_BUILD = 'sha256:571ac639f874dc1cc026d2e05f872b2297aaa0cc65ac20ad869b13dfbe254838';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  ['2.14.2', '22.12.2026', 'Handy-App „FotoKit Vor Ort“ (1.5.2): Eingetippter Text im Fenster „Raum wechseln“ bleibt stehen, wenn danach ein Raum angetippt wird – „links“ und „Küche“ ergibt „Küche links“. Bisher ersetzte der Knopf den Text.'],
   ['2.14.1', '22.12.2026', 'Handy-App „FotoKit Vor Ort“ (1.5.1): Beim Raum stehen jetzt die Geschosse KG, EG, 1. OG bis 7. OG, DG und außen zum Antippen bereit (bisher nur bis 3. OG).'],
   ['2.14.0', '22.12.2026', 'Abschnitte vom Handy, z. B. Wohnungen: In der Handy-App „FotoKit Vor Ort“ (1.5.0) lässt sich oben ein Abschnitt wählen („Whg. 1“, „Treppenhaus“ …) oder eintippen („Whg. 1 EG links“). Er gilt für alle folgenden Fotos, bis gewechselt wird. Die Fotoliste ist danach geordnet, „Alles dabei?“ prüft je Wohnung. Beim Einlesen der ZIP trägt FotoKit den Abschnitt bei „Raum / Abschnitt“ ein (nur in leere Felder); im PDF wird daraus wie bisher eine Zwischenüberschrift. Fotos ohne eigenen Abschnitt gehören in FotoKit zum Abschnitt des Fotos davor – darauf weisen Vorschau und Meldung hin. Ohne Wohnungen bleibt alles wie bisher.'],
   ['2.13.2', '22.12.2026', 'Handy-App „FotoKit Vor Ort“ (1.4.1): Geht auf einem Android-Handy die Kamera nicht auf, sagt die App jetzt, was zu tun ist. Meist darf der Browser die Kamera nicht benutzen; die App zeigt den Weg in die Einstellungen. Ist die Seite in einer anderen App geöffnet (z. B. aus einem Chat), rät sie zum Öffnen in Chrome. Bis dahin lässt sich ein Foto aus der Galerie holen. Die Hilfe steht auch unter „Anleitung“. FotoKit selbst ist unverändert.'],
