@@ -507,8 +507,10 @@ textarea.feld{height:52px;min-height:52px;padding:13px 14px;resize:none;line-hei
    Listen in localStorage, Fotos in IndexedDB „fotokit-vorort“.
    Ab 1.2.0 (Wunsch Dr. S 21.12.2026) hat jedes Projekt seine eigene Liste:
      localStorage „fotokit-vorort:<uid>“ = { nr, uid, zaehler, fotos, gesichert }   (je Projekt)
-     localStorage „fotokit-vorort“       = { fassung: 2, aktiv: <uid> }              (bis 1.1.0 stand hier die einzige Liste; laden() übernimmt sie) */
-const VO_VERSION = '1.8.0';
+     localStorage „fotokit-vorort“       = { fassung: 2, aktiv: <uid> }              (bis 1.1.0 stand hier die einzige Liste; laden() übernimmt sie)
+     nrFrage (ab 1.8.1, nur an wiederhergestellten Listen ohne Nummer) = widersprüchliche Nummern [{ nr, n }], zuletzt benutzte zuerst: Die App fragt, welche stimmt
+   IndexedDB „fotokit-vorort-nummern“ (ab 1.8.1) = { uid, nr }: die Projekt-Nr. jeder Liste ein zweites Mal, für den Fall, dass die Liste verloren geht */
+const VO_VERSION = '1.8.1';
 const SPEICHER = 'fotokit-vorort';
 const GESCHOSSE = ['KG', 'EG', '1. OG', '2. OG', '3. OG', '4. OG', '5. OG', '6. OG', '7. OG', 'DG', 'außen'];
 const RAEUME = ['Flur', 'Treppenhaus', 'Küche', 'Bad', 'Wohnen', 'Schlafen', 'Heizung', 'Technik', 'Dachboden'];
@@ -596,24 +598,34 @@ const stand = (P = V) => JSON.stringify([nrNorm(P.nr), P.fotos.map(f => [f.nr, f
 const ungesichert = P => P.fotos.length > 0 && P.gesichert !== stand(P);
 
 /* ---------- Fotos (IndexedDB) ---------- */
-let DB = null;
-function db(){
-  if (!DB) DB = new Promise((ok, err) => {
+const FOTOS = { name: SPEICHER, ablage: 'fotos', schluessel: 'key' };
+/* Eigene Datenbank statt einer zweiten Ablage neben den Fotos: So bleibt „fotokit-vorort“ bei Fassung 1, und eine ältere App in einem zweiten Tab läuft weiter */
+const NUMMERN = { name: SPEICHER + '-nummern', ablage: 'nummern', schluessel: 'uid' };
+const DB = {};
+function db(D){
+  if (!DB[D.name]) DB[D.name] = new Promise((ok, err) => {
     if (!window.indexedDB){ err(new Error('kein IndexedDB')); return; }
-    const r = indexedDB.open(SPEICHER, 1);
-    r.onupgradeneeded = () => r.result.createObjectStore('fotos', { keyPath: 'key' });
+    const r = indexedDB.open(D.name, 1);
+    r.onupgradeneeded = () => r.result.createObjectStore(D.ablage, { keyPath: D.schluessel });
     r.onsuccess = () => ok(r.result); r.onerror = () => err(r.error);
   });
-  return DB;
+  return DB[D.name];
 }
-function tx(modus, fn){
-  return db().then(d => new Promise((ok, err) => {
-    const t = d.transaction('fotos', modus), r = fn(t.objectStore('fotos'));
+function tx(modus, fn, D = FOTOS){
+  return db(D).then(d => new Promise((ok, err) => {
+    const t = d.transaction(D.ablage, modus), r = fn(t.objectStore(D.ablage));
     t.oncomplete = () => ok(r && r.result !== undefined ? r.result : undefined); t.onerror = () => err(t.error); t.onabort = () => err(t.error);
   }));
 }
 /* Schlüssel in der IndexedDB. „k“ steht nur an Fotos, die aus einer anderen Liste dazugelegt wurden: Das Foto selbst wird dabei nie umkopiert. */
 const fKey = (f, P = V) => f.k || P.uid + '#' + f.nr;
+/* Am Foto selbst steht die Nummer vom Moment der Aufnahme, eine Berichtigung danach nicht. Darum hier je Liste die gültige Nummer, auch für die Listen,
+   deren Fotos hier dazugelegt wurden. Klappt das Merken nicht, wird es beim nächsten Öffnen nachgeholt. */
+const uidsVon = P => [...new Set([P.uid, ...P.fotos.map(f => fKey(f, P).split('#')[0])])];
+function nummernMerken(listen){
+  const l = listen.filter(P => P.uid && nrOk(P.nr)); if (!l.length) return Promise.resolve();
+  return tx('readwrite', s => { l.forEach(P => uidsVon(P).forEach(uid => s.put({ uid, nr: nrNorm(P.nr) }))); }, NUMMERN).catch(() => {});
+}
 const URLS = {};   // Schlüssel → { voll, klein }
 function urlsFrei(k){ (k ? [k] : Object.keys(URLS)).forEach(x => { if (URLS[x]) Object.values(URLS[x]).forEach(u => URL.revokeObjectURL(u)); delete URLS[x]; }); }
 function urlFuer(f, art){
@@ -727,7 +739,7 @@ function nrHinweis(){
   k.textContent = V.nr || 'Projekt'; k.classList.toggle('fehlt', !ok);
   k.setAttribute('aria-label', ok ? `Projekt ${V.nr} – wechseln oder neu anfangen` : 'Projekt wählen');
   const h = $('nrHin'), n = V.fotos.length;
-  h.hidden = ok || !n; h.className = 'hin gelb';
+  h.hidden = ok || !n || !!V.nrFrage; h.className = 'hin gelb';
   h.textContent = n === 1 ? 'Dieses Foto gehört noch zu keinem Projekt. Oben „Projekt“ antippen und die Nummer eintragen.' : 'Diese Fotos gehören noch zu keinem Projekt. Oben „Projekt“ antippen und die Nummer eintragen.';
 }
 
@@ -744,11 +756,12 @@ function projektOeffnen(nr){   // vorhandenes Projekt öffnen oder neues anfange
 }
 function nummerSetzen(nr){   // die offene Liste bekommt diese Nummer; gibt es das Projekt schon, kommen ihre Fotos dort dazu
   const ziel = listeZuNr(nr);
-  if (!ziel || ziel === V){ uid(); V.nr = nr; ZIP = null; sichere(); zeichne(); return; }
+  if (!ziel || ziel === V){ uid(); V.nr = nr; delete V.nrFrage; ZIP = null; sichere(); nummernMerken([V]); zeichne(); return; }
   const quelle = V;
   const neu = Object.assign({}, ziel, { fotos: ziel.fotos.slice(), abschnitt: abVon(quelle) || abVon(ziel) });
   quelle.fotos.forEach(f => neu.fotos.push(Object.assign({}, f, { k: fKey(f, quelle), nr: ++neu.zaehler })));
   if (!schreibe(neu)) return;   // Meldung steht schon da, beide Listen bleiben, wie sie sind
+  nummernMerken([neu]);
   entferne(quelle.uid);
   projektWechseln(neu);
 }
@@ -814,10 +827,20 @@ $('nr').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefa
 /* ---------- Schutz vor Fotoverlust ---------- */
 const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const ALS_APP = navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+const nrOffen = P => Array.isArray(P.nrFrage) && P.nrFrage.length > 1 && !nrOk(P.nr) && P.fotos.length > 0;   // wiederhergestellt, Nummer noch zu wählen
 function schutzZeichnen(){
   const S = $('schutz'); S.textContent = '';
   const box = (titel, text, cls) => { const d = document.createElement('div'), b = document.createElement('b'); d.className = 'schutz' + (cls ? ' ' + cls : ''); b.textContent = titel; d.append(b); if (text) d.append(text); S.append(d); return d; };
   const knopf = (d, text, tun) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.onclick = tun; d.append(b); };
+  const frage = nrOffen(V) ? V : alleListen().find(nrOffen);
+  if (frage){
+    const m = frage.fotos.length, d = box('Welche Projekt-Nr. stimmt?', `${fotosWort(m)} ${m === 1 ? 'ist' : 'sind'} wieder da, aber mit verschiedenen Projekt-Nummern. ${m === 1 ? 'Es gehört' : 'Sie gehören'} zusammen in ein Projekt.`); d.id = 'schutzNr';
+    if (frage !== V) knopf(d, 'Fotos ansehen und Nummer wählen ›', () => { if (!NIMMT_AUF) projektWechseln(frage); });
+    else{
+      frage.nrFrage.forEach((x, i) => knopf(d, `${x.nr} (${i ? '' : 'zuletzt benutzt, '}${fotosWort(x.n)}) ›`, () => { if (!NIMMT_AUF) nummerSetzen(x.nr); }));
+      knopf(d, 'Andere Nummer eintragen ›', projektAuf);
+    }
+  }
   const alt = alleListen().filter(P => ungesichert(P) && vorHeute(letztes(P)));
   if (alt.length){
     const d = box('Fotos noch nicht gesichert', 'Sie liegen nur auf diesem Handy. Bitte jetzt sichern:'); d.id = 'schutzAlt';
@@ -1629,7 +1652,7 @@ function leerenFrage(an){
 $('leeren').onclick = async () => {
   if (!$('leeren').dataset.frage){ leerenFrage(true); return; }
   const P = V;   // nur dieses Projekt; die anderen Listen bleiben
-  try{ await tx('readwrite', s => { P.fotos.forEach(f => s.delete(fKey(f, P))); }); }catch(e){}
+  try{ await tx('readwrite', s => { P.fotos.forEach(f => s.delete(fKey(f, P))); }); await tx('readwrite', s => { uidsVon(P).forEach(uid => s.delete(uid)); }, NUMMERN); }catch(e){}
   entferne(P.uid);
   projektWechseln(leereListe()); sichernZu();
   if (alleListen().length) projektAuf();   // nächstes Projekt bewusst wählen, nicht still in ein anderes rutschen
@@ -1653,25 +1676,34 @@ window.addEventListener('storage', e => {
 /* Fotos, die in der IndexedDB liegen, aber in keiner Liste stehen (Liste ließ sich nicht speichern): wieder aufnehmen, nie still verlieren */
 async function verwaisteAufnehmen(){
   const keys = await tx('readonly', s => s.getAllKeys());
-  const da = new Set(); alleListen().forEach(P => P.fotos.forEach(f => da.add(fKey(f, P))));
-  const wo = new Set(); let n = 0, voll = false;
-  for (const key of (keys || []).filter(k => !da.has(k))){
-    const o = await tx('readonly', s => s.get(key)); if (!o) continue;
-    const l = alleListen();
-    let P = l.find(x => x.uid === o.uid) || (nrOk(o.projekt) && l.find(x => x.nr === o.projekt));
-    if (P && P.fotos.some(f => fKey(f, P) === key)) continue;
-    if (!P) P = Object.assign(leereListe(), { nr: nrOk(o.projekt) ? o.projekt : '', uid: o.uid });
+  const verwaist = l => { const da = new Set(); alleListen().forEach(P => P.fotos.forEach(f => da.add(fKey(f, P)))); return l.filter(k => !da.has(k)); };
+  const gefunden = [];
+  for (const key of verwaist(keys || [])){ const o = await tx('readonly', s => s.get(key)); if (o) gefunden.push(o); }
+  if (!gefunden.length) return;
+  const gemerkt = new Map((await tx('readonly', s => s.getAll(), NUMMERN).catch(() => []) || []).map(x => [x.uid, x.nr]));
+  /* Welche Projekt-Nr. hatte die verlorene Liste? Die gemerkte gilt; sonst die an den Fotos, wenn alle dieselbe tragen. Widersprechen sie sich, wird gefragt statt geraten. */
+  const nummer = uid => {
+    if (nrOk(gemerkt.get(uid))) return { nr: gemerkt.get(uid) };
+    const je = new Map(); gefunden.filter(o => o.uid === uid && nrOk(o.projekt)).sort((a, b) => b.nr - a.nr).forEach(o => je.set(o.projekt, (je.get(o.projekt) || 0) + 1));
+    return je.size > 1 ? { nr: '', nrFrage: [...je].map(([nr, n]) => ({ nr, n })) } : { nr: [...je.keys()][0] || '' };
+  };
+  const offen = new Set(verwaist(gefunden.map(o => o.key))), wo = new Set(); let n = 0, voll = false, frage = null;
+  for (const o of gefunden.filter(o => offen.has(o.key))){
+    const l = alleListen(), key = o.key;
+    let P = l.find(x => x.uid === o.uid);
+    if (!P){ const w = nummer(o.uid); P = (w.nr && l.find(x => nrNorm(x.nr) === w.nr)) || Object.assign(leereListe(), { uid: o.uid }, w); }
     const f = { nr: o.nr, typ: o.typ || 'image/jpeg', aufgenommen: o.zeit || new Date().toISOString(), dazu: new Date().toISOString(), raum: '', beschreibung: '', probe: '' };
     if (P.uid !== o.uid){ f.k = key; f.nr = P.zaehler + 1; }
     P.zaehler = Math.max(P.zaehler || 0, f.nr); P.fotos.push(f); if (P.uid === o.uid) P.fotos.sort((a, b) => a.nr - b.nr);
     if (!sichere(P)) voll = true;   // weiter mit den übrigen: sichere() behält die Liste im Arbeitsspeicher, die ZIP bekommt alle Fotos (Codex #103)
+    if (nrOffen(P)) frage = P;
     n++; wo.add(P.nr || 'ohne Projekt-Nr.');
   }
   if (!n) return;
-  zeichne();
-  fehlerZeigen(`${n === 1 ? '1 Foto war' : n + ' Fotos waren'} noch auf dem Handy, aber nicht in der Liste – ${n === 1 ? 'es steht' : 'sie stehen'} wieder drin (${[...wo].join(', ')}). Beschreibung bitte prüfen.${voll ? ' Der Speicher des Handys ist voll: Bitte jetzt oben „ZIP ↗“ sichern und Platz schaffen.' : ''}`);
+  if (frage && !V.fotos.length && !nrOk(V.nr) && !NIMMT_AUF) projektWechseln(frage); else zeichne();   // nichts anderes offen: die Fotos zur Frage gleich zeigen
+  fehlerZeigen(`${n === 1 ? '1 Foto war' : n + ' Fotos waren'} noch auf dem Handy, aber nicht in der Liste – ${n === 1 ? 'es steht' : 'sie stehen'} wieder drin (${[...wo].join(', ')}). ${frage ? 'Bitte unten die richtige Projekt-Nr. wählen und die Beschreibung prüfen.' : 'Projekt-Nr. und Beschreibung bitte prüfen.'}${voll ? ' Der Speicher des Handys ist voll: Bitte jetzt oben „ZIP ↗“ sichern und Platz schaffen.' : ''}`);
 }
-verwaisteAufnehmen().catch(() => {});
+verwaisteAufnehmen().catch(() => {}).then(() => nummernMerken(alleListen()));   // auch Listen, die vor 1.8.1 berichtigt wurden
 </script>
 <!-- VORORT-WECHSEL – Umschalter „Fotos | Asbest“ (Wunsch Dr. S 22.12.2026). Dieser Block steht gleich in AsbestKit/index.html und FotoKit/vorort.html:
      hier ändern heißt dort mitändern. Beide Apps bleiben eigene Seiten mit eigenem Speicher. Gemeinsam ist nur localStorage „spektron-vorort“
