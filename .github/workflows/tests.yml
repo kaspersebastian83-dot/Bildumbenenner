@@ -179,5 +179,7 @@ jobs:
         run: node tests/ci-wiederholen.cjs tests/markierung-browser.cjs ${{ matrix.browser }}
       - name: 2.13.1 – FotoKit Vor Ort „Alles dabei?“ (Hinweise beim Sichern, Tipp führt zur Stelle, nichts gesperrt)
         run: node tests/ci-wiederholen.cjs tests/alles-dabei-browser.cjs ${{ matrix.browser }}
+      - name: 2.13.2 – FotoKit Vor Ort „Die Kamera ging nicht auf“ (gesperrt, eingebauter Browser, kein Fehlalarm beim Abbrechen)
+        run: node tests/ci-wiederholen.cjs tests/kamera-hilfe-browser.cjs ${{ matrix.browser }}
       - name: 2.13.0 – Sicherung aus AsbestKit (ZIP) und „FotoKit Vor Ort“ in einen Ordner, Probe-Nr. aus LabelKit, nichts doppelt
         run: node tests/ci-wiederholen.cjs tests/asbestkit-zip-browser.cjs ${{ matrix.browser }}

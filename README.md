@@ -2,11 +2,18 @@
 
 Projektfotos beschreiben, sortieren und umbenennen – und daraus eine Bilddokumentation als PDF (oder ein ZIP für eine KI) erstellen.
 
-**App öffnen:** https://kaspersebastian83-dot.github.io/Bildumbenenner/ · aktuelle Version **2.13.1** (Änderungen in der App unter der Versionsnummer) · Schritt für Schritt im [Handbuch](https://kaspersebastian83-dot.github.io/aidkit/#app-fotokit)
+**App öffnen:** https://kaspersebastian83-dot.github.io/Bildumbenenner/ · aktuelle Version **2.13.2** (Änderungen in der App unter der Versionsnummer) · Schritt für Schritt im [Handbuch](https://kaspersebastian83-dot.github.io/aidkit/#app-fotokit)
 
 Schritt ② der Büro-App-Suite **Spektron** (Projektzentrale, LabelKit, FotoKit, PlanKit, BelegKit, SpesenKit; Übersicht im [README der Projektzentrale](https://github.com/kaspersebastian83-dot/Projektzentrale#readme)).
 
 Die Webadresse, die Projektdatei `_Bildumbenenner.json` und die gespeicherten Einstellungen behalten den alten Namen – so funktionieren bestehende Projekte, Lesezeichen und installierte Apps weiter. Die aktuelle Version steht oben links in der blauen Kopfzeile (Klick darauf: Änderungen, Problem melden). Daneben öffnet „? Kurzanleitung“ (oder F1) die Kurzanleitung – auch zum Ausdrucken.
+
+## Neu in 2.13.2 · 22.12.2026 – Kamera geht nicht auf (FotoKit Vor Ort 1.4.1)
+
+Meldung Dr. S (22.12.2026): Auf einem Android-Handy passiert beim Antippen von „📷 Foto“ nichts. Nur `vorort.html`; Austauschformat und Import **unverändert**.
+- **Warum still:** Hat der Browser keine Kamera-Berechtigung, bricht Chrome für Android `<input capture>` ohne Meldung ab; die Seite bekommt nur `cancel`. Eingebaute Browser anderer Apps (WebView) melden oft gar nichts.
+- **Jetzt:** War die Seite nach dem Tipp nie verdeckt (die Kamera also nie offen), öffnet sich „Die Kamera ging nicht auf“ mit dem Weg in die Einstellungen bzw. „In Chrome öffnen“ und dem Ersatzweg „Foto aus der Galerie holen“ (zählt wie ein Kamerafoto, der Raum wird übernommen). Wer in der Kamera nur abbricht, sieht nichts davon. Automatisch nur auf Android; sonst über „Anleitung“ › „Die Kamera geht nicht auf?“.
+- Test: `tests/kamera-hilfe-browser.cjs`.
 
 ## Neu in 2.13.1 · 22.12.2026 – „Alles dabei?“ vor der Abfahrt (FotoKit Vor Ort 1.4.0)
 
