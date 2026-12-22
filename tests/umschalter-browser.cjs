@@ -52,6 +52,12 @@ async function fotosAllein(browser, U) {
   await mit({app: 'asbest', nr: '99.9002'}); assert.match(await frage(p).textContent(), /Hier ist es 99\.9001 \(1 Foto, bleibt gespeichert\)\./); await sichtbar(p); await bild(p, 'frage-fotos');
   await frage(p).locator('.nein').click(); assert.equal(await p.locator('#projekt').textContent(), '99.9001');
   await mit({...await merk(p), app: 'asbest', nr: '99.9002'}); await nichts(p);
+  // Galerie-Import läuft noch: „Ja“ und der Umschalter warten, bis alle Fotos im bisherigen Projekt gespeichert sind (Codex #112)
+  await mit({app: 'asbest', nr: '99.9009'}); await p.evaluate(() => { NIMMT_AUF++; }); await frage(p).locator('.ja').click(); await p.waitForTimeout(400);
+  assert.equal(await p.locator('#projekt').textContent(), '99.9001'); assert.match(await frage(p).locator('.ja').textContent(), /Foto wird noch gespeichert/);
+  await p.evaluate(() => { NIMMT_AUF--; }); await frage(p).waitFor({state: 'detached'}); assert.equal(await p.locator('#projekt').textContent(), '99.9009');
+  await p.evaluate(() => { projektOeffnen('99.9001'); setTimeout = (s => (f, ms, ...r) => s(f, Math.min(ms || 0, 5), ...r))(setTimeout); NIMMT_AUF++; }); await sw(p, 'asbest').click(); await p.waitForTimeout(1500);   // 300 Wartetakte: kein Abbruch nach fester Zeit
+  assert.match(p.url(), /vorort\.html/); assert.match(await sw(p, 'asbest').textContent(), /Foto wird noch gespeichert/); await p.evaluate(() => { NIMMT_AUF--; }); await p.waitForURL('**/asbestkit/');
   await mit({app: 'asbest', nr: '99.9002'}); await frage(p).locator('.ja').click(); assert.equal(await p.locator('#projekt').textContent(), '99.9002'); assert.equal(await p.locator('.zeile').count(), 0);
   // die Frage kommt nur beim Umschalten, nicht bei jedem Öffnen; Text ohne gültige Nummer wird nicht angeboten
   await mit({app: 'asbest', nr: ''}); await nichts(p); await mit({app: 'asbest', nr: 'Musterweg'}); await nichts(p);

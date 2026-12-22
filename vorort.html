@@ -1420,6 +1420,7 @@ verwaisteAufnehmen().catch(() => {});
 .sw a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:9px;color:#fff;font-size:17px;font-weight:700;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .sw a svg{width:21px;height:21px;flex:none}
 .sw a[aria-current]{background:#fff;color:var(--sw);cursor:default}
+.sw a[aria-busy]{font-size:13px;line-height:1.2;text-align:center;padding:0 6px}
 .sw a:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .sw-frage{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border:2px solid var(--sw);border-radius:12px;background:var(--sw-hell);padding:12px 14px;margin:2px 0 12px;font-size:15.5px;line-height:1.4}
 .sw-frage span{flex:1 1 100%}
@@ -1444,16 +1445,21 @@ function vorortWechsel(app){
   const nav = document.createElement('nav'); nav.className = 'sw'; nav.setAttribute('aria-label', 'App wechseln');
   nav.innerHTML = ['fotos', 'asbest'].map(a => `<a data-app="${a}" href="${APPS[a].url}"${a === ICH ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${APPS[a].bild}</svg>${APPS[a].name}</a>`).join('');
   app.kopf.prepend(nav);
+  /* Solange Fotos gespeichert werden, weder die Seite verlassen noch das Projekt wechseln: sonst gingen sie verloren oder landeten im falschen Projekt (Codex) */
+  const wennFertig = (el, tun) => {
+    if (!app.laeuft()){ tun(); return; }
+    const vorher = el.innerHTML; el.textContent = 'Foto wird noch gespeichert …'; el.setAttribute('aria-busy', 'true');
+    (function warte(){ if (app.laeuft()){ setTimeout(warte, 150); return; } el.innerHTML = vorher; el.removeAttribute('aria-busy'); tun(); })();
+  };
   let unterwegs = false;
   nav.addEventListener('click', e => {
     const a = e.target.closest('a'); if (!a) return; e.preventDefault(); if (a.dataset.app === ICH || unterwegs) return;
     unterwegs = true;
-    (function los(rest){
-      if (app.laeuft() && rest){ setTimeout(los, 150, rest - 1); return; }   // erst das Foto fertig speichern (höchstens 15 s warten)
+    wennFertig(a, () => {
       const nr = app.nr(); merke({ nr: nrOk(nr) ? nr : '' });
       merkeTab('sw-y-' + ICH, scrollY); merkeTab('sw-da', '1');
       location.replace(a.href);   // replace: „Zurück“ springt nicht zwischen den Apps hin und her
-    })(100);
+    });
   });
   /* Ankunft. „Zuletzt benutzt“ setzt jede App erst selbst, wenn sie wirklich läuft – aus einer kaputten Seite käme man sonst nicht mehr heraus. */
   const da = lies(), nr = String(da.nr || ''), hier = app.nr(), paar = [nr, hier].sort().join('|');
@@ -1466,7 +1472,7 @@ function vorortWechsel(app){
     d.className = 'sw-frage'; d.setAttribute('role', 'group'); d.setAttribute('aria-label', 'Gleiches Projekt?');
     titel.textContent = 'Gleiches Projekt?';
     t.append(titel, document.createElement('br'), `${ICH === 'fotos' ? 'Bei Asbest' : 'Bei den Fotos'} ist ${nr} offen. ${app.hinweis(nr)}`); d.append(t);
-    const knopf = (text, cls, tun) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.className = cls; b.onclick = () => { d.remove(); rollen('auto'); tun(); }; d.append(b); };
+    const knopf = (text, cls, tun) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.className = cls; b.onclick = () => { if (d.dataset.gewaehlt) return; d.dataset.gewaehlt = '1'; wennFertig(b, () => { d.remove(); rollen('auto'); tun(); }); }; d.append(b); };
     knopf(`Ja, ${nr}`, 'ja', () => { merke({ nein: '' }); app.oeffnen(nr); });
     knopf(hier ? `Nein, ${hier}` : 'Nein', 'nein', () => { merke({ nein: paar }); anStelle(); });
     app.frageIn.prepend(d);
