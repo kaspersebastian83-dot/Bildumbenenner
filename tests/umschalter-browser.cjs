@@ -128,6 +128,15 @@ async function beide(U, server) {
     assert.deepEqual(await merk(p).then(m => [m.ort.app, m.ort.nr, m.ort.raum, m.ort.ab]), ['fotos', '99.9001', 'KG Heizung', 'Whg. 1']);
     await p.evaluate(k => { const m = JSON.parse(localStorage.getItem(k)); m.ort.zeit -= 13 * 36e5; localStorage.setItem(k, JSON.stringify(m)); }, SK); await zu(p, 'asbest'); assert.equal(await p.locator('#voneu [data-neu="ort"]').count(), 0, 'nicht vom Vortag');
     await zu(p, 'fotos'); await raum('EG Bad'); await p.evaluate(k => { const m = JSON.parse(localStorage.getItem(k)); m.ort.nr = '99.9008'; localStorage.setItem(k, JSON.stringify(m)); }, SK); await zu(p, 'asbest'); assert.equal(await p.locator('#voneu [data-neu="ort"]').count(), 0, 'anderes Projekt');
+    // Raum aus einer Liste ohne Nummer: gehört nicht zum nächsten Projekt, auch wenn dort erst später eine Nummer steht (Codex #34); in derselben Liste schon
+    const neuesProjekt = async () => { if (await p.locator('#voprojekte').evaluate(d => !d.open)) await p.locator('#voprojekte summary').click(); await Promise.all([p.waitForEvent('load'), p.locator('#voneuprojekt').click()]); await da.asbest(p); };
+    const ohneNr = async r => { await p.locator('#voneu button').first().click(); await p.locator('[data-f="raum"]').fill(r); await p.locator('[data-f="raum"]').press('Tab'); await p.keyboard.press('Escape'); };
+    await neuesProjekt(); await ohneNr('EG Laden'); assert.equal((await merk(p)).ort.raum, 'EG Laden'); await neuesProjekt(); await p.fill('#vonr', '99.9011'); await zu(p, 'fotos'); assert.equal((await merk(p)).ort, null);
+    await zu(p, 'asbest'); await neuesProjekt(); await ohneNr('EG Flur'); await p.fill('#vonr', '99.9012'); await zu(p, 'fotos'); assert.deepEqual(await merk(p).then(m => [m.ort.nr, m.ort.raum]), ['99.9012', 'EG Flur']); await zu(p, 'asbest');
+    // „Rückgängig“ nach dem gemeinsamen Beschreiben nimmt auch den Raum für die andere App zurück (Codex #113)
+    await zu(p, 'fotos'); await p.evaluate(() => projektOeffnen('99.9001')); await raum('EG Bad'); const ort = (await merk(p)).ort;
+    await p.evaluate(() => { AUSWAHL = new Set(V.fotos.map(f => f.nr)); zeichne(); sammelAuf(); SAMMEL.raum = 'KG Heizung'; sammelNehmen(); }); assert.equal((await merk(p)).ort.raum, 'KG Heizung');
+    await p.locator('#getan button').click(); assert.deepEqual((await merk(p)).ort, ort); await zu(p, 'asbest'); await frage(p).locator('.nein').click();
     // Einheiten ohne Nummer bekommen sie mit „Ja“
     await p.locator('#voprojekte summary').click(); await Promise.all([p.waitForEvent('load'), p.locator('#voneuprojekt').click()]); await da.asbest(p);
     await p.locator('#voneu button').first().click(); await p.keyboard.press('Escape'); await zu(p, 'fotos'); await nichts(p); await p.evaluate(() => projektOeffnen('99.9004')); await zu(p, 'asbest');

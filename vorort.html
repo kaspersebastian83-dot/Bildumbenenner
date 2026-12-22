@@ -948,7 +948,7 @@ function ortDort(){
   return a ? { raum: o.raum.slice(0, -a.name.length - 2).trim(), ab: a.name, zeit: o.zeit } : { raum: o.raum, ab: '', zeit: o.zeit };
 }
 /* gearbeitet wird dort, wo das neueste Foto entstand; Nachträge an älteren Fotos zählen nicht */
-function ortMerken(){ const f = V.fotos[V.fotos.length - 1], r = f && String(f.raum || '').trim(); if (r && !PRUEF && window.vorortOrt) window.vorortOrt.hier(r, abVon(f)); }
+function ortMerken(){ const f = V.fotos[V.fotos.length - 1], r = f && String(f.raum || '').trim(); return r && !PRUEF && window.vorortOrt ? window.vorortOrt.hier(r, abVon(f)) : undefined; }
 $('ortVor').onclick = () => {
   const f = V.fotos[AKT], o = ortDort(); if (!f || !o) return;
   f.raum = o.raum; if (o.ab){ f.abschnitt = o.ab; if (f === V.fotos[V.fotos.length - 1]) V.abschnitt = o.ab; }
@@ -1172,7 +1172,7 @@ $('fRaum').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventD
 /* ---------- Mehrere Fotos zusammen beschreiben (1.7.0, Wunsch Dr. S 22.12.2026) ----------
    Ankreuzen in der Liste, dann Raum und Text einmal eingeben. Der Raum ersetzt, der Text kommt zu Vorhandenem dazu; leer Gelassenes ändert nichts. */
 let SAMMEL = null;    // Entwurf { raum, beschreibung }, solange die Karte offen ist
-let GETAN = null;     // für „Rückgängig“: { uid, alt: [[nr, raum, beschreibung]] }
+let GETAN = null;     // für „Rückgängig“: { uid, alt: [[nr, raum, beschreibung]], ort: Vorschlag für AsbestKit davor }
 let getanZeit = 0;
 const gewaehlte = () => V.fotos.filter(f => AUSWAHL && AUSWAHL.has(f.nr));
 function wahlFuss(){
@@ -1208,7 +1208,7 @@ function sammelNehmen(){
   GETAN = { uid: V.uid, alt: l.map(f => [f.nr, f.raum, f.beschreibung]) };
   l.forEach(f => { if (S.raum.trim()) f.raum = S.raum.trim(); if (S.beschreibung) f.beschreibung = textDazu(f.beschreibung, S.beschreibung); });
   AUSWAHL = null; sichere();
-  if (S.raum.trim() && l.includes(V.fotos[V.fotos.length - 1])) ortMerken();
+  if (S.raum.trim() && l.includes(V.fotos[V.fotos.length - 1])) GETAN.ort = ortMerken();
   sammelZu(); getanZeigen(`✓ Für ${fotosWort(l.length)} übernommen`);
 }
 function getanZeigen(t){ const G = $('getan'); G.firstElementChild.textContent = t; G.hidden = false; clearTimeout(getanZeit); getanZeit = setTimeout(getanWeg, 20000); }
@@ -1216,6 +1216,7 @@ function getanWeg(){ clearTimeout(getanZeit); GETAN = null; $('getan').hidden = 
 $('getan').querySelector('button').onclick = () => {
   const G = GETAN; getanWeg(); if (!G || G.uid !== V.uid) return;
   G.alt.forEach(([nr, r, b]) => { const f = V.fotos.find(x => x.nr === nr); if (f){ f.raum = r; f.beschreibung = b; } });
+  if (G.ort !== undefined) window.vorortOrt.zurueck(G.ort);
   sichere(); zeichne();
 };
 $('wahlZu').onclick = wahlZu;
@@ -1555,7 +1556,7 @@ verwaisteAufnehmen().catch(() => {});
 <!-- VORORT-WECHSEL – Umschalter „Fotos | Asbest“ (Wunsch Dr. S 22.12.2026). Dieser Block steht gleich in AsbestKit/index.html und FotoKit/vorort.html:
      hier ändern heißt dort mitändern. Beide Apps bleiben eigene Seiten mit eigenem Speicher. Gemeinsam ist nur localStorage „spektron-vorort“
      = { app: zuletzt benutzte App, nr: Projekt-Nr. beim Umschalten (nur bis zur Ankunft), nein: Nummern-Paar, für das „Nein“ gewählt wurde,
-         ort: { app, nr, raum, ab, zeit } = wo zuletzt gearbeitet wurde, siehe vorortOrt }. -->
+         ort: { app, nr, liste, raum, ab, zeit } = wo zuletzt gearbeitet wurde, siehe vorortOrt }. -->
 <style>
 .sw{flex:1 0 100%;display:grid;grid-template-columns:1fr 1fr;gap:4px;background:rgba(0,0,0,.28);border-radius:12px;padding:4px}
 .sw a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:9px;color:#fff;font-size:17px;font-weight:700;text-decoration:none;-webkit-tap-highlight-color:transparent}
@@ -1571,7 +1572,7 @@ verwaisteAufnehmen().catch(() => {});
 </style>
 <script>
 /* app = { ich: 'fotos'|'asbest', kopf: Kopfband, frageIn: Element, nr(): offene Projekt-Nr., hinweis(nr): Satz zur Liste hier, oeffnen(nr), laeuft(): speichert gerade ein Foto,
-   gesichert(): alles liegt auf dem Handy, sonst Meldung zeigen und false, ortDa(): bei der Ankunft gibt es einen Raum-Vorschlag (freiwillig) } */
+   gesichert(): alles liegt auf dem Handy, sonst Meldung zeigen und false, liste(): Kennung der offenen Liste, ortDa(): bei der Ankunft gibt es einen Raum-Vorschlag (freiwillig) } */
 function vorortWechsel(app){
   const KEY = 'spektron-vorort', ICH = app.ich, ANDERE = ICH === 'fotos' ? 'asbest' : 'fotos';
   const APPS = {
@@ -1587,7 +1588,8 @@ function vorortWechsel(app){
   /* Raum mitnehmen (Wunsch Dr. S 22.12.2026): hier() merkt sich, wo in dieser App zuletzt gearbeitet wurde, dort() liefert den Ort aus der anderen App –
      nur im selben Projekt, nur am selben Tag und nur, bis hier selbst ein Raum gewählt wird. Er wird immer nur vorgeschlagen, nie still eingetragen. */
   window.vorortOrt = {
-    hier(raum, ab){ merke({ ort: { app: ICH, nr: app.nr(), raum, ab: ab || '', zeit: Date.now() } }); },
+    hier(raum, ab){ const alt = lies().ort || null; merke({ ort: { app: ICH, nr: app.nr(), liste: app.liste(), raum, ab: ab || '', zeit: Date.now() } }); return alt; },
+    zurueck(alt){ merke({ ort: alt }); },   // für „Rückgängig“: alt = was hier() geliefert hat
     dort(){ const o = lies().ort; return o && o.app === ANDERE && o.raum && o.nr === app.nr() && Date.now() - o.zeit < 432e5 ? o : null; }
   };
   const ortZeigen = () => { if (app.ortDa && window.vorortOrt.dort()) app.ortDa(); };
@@ -1607,7 +1609,7 @@ function vorortWechsel(app){
     wennFertig(a, () => {
       if (!app.gesichert()){ unterwegs = false; return; }   // Speicher voll: die letzten Eingaben stehen nur im Arbeitsspeicher und wären nach dem Wechsel weg. Die App zeigt die Meldung.
       const nr = app.nr(), ort = lies().ort; merke({ nr: nrOk(nr) ? nr : '' });
-      if (ort && ort.app === ICH && !ort.nr) merke({ ort: Object.assign(ort, { nr }) });   // die Projekt-Nr. kam erst nach dem Raum dazu
+      if (ort && ort.app === ICH && !ort.nr) merke({ ort: ort.liste === app.liste() ? Object.assign(ort, { nr }) : null });   // die Projekt-Nr. kam erst nach dem Raum dazu; ist inzwischen eine andere Liste offen, gehört er nicht zu dieser Nummer (Codex #34)
       merkeTab('sw-y-' + ICH, scrollY); merkeTab('sw-da', '1');
       location.replace(a.href);   // replace: „Zurück“ springt nicht zwischen den Apps hin und her
     });
@@ -1639,7 +1641,7 @@ function vorortWechsel(app){
 <!-- /VORORT-WECHSEL -->
 <script>
 vorortWechsel({
-  ich: 'fotos', kopf: document.querySelector('.vo-kopf'), frageIn: $('start'), nr: () => nrNorm(V.nr), laeuft: () => NIMMT_AUF > 0,
+  ich: 'fotos', kopf: document.querySelector('.vo-kopf'), frageIn: $('start'), nr: () => nrNorm(V.nr), liste: () => `${V.uid}|${V.fotos.length ? V.fotos[0].nr : ''}`, laeuft: () => NIMMT_AUF > 0,
   gesichert: () => [...NUR_IM_SPEICHER.values()].map(P => schreibe(P)).every(Boolean),
   hinweis(nr){
     const n = V.fotos.length, da = listeZuNr(nr);
