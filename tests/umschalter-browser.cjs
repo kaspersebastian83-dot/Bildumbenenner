@@ -137,6 +137,13 @@ async function beide(U, server) {
     await zu(p, 'fotos'); await p.evaluate(() => projektOeffnen('99.9001')); await raum('EG Bad'); const ort = (await merk(p)).ort;
     await p.evaluate(() => { AUSWAHL = new Set(V.fotos.map(f => f.nr)); zeichne(); sammelAuf(); SAMMEL.raum = 'KG Heizung'; sammelNehmen(); }); assert.equal((await merk(p)).ort.raum, 'KG Heizung');
     await p.locator('#getan button').click(); assert.deepEqual((await merk(p)).ort, ort); await zu(p, 'asbest'); await frage(p).locator('.nein').click();
+    // Abschnitt am neuesten Foto berichtigt: der Vorschlag geht mit; oben zur nächsten Wohnung gewechselt oder Raum abgewählt: kein Vorschlag (Codex #113)
+    const ab = (foto, t) => p.evaluate(([foto, t]) => { AB_FOTO = foto ? V.fotos[V.fotos.length - 1] : null; abSetzen(t); }, [foto, t]);
+    await zu(p, 'fotos'); await raum('EG Bad'); await ab(true, 'Whg. 2'); assert.deepEqual(await merk(p).then(m => [m.ort.raum, m.ort.ab]), ['EG Bad', 'Whg. 2']);
+    await p.evaluate(() => { AB_FOTO = null; abUmbenennen('Whg. 2 links'); }); assert.equal((await merk(p)).ort.ab, 'Whg. 2 links');
+    await ab(false, 'Whg. 3'); assert.equal((await merk(p)).ort, null); await ab(false, 'Whg. 2 links'); assert.equal((await merk(p)).ort.raum, 'EG Bad'); await raum(''); assert.equal((await merk(p)).ort, null);
+    // beide ohne Projekt-Nr.: niemand weiß, ob es dasselbe Projekt ist (Codex #34)
+    await zu(p, 'asbest'); await neuesProjekt(); await p.evaluate(k => localStorage.setItem(k, JSON.stringify({app: 'fotos', nr: '', ort: {app: 'fotos', nr: '', liste: 'x', raum: 'EG Bad', ab: '', zeit: Date.now()}})), SK); await p.reload(); await da.asbest(p); assert.equal(await p.locator('#voneu [data-neu="ort"]').count(), 0);
     // Einheiten ohne Nummer bekommen sie mit „Ja“
     await p.locator('#voprojekte summary').click(); await Promise.all([p.waitForEvent('load'), p.locator('#voneuprojekt').click()]); await da.asbest(p);
     await p.locator('#voneu button').first().click(); await p.keyboard.press('Escape'); await zu(p, 'fotos'); await nichts(p); await p.evaluate(() => projektOeffnen('99.9004')); await zu(p, 'asbest');

@@ -816,7 +816,7 @@ async function offlinePruefen(){
 async function fotoDa(e){
   const f = await fotosDazu(e.target.files, true); e.target.value = ''; if (!f) return;
   if (PRUEF && PRUEF.blaettern) PRUEF.fotos.splice(PRUEF.fotos.indexOf(V.fotos[AKT]) + 1, 0, f);   // gehört zu den gemeinten Fotos: ‹ › bleibt dort
-  if (!ortDort()) ortMerken();   // sonst erst, wenn der Raum hier gewählt ist: der Vorschlag aus AsbestKit soll noch zu sehen sein
+  if (f.raum && !ortDort()) ortMerken();   // sonst erst, wenn der Raum hier gewählt ist: der Vorschlag aus AsbestKit soll noch zu sehen sein
   blattAuf(V.fotos.indexOf(f));
 }
 for (const id of ['kamera', 'naechstes', 'kamErsatz']) $(id).addEventListener('change', fotoDa);
@@ -948,7 +948,11 @@ function ortDort(){
   return a ? { raum: o.raum.slice(0, -a.name.length - 2).trim(), ab: a.name, zeit: o.zeit } : { raum: o.raum, ab: '', zeit: o.zeit };
 }
 /* gearbeitet wird dort, wo das neueste Foto entstand; Nachträge an älteren Fotos zählen nicht */
-function ortMerken(){ const f = V.fotos[V.fotos.length - 1], r = f && String(f.raum || '').trim(); return r && !PRUEF && window.vorortOrt ? window.vorortOrt.hier(r, abVon(f)) : undefined; }
+function ortMerken(){
+  const f = V.fotos[V.fotos.length - 1], r = f && String(f.raum || '').trim(), O = window.vorortOrt; if (!O) return;
+  if (r && abKey(abVon(f)) === abKey(abVon(V))) return O.hier(r, abVon(f));
+  if (!ortDort()) O.zurueck(null);   // Raum wieder abgewählt oder oben schon in der nächsten Wohnung: der alte Raum stimmt nicht mehr
+}
 $('ortVor').onclick = () => {
   const f = V.fotos[AKT], o = ortDort(); if (!f || !o) return;
   f.raum = o.raum; if (o.ab){ f.abschnitt = o.ab; if (f === V.fotos[V.fotos.length - 1]) V.abschnitt = o.ab; }
@@ -970,7 +974,7 @@ function blattAuf(i){
   $('blatt').querySelector('.blatt-inhalt').scrollTop = 0;
 }
 function blattZu(){
-  if (AKT >= 0 && AKT === V.fotos.length - 1 && !$('ortVor').hidden) ortMerken();   // Vorschlag aus AsbestKit gesehen und nicht genommen: der Raum hier gilt
+  if (!PRUEF && AKT >= 0 && AKT === V.fotos.length - 1 && V.fotos[AKT].raum && !$('ortVor').hidden) ortMerken();   // Vorschlag aus AsbestKit gesehen und nicht genommen: der Raum hier gilt
   const zurueck = PRUEF; PRUEF = null; markZu(); raumZu(); $('blatt').hidden = true; document.body.style.overflow = ''; AKT = -1; zeichne(); if (zurueck && V.fotos.length) sichernAuf(); }
 $('fText').addEventListener('input', () => { const f = V.fotos[AKT]; if (!f) return; f.beschreibung = textSauber($('fText').value); sichere(); textHoehe(); wasZeichnen(); });
 /* Ergänzen statt überschreiben: steht schon etwas da (z. B. „Decke“), beginnt das Tippen oder Diktieren hinter „, “ */
@@ -1256,11 +1260,11 @@ function abSetzen(name){
     if (name) AB_FOTO.abschnitt = name; else delete AB_FOTO.abschnitt;
     if (letztes && !PRUEF) V.abschnitt = name;   // wie beim Raum: vom neuesten Foto an gilt er weiter
   } else { uid(); V.abschnitt = name; }
-  sichere(); abZu();
+  sichere(); if (!ortDort()) ortMerken(); abZu();
 }
 function abUmbenennen(name){   // Tippfehler oder Lage ergänzen: alle Fotos dieses Abschnitts
   const alt = abKey(abJetzt()); V.fotos.forEach(f => { if (abKey(abVon(f)) === alt) f.abschnitt = name; }); if (abKey(abVon(V)) === alt) V.abschnitt = name;
-  sichere(); abZu();
+  sichere(); if (!ortDort()) ortMerken(); abZu();
 }
 function abKnoepfe(){
   const t = abSauber($('fAb').value), jetzt = abJetzt(), da = abListe(), hier = da.find(a => abKey(a.name) === abKey(jetzt));
@@ -1586,11 +1590,11 @@ function vorortWechsel(app){
   const merkeTab = (k, v) => { try{ sessionStorage.setItem(k, v); }catch(e){} };
   const nrOk = s => /^\d{2}\.\d{2,6}$/.test(s);
   /* Raum mitnehmen (Wunsch Dr. S 22.12.2026): hier() merkt sich, wo in dieser App zuletzt gearbeitet wurde, dort() liefert den Ort aus der anderen App –
-     nur im selben Projekt, nur am selben Tag und nur, bis hier selbst ein Raum gewählt wird. Er wird immer nur vorgeschlagen, nie still eingetragen. */
+     nur bei gleicher Projekt-Nr. (ohne Nummer weiß niemand, ob es dasselbe Projekt ist), höchstens 12 Stunden lang und nur, bis hier selbst ein Raum gewählt wird. Er wird immer nur vorgeschlagen, nie still eingetragen. */
   window.vorortOrt = {
     hier(raum, ab){ const alt = lies().ort || null; merke({ ort: { app: ICH, nr: app.nr(), liste: app.liste(), raum, ab: ab || '', zeit: Date.now() } }); return alt; },
-    zurueck(alt){ merke({ ort: alt }); },   // für „Rückgängig“: alt = was hier() geliefert hat
-    dort(){ const o = lies().ort; return o && o.app === ANDERE && o.raum && o.nr === app.nr() && Date.now() - o.zeit < 432e5 ? o : null; }
+    zurueck(alt){ merke({ ort: alt }); },   // für „Rückgängig“: alt = was hier() geliefert hat; null = kein Vorschlag mehr
+    dort(){ const o = lies().ort; return o && o.app === ANDERE && o.raum && nrOk(o.nr) && o.nr === app.nr() && Date.now() - o.zeit < 432e5 ? o : null; }
   };
   const ortZeigen = () => { if (app.ortDa && window.vorortOrt.dort()) app.ortDa(); };
   const nav = document.createElement('nav'); nav.className = 'sw'; nav.setAttribute('aria-label', 'App wechseln');
