@@ -213,7 +213,7 @@ const shot = async (page, name) => { if (SHOTS) { await page.waitForTimeout(250)
   await h.locator('#zipAuf').click();
   await h.locator('#sichern').waitFor();
   await h.waitForFunction(() => !document.getElementById('laden').disabled);
-  assert.match(await h.locator('#sichernInfo').textContent(), /1 Foto noch ohne Beschreibung/);
+  assert.match(await h.locator('#dabei').textContent(), /1 Foto noch ohne Beschreibung/);
   assert.match(await h.locator('#sichernMeldung').textContent(), /^ZIP bereit: 99\.9001_FotoKit_Handy_\d{4}-\d{2}-\d{2}_\d{4}\.zip/);
   await shot(h, 'vorort-4-zip.png');
   const [dl] = await Promise.all([h.waitForEvent('download'), h.locator('#laden').click()]);

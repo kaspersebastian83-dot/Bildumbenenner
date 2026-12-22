@@ -74,6 +74,7 @@ jobs:
       - run: node tests/unterordner.cjs
       - run: node tests/termin-nah.cjs
       - run: node tests/markierung.cjs
+      - run: node tests/alles-dabei.cjs
 
   browser-tests:
     name: Browser tests (${{ matrix.browser }})
@@ -176,5 +177,7 @@ jobs:
         run: node tests/ci-wiederholen.cjs tests/handy-projekte-browser.cjs ${{ matrix.browser }}
       - name: 2.12.0 – Markieren im Foto (Handy → ZIP → FotoKit → Bilddokumentation, je Foto ausblendbar, Dateien unverändert)
         run: node tests/ci-wiederholen.cjs tests/markierung-browser.cjs ${{ matrix.browser }}
+      - name: 2.13.1 – FotoKit Vor Ort „Alles dabei?“ (Hinweise beim Sichern, Tipp führt zur Stelle, nichts gesperrt)
+        run: node tests/ci-wiederholen.cjs tests/alles-dabei-browser.cjs ${{ matrix.browser }}
       - name: 2.13.0 – Sicherung aus AsbestKit (ZIP) und „FotoKit Vor Ort“ in einen Ordner, Probe-Nr. aus LabelKit, nichts doppelt
         run: node tests/ci-wiederholen.cjs tests/asbestkit-zip-browser.cjs ${{ matrix.browser }}

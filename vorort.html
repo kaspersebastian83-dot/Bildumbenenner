@@ -88,6 +88,18 @@ textarea.feld{height:52px;min-height:52px;padding:13px 14px;resize:none;line-hei
 .schutz.ruhig{background:#fff;border-color:var(--sp-line);color:var(--sp-text)}
 .schutz b{display:block;font-size:16px}
 .schutz button{display:block;width:100%;min-height:46px;margin-top:8px;border-radius:10px;border:1.5px solid #9fb0bc;background:#fff;color:var(--sp-text);font-size:15px;font-weight:700;padding:6px 12px;text-align:left;cursor:pointer}
+.dabei[hidden]{display:none}
+/* „Alles dabei?“ beim Sichern: nur Hinweise, jeder führt zur Stelle */
+.dabei b.t{display:block;font-size:17px;margin-bottom:2px}
+.dabei button{display:flex;align-items:center;gap:8px;width:100%;min-height:52px;margin-top:7px;border-radius:10px;border:1.5px solid var(--sp-pille);background:#fff;color:var(--sp-text);padding:6px 12px;text-align:left;cursor:pointer}
+.dabei button > span{flex:1;min-width:0}
+.dabei button b{display:block;font-size:16px}
+.dabei button small{display:block;color:var(--sp-muted);font-size:13.5px}
+.dabei button::after{content:"›";font-size:22px;color:#7a5b00;flex:none}
+.dabei button.mehr{border-style:dashed;min-height:46px}
+.dabei button.mehr::after{content:""}
+.dabei p{margin:8px 0 0;font-size:13.5px;color:#7a5b00}
+.dabei.gut{background:#e6f4ec;border-color:#8fc9a6;color:#14532d}
 .offline.ok{color:var(--sp-ok);font-weight:700}
 .offline.gelb{color:#7a5b00;font-weight:600}
 /* Projekt wählen (Blatt von unten) */
@@ -319,6 +331,7 @@ textarea.feld{height:52px;min-height:52px;padding:13px 14px;resize:none;line-hei
   <div class="band"><div><b id="sichernT">Fotos sichern</b><small id="sichernU"></small></div><button type="button" id="sichernZu" aria-label="Zurück">✕</button></div>
   <div class="blatt-inhalt">
     <div class="box" id="sichernInfo"></div>
+    <div class="schutz dabei" id="dabei" role="group" aria-label="Alles dabei?" hidden></div>
     <button type="button" class="gross" id="teilen" disabled>↗ In OneDrive sichern (Teilen)</button>
     <p class="hin">Im Teilen-Menü <b>OneDrive</b> wählen und den Projektordner aussuchen (iPhone: „In Dateien sichern“ › OneDrive).</p>
     <button type="button" class="gross weiss" id="laden" disabled>⬇ Nur auf dem Handy speichern</button>
@@ -340,7 +353,8 @@ textarea.feld{height:52px;min-height:52px;padding:13px 14px;resize:none;line-hei
       <li><b>Probe</b> nur, wenn es eine gibt: die nächste Nummer antippen.</li>
       <li><b>Markieren</b> nur, wenn es nötig ist: Foto antippen, dann mit dem Finger <b>tippen</b> (Kreis), <b>ziehen</b> (Pfeil) oder eine Stelle <b>umfahren</b> (Oval), „Fertig“. „Letzte weg“ nimmt die letzte Markierung zurück. Das Original bleibt unverändert; am PC lässt sich die Markierung ausblenden.</li>
       <li><b>📷 Nächstes Foto</b> – so weiter durch das Objekt. Gelb in der Liste = noch ohne Beschreibung.</li>
-      <li>Oben <b>ZIP ↗</b> › „In OneDrive sichern“: Die ZIP enthält alle Fotos in Originalgröße und die Beschreibungen.</li>
+      <li><b>Vor der Abfahrt</b> oben <b>ZIP ↗</b> antippen: <b>„Alles dabei?“</b> zeigt, was fehlen könnte – Räume ohne Übersichtsfoto, Lücken bei den Probe-Nummern, Fotos ohne Beschreibung oder Raum. Ein Tipp führt zur Stelle, „Fertig“ wieder zurück. Sichern geht immer trotzdem.</li>
+      <li>Dort <b>„In OneDrive sichern“</b>: Die ZIP enthält alle Fotos in Originalgröße und die Beschreibungen.</li>
       <li>Am PC in <b>FotoKit</b>: „Mehr …“ › „Fotos vom Handy einlesen …“ und die ZIP wählen.</li>
       <li>Erst wenn die Fotos in FotoKit angekommen sind: <b>Projekt vom Handy löschen</b> (unter „ZIP ↗“).</li>
     </ol>
@@ -363,7 +377,7 @@ textarea.feld{height:52px;min-height:52px;padding:13px 14px;resize:none;line-hei
    Ab 1.2.0 (Wunsch Dr. S 21.12.2026) hat jedes Projekt seine eigene Liste:
      localStorage „fotokit-vorort:<uid>“ = { nr, uid, zaehler, fotos, gesichert }   (je Projekt)
      localStorage „fotokit-vorort“       = { fassung: 2, aktiv: <uid> }              (bis 1.1.0 stand hier die einzige Liste; laden() übernimmt sie) */
-const VO_VERSION = '1.3.0';
+const VO_VERSION = '1.4.0';
 const SPEICHER = 'fotokit-vorort';
 const GESCHOSSE = ['KG', 'EG', '1. OG', '2. OG', '3. OG', 'DG', 'außen'];
 const RAEUME = ['Flur', 'Treppenhaus', 'Küche', 'Bad', 'Wohnen', 'Schlafen', 'Heizung', 'Technik', 'Dachboden'];
@@ -501,7 +515,7 @@ async function fotosAufnehmen(files, raumErben){
     try{
       await tx('readwrite', s => s.add({ key: V.uid + '#' + nr, uid: V.uid, projekt: V.nr, nr, typ: typVon(f), blob: f, klein, zeit: zeit.toISOString() }));
     }catch(e){ V.zaehler--; fehlerZeigen(`Foto ${neu.length ? neu.length + 1 + ' ' : ''}konnte nicht gespeichert werden – ist der Speicher des Handys voll? Bitte Platz schaffen und das Foto noch einmal aufnehmen.`); break; }
-    const davor = V.fotos[V.fotos.length - 1];
+    const davor = V.fotos[PRUEF && AKT >= 0 ? AKT : V.fotos.length - 1];   // aus „Alles dabei?“: der Raum des gezeigten Fotos, sonst der zuletzt fotografierte
     const e = { nr, typ: typVon(f), aufgenommen: zeit.toISOString(), dazu: new Date().toISOString(), raum: raumErben && davor ? String(davor.raum || '').trim() : '', beschreibung: '', probe: '' };
     V.fotos.push(e); neu.push(e); sichere();
   }
@@ -750,6 +764,8 @@ function probenZeichnen(){
   const P = $('proben'); P.textContent = '';
   const akt = String(f.probe || '').trim(), setze = p => { f.probe = p; probeFrei = false; $('fProbe').value = p; sichere(); probenZeichnen(); };
   P.append(chip('keine', !akt, () => setze('')));
+  // aus „Alles dabei?“: die fehlende Nummer anbieten – nicht auf dem Foto davor, dessen Nummer stimmt ja
+  if (PRUEF && PRUEF.nummer && akt !== PRUEF.nummer && f !== PRUEF.fotos[0]) P.append(chip(PRUEF.nummer + ' (fehlt)', false, () => setze(PRUEF.nummer)));
   const zuletzt = [];
   for (let i = V.fotos.length - 1; i >= 0 && zuletzt.length < 1; i--){ const p = String(V.fotos[i].probe || '').trim(); if (p && !zuletzt.includes(p)) zuletzt.push(p); }
   if (akt && !zuletzt.includes(akt)) zuletzt.unshift(akt);
@@ -773,8 +789,8 @@ function blattAuf(i){
   $('blatt').hidden = false; document.body.style.overflow = 'hidden';
   $('blattT').textContent = `Foto ${i + 1}`;
   const z = new Date(f.aufgenommen);
-  $('blattU').textContent = `${nrOk(V.nr) ? V.nr + ' · ' : ''}${i + 1} von ${V.fotos.length} · ${z.toLocaleDateString('de-DE')}, ${z.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}`;
-  $('vor').disabled = i === 0; $('nach').disabled = i === V.fotos.length - 1;
+  $('blattU').textContent = pruefText(f) || `${nrOk(V.nr) ? V.nr + ' · ' : ''}${i + 1} von ${V.fotos.length} · ${z.toLocaleDateString('de-DE')}, ${z.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}`;
+  $('vor').disabled = nachbar(-1) < 0; $('nach').disabled = nachbar(1) < 0;
   markZu();
   $('blattBild').removeAttribute('src'); markZeichnen();
   urlFuer(f, 'voll').then(u => { if (AKT === i && u) $('blattBild').src = u; });
@@ -782,7 +798,7 @@ function blattAuf(i){
   raumZeile(); wasZeichnen(); probenZeichnen(); textHoehe();
   $('blatt').querySelector('.blatt-inhalt').scrollTop = 0;
 }
-function blattZu(){ markZu(); raumZu(); $('blatt').hidden = true; document.body.style.overflow = ''; AKT = -1; zeichne(); }
+function blattZu(){ const zurueck = PRUEF; PRUEF = null; markZu(); raumZu(); $('blatt').hidden = true; document.body.style.overflow = ''; AKT = -1; zeichne(); if (zurueck && V.fotos.length) sichernAuf(); }
 $('fText').addEventListener('input', () => { const f = V.fotos[AKT]; if (!f) return; f.beschreibung = textSauber($('fText').value); sichere(); textHoehe(); wasZeichnen(); });
 /* Ergänzen statt überschreiben: steht schon etwas da (z. B. „Decke“), beginnt das Tippen oder Diktieren hinter „, “ */
 $('fText').addEventListener('focus', () => { const t = $('fText'); if (t.value.trim() && !/[,;:]\s*$/.test(t.value)){ t.value = t.value.trim() + ', '; try{ t.setSelectionRange(t.value.length, t.value.length); }catch(e){} } });
@@ -797,8 +813,8 @@ document.addEventListener('pointerdown', e => { probeTipp = !!(e.target.closest 
 document.addEventListener('pointercancel', () => { probeTipp = false; }, true);
 document.addEventListener('click', () => { if (!probeTipp) return; probeTipp = false; if (document.activeElement !== $('fProbe')){ probeFrei = false; probenZeichnen(); } });
 $('fProbe').addEventListener('blur', () => { if (probeTipp) return; probeFrei = false; probenZeichnen(); });
-$('vor').onclick = e => { e.stopPropagation(); blattAuf(AKT - 1); };
-$('nach').onclick = e => { e.stopPropagation(); blattAuf(AKT + 1); };
+$('vor').onclick = e => { e.stopPropagation(); blattAuf(nachbar(-1)); };
+$('nach').onclick = e => { e.stopPropagation(); blattAuf(nachbar(1)); };
 /* Foto: antippen = groß zum Ansehen und Markieren, wischen = blättern */
 (() => {
   const R = $('fotoRahmen'); let x0 = null, y0 = 0, gewischt = false;
@@ -806,7 +822,7 @@ $('nach').onclick = e => { e.stopPropagation(); blattAuf(AKT + 1); };
   R.addEventListener('touchend', e => {
     if (x0 === null) return;
     const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; x0 = null;
-    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5){ gewischt = true; const ziel = AKT + (dx < 0 ? 1 : -1); if (V.fotos[ziel]) blattAuf(ziel); }
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5){ gewischt = true; const ziel = nachbar(dx < 0 ? 1 : -1); if (V.fotos[ziel]) blattAuf(ziel); }
   }, { passive: true });
   R.addEventListener('click', () => { if (gewischt){ gewischt = false; return; } markAuf(); });
 })();
@@ -925,7 +941,9 @@ function lupeZeigen(q){
 })();
 
 $('fertig').onclick = blattZu;
-$('naechstes').addEventListener('change', async e => { const f = await fotosDazu(e.target.files, true); e.target.value = ''; if (f) blattAuf(V.fotos.indexOf(f)); });
+$('naechstes').addEventListener('change', async e => { const f = await fotosDazu(e.target.files, true); e.target.value = ''; if (!f) return;
+  if (PRUEF && PRUEF.blaettern) PRUEF.fotos.splice(PRUEF.fotos.indexOf(V.fotos[AKT]) + 1, 0, f);   // gehört zu den gemeinten Fotos: ‹ › bleibt dort
+  blattAuf(V.fotos.indexOf(f)); });
 let loeschZeit = 0;
 function loeschFrage(an){ const b = $('loeschen'); clearTimeout(loeschZeit); b.classList.toggle('frage', an); b.textContent = an ? 'Löschen?' : '🗑'; b.dataset.frage = an ? '1' : ''; if (an) loeschZeit = setTimeout(() => loeschFrage(false), 5000); }
 $('loeschen').onclick = async () => {
@@ -933,8 +951,10 @@ $('loeschen').onclick = async () => {
   const f = V.fotos[AKT]; if (!f) return;
   try{ await tx('readwrite', s => s.delete(fKey(f))); }catch(e){}
   urlsFrei(fKey(f));
-  V.fotos.splice(AKT, 1); sichere();
-  if (V.fotos.length) blattAuf(Math.min(AKT, V.fotos.length - 1)); else blattZu();
+  const l = pruefListe(), k = l.indexOf(f), weiter = l[k + 1] || l[k - 1];   // aus „Alles dabei?“: beim nächsten gemeinten Foto weiter, sonst zurück zum Sichern
+  V.fotos.splice(V.fotos.indexOf(f), 1); sichere();
+  const ziel = PRUEF ? V.fotos.indexOf(weiter) : Math.min(AKT, V.fotos.length - 1);
+  if (ziel >= 0) blattAuf(ziel); else blattZu();
   zeichne();
 };
 
@@ -1044,12 +1064,89 @@ async function zipBauen(){
 }
 const mb = b => (b / 1048576).toLocaleString('de-DE', { maximumFractionDigits: 1 }) + ' MB';
 function meldung(t, fehler){ const m = $('sichernMeldung'); if (!m) return; m.textContent = t; m.className = 'hin' + (fehler ? ' fehler' : ''); }
+
+/* ---------- „Alles dabei?“ (1.4.0, Wunsch Dr. S 22.12.2026) ----------
+   Vor der Abfahrt: was könnte fehlen? Nur Hinweise, das Sichern bleibt immer möglich. Ein Tipp öffnet das passende Foto, „Fertig“ führt
+   zurück zum Sichern, wo neu geprüft wird. */
+/* ALLES DABEI – reine Prüfung (tests/alles-dabei.cjs) */
+/** Probe-Nummern in einem Feld: „P3“, „P1, P2“, „P1–P4“, „A5“ → [{ vor, a, b, stellen }]. Anderes (Labor-Kennungen, „P1.2“, „P1/3a“ …) zählt nicht. */
+function probenAus(text){
+  const out = [];
+  for (const t of String(text || '').toUpperCase().replace(/(\d)\s+(?=[A-ZÄÖÜ]+\s*\d)/g, (m, z, i, s) => /^\s+(UND|BIS)\b/.test(s.slice(i + 1)) ? m : z + ',').split(/[,;+&]|\bUND\b/)){
+    const m = /^\s*([A-ZÄÖÜ]*)\s*(\d{1,6})(?:\s*(?:-|–|\bBIS\b)\s*([A-ZÄÖÜ]*)\s*(\d{1,6}))?\s*$/.exec(t); if (!m) continue;
+    const a = +m[2], b = m[4] === undefined ? a : +m[4];
+    if (b < a || (m[3] && m[3] !== m[1])) continue;
+    out.push({ vor: m[1], a, b, stellen: m[2].length });
+  }
+  return out;
+}
+/** → Hinweise in der Reihenfolge der Anzeige: { art, text, klein, fotos (Stellen; das erste wird geöffnet), blaettern, nummer } */
+function dabeiPruefen(fotos){
+  const out = [], sauber = s => String(s || '').normalize('NFC').replace(/\s+/g, ' ').trim(), wort = n => `${n} Foto${n === 1 ? '' : 's'}`;
+  const stellen = l => 'Foto ' + l.slice(0, 6).map(f => fotos.indexOf(f) + 1).join(', ') + (l.length > 6 ? ' …' : '');
+  // Lücken in der Reihe der Probe-Nummern, je Kürzel (P, A …) zwischen der kleinsten und der größten
+  const reihen = new Map();
+  for (const f of fotos) for (const p of probenAus(f.probe)){ if (!reihen.has(p.vor)) reihen.set(p.vor, []); reihen.get(p.vor).push({ ...p, f }); }
+  for (const [vor, l] of reihen){
+    l.sort((x, y) => x.a - y.a || x.b - y.b);
+    const nr = (n, von) => vor + String(n).padStart(von.stellen, '0'), luecken = [];
+    let bis = l[0];
+    for (const p of l){ if (p.a > bis.b + 1) luecken.push({ a: bis.b + 1, b: p.a - 1, von: bis, zu: p }); if (p.b > bis.b) bis = p; }
+    if (!luecken.length) continue;
+    const e = luecken[0], eine = luecken.length === 1 && e.a === e.b;
+    const namen = luecken.map(x => x.a === x.b ? nr(x.a, x.von) : nr(x.a, x.von) + (x.b === x.a + 1 ? ', ' : '–') + nr(x.b, x.von));
+    out.push({ art: 'probe', text: `${eine ? 'Probe' : 'Proben'} ${namen.slice(0, 4).join(', ')}${namen.length > 4 ? ' …' : ''} ${eine ? 'fehlt' : 'fehlen'}`,
+      klein: luecken.length === 1 ? `zwischen ${nr(e.von.b, e.von)} und ${nr(e.zu.a, e.zu)}` : `in der Reihe ${nr(l[0].a, l[0])} bis ${nr(bis.b, bis)}`, fotos: [e.von.f], nummer: nr(e.a, e.von) });
+  }
+  // Räume ohne Übersichtsfoto
+  const raeume = new Map();
+  for (const f of fotos){ const r = sauber(f.raum), k = r.toLocaleLowerCase('de'); if (!k) continue; if (!raeume.has(k)) raeume.set(k, { r, l: [] }); raeume.get(k).l.push(f); }
+  for (const { r, l } of raeume.values()) if (!l.some(f => /übersicht|gesamtansicht/i.test(sauber(f.beschreibung))))
+    out.push({ art: 'raum', text: `${r}: kein Übersichtsfoto`, klein: `${wort(l.length)} in diesem Raum`, fotos: l.slice().reverse(), blaettern: r });
+  // Fotos ohne Beschreibung bzw. ohne Raum
+  for (const [feld, was] of [['beschreibung', 'Beschreibung'], ['raum', 'Raum']]){
+    const l = fotos.filter(f => !sauber(f[feld]));
+    if (l.length) out.push({ art: feld === 'raum' ? 'ohneRaum' : 'ohneText', text: `${wort(l.length)} noch ohne ${was}`, klein: stellen(l), fotos: l, blaettern: `ohne ${was}` });
+  }
+  return out;
+}
+/* Ende ALLES DABEI */
+let PRUEF = null, dabeiAlle = false;   // PRUEF: Hinweis, aus dem das offene Foto stammt
+const DABEI_RAEUME = 2;   // mehr Räume erst auf Antippen, damit „Sichern“ ohne Scrollen erreichbar bleibt
+/* Fotos, durch die ‹ › dann blättert */
+const pruefListe = () => PRUEF && PRUEF.blaettern ? PRUEF.fotos.filter(f => V.fotos.includes(f)) : [];
+function pruefText(f){ const l = pruefListe(), k = l.indexOf(f); return k < 0 ? '' : `${PRUEF.blaettern}: ${k + 1} von ${l.length}`; }
+/** Stelle des vorigen/nächsten Fotos (−1 = keins); aus „Alles dabei?“ nur durch die gemeinten Fotos */
+function nachbar(d){
+  const l = pruefListe(), k = l.indexOf(V.fotos[AKT]);
+  if (k >= 0) return l[k + d] ? V.fotos.indexOf(l[k + d]) : -1;
+  return V.fotos[AKT + d] ? AKT + d : -1;
+}
+function dabeiZeichnen(){
+  const D = $('dabei'), l = V.fotos.length ? dabeiPruefen(V.fotos) : []; D.textContent = ''; D.hidden = !V.fotos.length;
+  D.classList.toggle('gut', !l.length);
+  const t = document.createElement('b'); t.className = 't'; t.textContent = l.length ? 'Alles dabei? Das könnte noch fehlen:' : '✓ Alles dabei'; D.append(t);
+  const p = document.createElement('p');
+  if (!l.length){ D.append('Jeder Raum hat ein Übersichtsfoto, jedes Foto Raum und Beschreibung, keine Lücke bei den Probe-Nummern.'); return; }
+  const knopf = (text, klein, klick) => { const b = document.createElement('button'), s = document.createElement('span'), x = document.createElement('b'); b.type = 'button'; x.textContent = text; s.append(x); if (klein){ const k = document.createElement('small'); k.textContent = klein; s.append(k); } b.append(s); b.onclick = klick; D.append(b); return b; };
+  const raeume = l.filter(h => h.art === 'raum'), mehr = dabeiAlle || raeume.length <= DABEI_RAEUME + 1 ? [] : raeume.slice(DABEI_RAEUME);
+  for (const h of l){
+    if (mehr.includes(h)){ if (h === mehr[0]) knopf(`${mehr.length} weitere Räume ohne Übersicht`, '', () => { dabeiAlle = true; dabeiZeichnen(); }).classList.add('mehr'); continue; }
+    knopf(h.text, h.klein, () => dabeiAuf(h)).dataset.art = h.art;
+  }
+  p.textContent = 'Nur ein Hinweis – sichern geht trotzdem.'; D.append(p);
+}
+function dabeiAuf(h){
+  const i = V.fotos.indexOf(h.fotos[0]); if (i < 0) return;
+  $('sichern').hidden = true; PRUEF = h; blattAuf(i);
+}
 async function sichernAuf(){
   if (NIMMT_AUF) return;
   $('sichern').hidden = false; document.body.style.overflow = 'hidden'; meldung('');
   $('teilen').disabled = $('laden').disabled = true; $('sichernInfo').textContent = '';
   leerenFrage(false);
-  const n = V.fotos.length, offen = V.fotos.filter(f => !beschrieben(f)).length;
+  const n = V.fotos.length;
+  dabeiZeichnen();
   $('sichernU').textContent = `Projekt ${nrNorm(V.nr) || '–'} · ${n} Foto${n === 1 ? '' : 's'}`;
   let groesse = 0;
   try{ for (const f of V.fotos){ const o = await tx('readonly', s => s.get(fKey(f))); if (o && o.blob) groesse += o.blob.size; } }catch(e){}
@@ -1057,8 +1154,6 @@ async function sichernAuf(){
   const add = (cls, t) => { const p = document.createElement('div'); if (cls) p.className = cls; p.textContent = t; I.append(p); };
   add('', `${n} Foto${n === 1 ? '' : 's'} in Originalgröße (zusammen etwa ${mb(groesse)}) und die Liste der Beschreibungen.`);
   if (!nrOk(V.nr)) add('fehler', 'Erst die Projekt-Nr. eintragen: zurück und oben „Projekt“ antippen. FotoKit prüft sie beim Einlesen.');
-  if (offen) add('warn', `${offen} Foto${offen === 1 ? '' : 's'} noch ohne Beschreibung – geht trotzdem, in FotoKit nachtragen.`);
-  else if (n) add('ok', '✓ alle Fotos beschrieben');
   if (V.gesichert && V.gesichert === stand()) add('ok', '✓ Dieser Stand ist schon gesichert.');
   $('teilen').disabled = $('laden').disabled = true;
   if (n && nrOk(V.nr)) zipVorbereiten();
@@ -1072,7 +1167,7 @@ function zipVorbereiten(){
   z.promise = zipBauen().then(r => { if (ZIP !== z) return; z.fertig = r.datei; if (!$('sichern').hidden){ $('teilen').disabled = $('laden').disabled = false; meldung(`ZIP bereit: ${r.datei.name} (${mb(r.datei.size)})`); } },
     e => { if (ZIP !== z) return; z.fehler = e; meldung('ZIP ging nicht: ' + (e && e.message || e), true); });
 }
-function sichernZu(){ $('sichern').hidden = true; document.body.style.overflow = ''; zeichne(); }
+function sichernZu(){ dabeiAlle = false; $('sichern').hidden = true; document.body.style.overflow = ''; zeichne(); }
 $('zipAuf').onclick = sichernAuf;
 $('sichernZu').onclick = sichernZu;
 function gesichert(z){ z.liste.gesichert = z.stand; sichere(z.liste); zeichne(); }   // die Liste, aus der die ZIP entstand
