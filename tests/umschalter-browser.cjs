@@ -166,11 +166,58 @@ async function beide(U, server) {
   } finally { await c.close(); fs.rmSync(prof, {recursive: true, force: true}); }
 }
 
+/* Gemeinsam sichern: jede App zeigt beim Sichern, was in der anderen noch nicht gesichert ist */
+async function gemeinsam(browser, U) {
+  const c = await browser.newContext({...HANDY, serviceWorkers: 'block', acceptDownloads: true}), p = hoere(await c.newPage()), box = p.locator('.sw-stand'), F = U + '/Bildumbenenner/vorort.html';
+  const einheit = async raum => { await p.locator('#voneu button').first().click(); await p.locator('[data-f="raum"]').fill(raum); await p.locator('[data-f="raum"]').press('Tab'); await p.keyboard.press('Escape'); };
+  const lid = () => p.evaluate(k => JSON.parse(localStorage.getItem(k)).lid, VK), offen = async app => ((await merk(p)).stand[app] || {offen: []}).offen.map(o => [o.nr, o.was]);
+  const zip = async knopf => { const d = p.waitForEvent('download'); await p.locator(knopf).click(); await d; };
+  const sichernAuf = async () => { await p.locator('#zipAuf').click(); await p.locator('#sichern').waitFor(); };
+  // Asbest nie geöffnet: nichts zu melden
+  await p.goto(F); await da.fotos(p); await p.evaluate(() => projektOeffnen('99.9001')); await fotoDazu(p); await sichernAuf(); assert.equal(await box.count(), 0); await p.keyboard.press('Escape');
+  // Asbest geöffnet, aber leer: auch nichts
+  await zu(p, 'asbest'); await frage(p).locator('.ja').click(); await zu(p, 'fotos'); await sichernAuf(); assert.equal(await box.count(), 0); await p.keyboard.press('Escape');
+  // eine Einheit: Hinweis beim Sichern der Fotos; Tipp führt zu „Sichern (ZIP)“ in Asbest, ohne Frage
+  await zu(p, 'asbest'); await einheit('EG Küche'); assert.deepEqual(await offen('fotos'), [['99.9001', '1 Foto']]); assert.equal(await box.textContent(), 'Bei den Fotos ist noch etwas nicht gesichert:99.9001 sichern1 Foto›'); await zu(p, 'fotos');
+  assert.deepEqual(await offen('asbest'), [['99.9001', '1 Einheit']]); await sichernAuf(); assert.equal(await box.textContent(), 'Bei Asbest ist noch etwas nicht gesichert:99.9001 sichern1 Einheit›');
+  await p.waitForFunction(() => !document.getElementById('laden').disabled); await zip('#laden'); await p.waitForTimeout(150);
+  const imBild = async () => { const b = await box.boundingBox(); assert.ok(b.y >= 0 && b.y + b.height <= 844, 'nach dem Sichern im Bild: ' + JSON.stringify(b)); }; await imBild(); await bild(p, 'sichern-1-fotos');
+  await box.locator('button').click(); await p.waitForURL('**/asbestkit/'); await da.asbest(p); await nichts(p); await p.waitForFunction(() => document.activeElement.id === 'vosichern'); assert.equal((await merk(p)).ziel, '');
+  assert.equal(await box.textContent(), '✓ Bei den Fotos ist alles gesichert.'); await zip('#vosichern'); await p.locator('#volkinfo', {hasText: 'Gesichert (ZIP)'}).waitFor(); assert.doesNotMatch(await p.locator('#volkinfo').textContent(), /neu sichern/); await p.waitForTimeout(150); await imBild(); await bild(p, 'sichern-2-asbest');
+  // Neuladen und Umschalten ändern den Stand nicht; eine Eingabe schon
+  await p.reload(); await da.asbest(p); assert.deepEqual(await offen('asbest'), []); await zu(p, 'fotos'); await sichernAuf(); assert.equal(await box.textContent(), '✓ Bei Asbest ist alles gesichert.'); await p.keyboard.press('Escape');
+  await zu(p, 'asbest'); assert.deepEqual(await offen('asbest'), []); await p.locator('.vz').first().click(); await p.locator('[data-f="raum"]').fill('EG Bad'); await p.locator('[data-f="raum"]').press('Tab'); await p.keyboard.press('Escape'); assert.match(await p.locator('#volkinfo').textContent(), /seitdem geändert – bitte neu sichern/);
+  // auch das Protokoll steht in der ZIP: Tippen und Antippen dort sagen es sofort (Codex asbestkit#35)
+  const info = p.locator('#volkinfo'); await zip('#vosichern'); await info.filter({hasNotText: 'geändert'}).waitFor(); if (!await p.locator('#voprotfelder').isVisible()) await p.locator('#voprotstand').click();
+  await p.locator('#voprotfelder [data-kk="labor"]').fill('Testlabor'); assert.match(await info.textContent(), /seitdem geändert – bitte neu sichern/); await zip('#vosichern'); await info.filter({hasNotText: 'geändert'}).waitFor();
+  await p.locator('#voprotfelder button[data-o]').first().click(); await info.filter({hasText: 'seitdem geändert'}).waitFor();
+  // drei weitere Asbest-Listen, eine ohne Nummer: dieses Projekt zuerst, höchstens drei; Tipp öffnet eine abgelegte Liste ohne Rückfrage
+  const neuesProjekt = async nr => { if (await p.locator('#voprojekte').evaluate(d => !d.open)) await p.locator('#voprojekte summary').click(); await Promise.all([p.waitForEvent('load'), p.locator('#voneuprojekt').click()]); await da.asbest(p); if (nr) await p.fill('#vonr', nr); };
+  const erste = await lid(); await neuesProjekt('99.9002'); await einheit('DG Flur'); const zweite = await lid(); await neuesProjekt(''); await einheit('KG Flur'); await neuesProjekt('99.9003'); await einheit('EG Flur');
+  await zu(p, 'fotos'); await frage(p).locator('.nein').click(); await sichernAuf(); assert.equal(await box.locator('button').count(), 3); assert.match(await box.locator('button').first().textContent(), /^99\.9001 sichern/); assert.match(await box.textContent(), /und 1 weitere$/); assert.match(await box.textContent(), /Ohne Projekt-Nr\. sichern|99\.9002 sichern/); await bild(p, 'sichern-3-mehrere');
+  await box.locator('button').first().click(); await p.waitForURL('**/asbestkit/'); await p.waitForFunction(([k, l]) => { const o = JSON.parse(localStorage.getItem(k)); return o.lid === l && document.activeElement && document.activeElement.id === 'vosichern'; }, [VK, erste]); await nichts(p); assert.equal(await p.locator('#vonr').inputValue(), '99.9001'); assert.equal((await merk(p)).ziel, '');
+  assert.ok(await p.evaluate(l => !!localStorage.getItem('asbestkit-liste:' + l), zweite), 'die anderen Listen bleiben');
+  // zurück: ein anderes Foto-Projekt zum Sichern öffnen
+  await zu(p, 'fotos'); await p.evaluate(() => projektOeffnen('99.9005')); await fotoDazu(p); await p.evaluate(() => projektOeffnen('99.9001')); await zu(p, 'asbest'); assert.equal(await box.locator('button').count(), 1); await box.locator('button').click(); await p.waitForURL('**/vorort.html'); await p.locator('#sichern').waitFor(); assert.equal(await p.locator('#projekt').textContent(), '99.9005');
+  // die Liste gibt es nicht mehr; Hinweis, solange die andere App ihren Stand noch nie aufgeschrieben hat (vor 1.8.0 / 1.28.0)
+  await p.evaluate(k => { const m = JSON.parse(localStorage.getItem(k)); m.ziel = 'weg'; delete m.stand.asbest; localStorage.setItem(k, JSON.stringify(m)); }, SK); await p.goto(F); await da.fotos(p); assert.equal((await merk(p)).ziel, ''); assert.equal(await p.locator('#sichern').isVisible(), false);
+  await sichernAuf(); assert.equal(await box.textContent(), 'Ob bei Asbest alles gesichert ist, weiß die App hier noch nicht.Asbest einmal öffnen›'); await box.locator('button').click(); await p.waitForURL('**/asbestkit/'); await da.asbest(p); assert.equal((await merk(p)).stand.asbest.n, 4);
+  // vor 1.28.0 gesichert (ohne Fingerabdruck): zählt als ungesichert, die App sagt es auch
+  await p.evaluate(k => { const o = JSON.parse(localStorage.getItem(k)); o.gesichert = new Date().toISOString(); delete o.gesichertS; localStorage.setItem(k, JSON.stringify(o)); }, VK); await p.reload(); await da.asbest(p); assert.match(await p.locator('#volkinfo').textContent(), /bitte einmal neu sichern/); assert.equal((await offen('asbest')).length, 4);
+  // an LabelKit übergeben zählt als gesichert, aber nur, wenn alles in der Datei steht: eine Einheit ohne Stufe fehlt dort
+  await p.evaluate(k => { const o = JSON.parse(localStorage.getItem(k)); delete o.gesichert; o.e[0].p = 'A'; o.e = o.e.slice(0, 1); localStorage.setItem(k, JSON.stringify(o)); }, VK); await p.reload(); await da.asbest(p); assert.equal((await offen('asbest')).length, 4);
+  await zip('#volabelkit'); await p.locator('#volkinfo', {hasText: 'Zuletzt übergeben'}).waitFor(); await p.reload(); await da.asbest(p); assert.equal((await offen('asbest')).length, 3); await einheit('EG Diele'); await zip('#volabelkit'); await p.waitForTimeout(100); await p.reload(); await da.asbest(p); assert.equal((await offen('asbest')).length, 4);
+  // App geht in den Hintergrund (Kamera, Home): Stand steht da, auch ohne Umschalten
+  await p.goto(F); await da.fotos(p); await fotoDazu(p); await p.evaluate(() => { Object.defineProperty(document, 'hidden', {configurable: true, value: true}); document.dispatchEvent(new Event('visibilitychange')); }); assert.ok((await offen('fotos')).some(([, was]) => was === '2 Fotos'));
+  await c.close();
+}
+
 (async () => {
   const server = await starte(), U = `http://localhost:${server.address().port}`, browser = await playwright[name].launch();
   try {
     assert.equal(JSON.parse(fs.readFileSync(path.join(HIER, HIER === FOTOS ? 'vorort.webmanifest' : 'manifest.webmanifest'), 'utf8')).scope, '/', 'ohne gemeinsamen Bereich zeigt die App nach dem Wechsel eine Adressleiste');
     if (FOTOS) await fotosAllein(browser, U);
+    if (FOTOS && ASBEST) await gemeinsam(browser, U);
     if (FOTOS && ASBEST) await beide(U, server);
     assert.deepEqual(errors, []);
     console.log(`umschalter-browser (${name}): OK – ${FOTOS && ASBEST ? 'beide Apps' : 'nur diese App, die andere liegt nicht daneben'}`);

@@ -2,11 +2,18 @@
 
 Projektfotos beschreiben, sortieren und umbenennen – und daraus eine Bilddokumentation als PDF (oder ein ZIP für eine KI) erstellen.
 
-**App öffnen:** https://kaspersebastian83-dot.github.io/Bildumbenenner/ · aktuelle Version **2.16.0** (Änderungen in der App unter der Versionsnummer) · Schritt für Schritt im [Handbuch](https://kaspersebastian83-dot.github.io/aidkit/#app-fotokit)
+**App öffnen:** https://kaspersebastian83-dot.github.io/Bildumbenenner/ · aktuelle Version **2.17.0** (Änderungen in der App unter der Versionsnummer) · Schritt für Schritt im [Handbuch](https://kaspersebastian83-dot.github.io/aidkit/#app-fotokit)
 
 Schritt ② der Büro-App-Suite **Spektron** (Projektzentrale, LabelKit, FotoKit, PlanKit, BelegKit, SpesenKit; Übersicht im [README der Projektzentrale](https://github.com/kaspersebastian83-dot/Projektzentrale#readme)).
 
 Die Webadresse, die Projektdatei `_Bildumbenenner.json` und die gespeicherten Einstellungen behalten den alten Namen – so funktionieren bestehende Projekte, Lesezeichen und installierte Apps weiter. Die aktuelle Version steht oben links in der blauen Kopfzeile (Klick darauf: Änderungen, Problem melden). Daneben öffnet „? Kurzanleitung“ (oder F1) die Kurzanleitung – auch zum Ausdrucken.
+
+## Neu in 2.17.0 · 22.12.2026 – Eigene Wörter, gemeinsam sichern (FotoKit Vor Ort 1.8.0)
+
+- **Eigene Wörter** (`#wortBlatt`): „＋ Eigene“ bei „Was ist zu sehen?“, später „mehr …“ › „✎ Eigene Wörter“, oder aus der Anleitung. Feld zum Selbstfüllen (Komma oder Strichpunkt trennt mehrere), „↑“ stellt ein Wort nach vorn, „✕“ entfernt es (Beschreibungen bleiben). Gespeichert nur auf dem Handy für alle Projekte: localStorage `fotokit-vorort-woerter` = `["Wort", …]`, höchstens 40 Wörter mit je 40 Zeichen. Die ersten 6 stehen gleich als Knopf da, die übrigen unter „mehr …“. Sie zählen als Schnellwörter (Einzelfoto und „☑ Mehrere“).
+- **Weitergeben:** „Wörter teilen“ schickt die Liste als Text (jede Zeile mit „•“), „Wörter einfügen“ liest ihn, auch als Zitat in einer Mail. Vorhandene Wörter bleiben, Doppelte werden übersprungen.
+- **Gemeinsam sichern:** Unter „ZIP ↗“ steht, ob in AsbestKit noch etwas ungesichert ist (dieses Projekt zuerst). Der Knopf wechselt dorthin, öffnet die Liste und geht zu „Sichern (ZIP)“. Dazu schreibt jede App ihren Stand in `spektron-vorort` (`stand`), beim Öffnen und wenn sie in den Hintergrund geht. Der Block VORORT-WECHSEL steht weiter gleich in beiden Apps (AsbestKit ab 1.28.0).
+- Tests: `tests/woerter-browser.cjs`, `tests/umschalter-browser.cjs` (Sichern-Erinnerung in beide Richtungen).
 
 ## Neu in 2.16.0 · 22.12.2026 – Mehrere Fotos auf einmal beschreiben, Raum beim Umschalten (FotoKit Vor Ort 1.7.0)
 
