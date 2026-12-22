@@ -125,6 +125,13 @@ main#app{flex:1;flex-direction:column;gap:8px;min-height:0;padding:10px 32px 0} 
 #previewPane{flex:0 0 380px;align-self:flex-start;max-height:100%;overflow:auto;box-sizing:border-box;display:flex;flex-direction:column;gap:10px;padding:16px 18px;background:var(--panel);border-radius:var(--sp-radius);box-shadow:var(--sp-schatten)}
 .pv-img{height:clamp(110px,calc(100vh - 570px),230px);flex:none;display:flex;align-items:center;justify-content:center;border-radius:10px;background:#c9d6df;overflow:hidden;cursor:zoom-in}
 .pv-img img{max-width:100%;max-height:100%;object-fit:contain}
+/* 2.12.0: Markierung vom Handy – liegt als Zeichnung über dem Foto (die Datei bleibt unverändert) */
+.pv-img{position:relative}
+svg.mk{position:absolute;left:50%;top:50%;pointer-events:none;overflow:hidden}
+.row.discarded .thumb svg.mk{opacity:.4}
+#pvMark{white-space:nowrap;padding-left:10px;padding-right:10px;flex:0 0 auto}
+#pvMark::before{content:"";display:inline-block;width:10px;height:10px;margin-right:5px;border:2.5px solid #9aa8b3;border-radius:50%;vertical-align:-1px}
+#pvMark[aria-pressed="true"]::before{border-color:#e3211b}
 .pv-meta{display:flex;flex-direction:column;gap:2px;font-size:12.5px;color:var(--muted)}
 .pv-meta .n{font-family:var(--mono);color:var(--text);word-break:break-all}
 .fk-feld{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:700}
@@ -295,6 +302,8 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-b
 #hzTabelle img{width:48px;height:36px;object-fit:cover;border-radius:4px;background:#d7dde2;display:block}
 #hzTabelle tr.hz-da td{color:var(--muted)}
 #hzTabelle .hz-leer{color:#8a5a00}
+#hzTabelle .hz-mark{white-space:nowrap;color:#b3170f;font-weight:700}
+#hzTabelle .hz-mark::before{content:"";display:inline-block;width:9px;height:9px;margin:0 4px 0 6px;border:2px solid #e3211b;border-radius:50%;vertical-align:-1px}
 /* 2.9.0: Fotos aus AsbestKit */
 #akZeile{padding:8px 16px;border-bottom:1px solid var(--line);font-size:13px;background:color-mix(in srgb,var(--sp-app) 10%,var(--panel));display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 #akZeile[hidden]{display:none}
@@ -484,6 +493,7 @@ body{font-family:var(--sp-font);background:var(--sp-bg);color:var(--sp-text)}
         <span class="hilfe section-status" id="fSecStatus"></span></label>
       <div class="pv-knoepfe">
         <button id="pvRotR" title="Rechts drehen (Alt+R) – links: Alt+Shift+R">↻ Drehen</button>
+        <button id="pvMark" hidden title="Markierung vom Handy in der Bilddokumentation zeigen oder ausblenden – das Foto selbst bleibt unverändert">Markierung</button>
         <button id="pvDiscard" title="Alt+X">Weg</button>
       </div>
       <div class="pv-knoepfe klein" role="group" aria-label="Reihenfolge in der Bilddokumentation">
@@ -589,6 +599,7 @@ body{font-family:var(--sp-font);background:var(--sp-bg);color:var(--sp-text)}
     <button id="lb100" type="button" title="Originalgröße: ein Bildpunkt des Fotos = ein Bildpunkt am Bildschirm (Taste 1)">100 %</button>
     <span class="lb-luecke"></span>
     <button id="lbDreh" type="button" title="Rechts drehen (Taste R) – wirkt wie „Drehen“ in der Fotokarte">↻ Drehen</button>
+    <label class="lb-doku" id="lbMarkL" hidden title="Markierung vom Handy zeigen oder ausblenden – wirkt wie „Markierung“ in der Fotokarte, das Foto selbst bleibt unverändert"><input id="lbMark" type="checkbox"><span>Markierung</span></label>
     <label class="lb-doku" title="Haken = kommt in die Bilddokumentation · ohne Haken = Weg (nichts wird gelöscht)"><input id="lbDoku" type="checkbox"><span>in der Doku</span></label>
   </div>
 </div>
@@ -624,11 +635,12 @@ body{font-family:var(--sp-font);background:var(--sp-bg);color:var(--sp-text)}
 
 /* ---------- version ---------- */
 const APP_NAME = 'FotoKit';   // display name (technical names – web address, _Bildumbenenner.json, storage keys – stay „Bildumbenenner“)
-const APP_VERSION = '2.11.2';
+const APP_VERSION = '2.12.0';
 // Generated from this HTML's bytes with the build value normalized; no project format change.
-const APP_BUILD = 'sha256:10c5508928c253ce23a591f9ab41063c3e348386e592fa03a10204382884a73e';
-const APP_DATE = '2026-12-18';
+const APP_BUILD = 'sha256:5cc30ec1ff64decd9e6cef185234843a766312b439f09b4a340305cf220834c2';
+const APP_DATE = '2026-12-21';
 const CHANGELOG = [
+  ['2.12.0', '21.12.2026', 'Markieren im Foto: In der Handy-App „FotoKit Vor Ort“ (1.3.0) lässt sich die wichtige Stelle jetzt gleich vor Ort markieren. Foto antippen, dann mit dem Finger tippen (Kreis), ziehen (Pfeil) oder die Stelle umfahren (Oval), „Fertig“. „Letzte weg“ nimmt die letzte Markierung zurück. Die Markierung kommt mit der ZIP nach FotoKit und steht auf der Kachel, in der Fotokarte, im Vollbild, in der Bilddokumentation (PDF) und in der ZIP für die KI. In der Fotokarte und im Vollbild blendet „Markierung“ sie je Foto aus und wieder ein. Die Fotodatei selbst bleibt immer unverändert. Fotos, die schon im Projekt sind, bekommen eine später am Handy gesetzte Markierung beim erneuten Einlesen dazu.'],
   ['2.11.2', '21.12.2026', 'Handy-App „FotoKit Vor Ort“ (1.2.0): Jedes Projekt hat jetzt seine eigene Fotoliste. Oben „Projekt“ antippen und die Nummer eintippen oder ein Projekt auswählen – die Fotos vom Termin davor bleiben bei ihrem Projekt. Ein Tippfehler in der Nummer lässt sich berichtigen. Dazu besserer Schutz vor Fotoverlust: Die App erinnert an Fotos von früheren Tagen, die noch nicht gesichert sind, und warnt am iPhone, wenn sie im Safari-Tab statt vom Startbildschirm läuft (dort kann das iPhone die Fotos nach 7 Tagen löschen). „✓ Bereit für offline“ zeigt, dass die App auch ohne Netz startet, z. B. im Keller. Schon vorhandene Fotos auf dem Handy werden übernommen. FotoKit selbst ist unverändert.'],
   ['2.11.1', '18.12.2026', 'Handy-App „FotoKit Vor Ort“ (1.1.0) für schnelles Arbeiten beim Ortstermin umgebaut: Der Kamera-Knopf sitzt groß unten am Daumen. Nach dem Foto passt alles auf einen Bildschirm, ohne Scrollen: Der Raum wird vom Foto davor übernommen (wechseln mit „ändern“, gilt dann für die folgenden Fotos). „Was ist zu sehen?“ beantwortet ein Tipp auf Übersicht, Decke, Wand, Boden, Fenster, Tür oder Detail; Genaueres kommt ins Feld darunter. Die Probe-Nr. ist ein Tipp auf die nächste Nummer. Die Liste ist nach Raum geordnet, das Neueste oben; „Offen“ zeigt nur Fotos ohne Beschreibung. Sichern jetzt oben über „ZIP ↗“ – gelb, solange noch nicht gesichert ist. In FotoKit selbst ändert sich nur der Text der Kurzanleitung.'],
   ['2.11.0', '18.12.2026', 'Fotos vom Handy: Neu gibt es die Handy-App „FotoKit Vor Ort“ (dieselbe Adresse, Seite vorort.html). Dort fotografiert man, tippt gleich danach Raum und Beschreibung ein (oder diktiert sie), auf Wunsch die Probe-Nr., und sichert alles als eine ZIP-Datei – z. B. in OneDrive. Am PC in FotoKit: „Mehr …“ › „Fotos vom Handy einlesen …“ und die ZIP wählen. FotoKit prüft die Projekt-Nr., zeigt die Fotos vorher an und legt sie in Originalgröße in einen eigenen Unterordner von „Fotos“ (z. B. „Handy 18.12.2026“, je Aufnahmetag) – dort bleiben sie liegen. Beschreibung und Probe-Nr. stehen danach schon an den Kacheln; eingetragen wird nur in leere Felder. Dieselbe ZIP noch einmal einlesen legt keine Fotos doppelt an.'],
@@ -1046,7 +1058,9 @@ const kanonisch = v => JSON.stringify(v, (k, x) => x && typeof x === 'object' &&
 const ohneLk = x => Object.fromEntries(Object.entries(x || {}).map(([n, v]) => { if (!v || typeof v !== 'object') return [n, v]; const { lk, ...r } = v; return [n, r]; }));
 /** E2: Form des Feldes „probeLabelKit“ je Bild ({"P4": "EG Küche Heizkörper"}); anders geformt bleibt es als unbekanntes Feld stehen. */
 function lkGueltig(v){ return !!v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).length > 0 && Object.entries(v).every(([k, t]) => /^[PA]\d+$/.test(k) && typeof t === 'string' && t.length <= 500); }
-const dokuInhalt = d => kanonisch(DOKU_KINDS.map(k => k === 'discard' ? [...(d[k] || [])].sort() : k === 'extra' ? ohneLk(d[k]) : d[k] === undefined ? (k === 'order' ? [] : {}) : d[k]));
+/** 2.12.0: gezeigte Markierungen je Foto – stehen in imageExtensions (Feld „markierung“ am Bild), gehören aber zum Inhalt der Doku */
+const markInhalt = d => Object.fromEntries(Object.entries((d && d.imageExtensions) || {}).map(([n, v]) => [n, v && v.markierung && !v.markierung.aus ? v.markierung.formen : null]).filter(([, l]) => Array.isArray(l) && l.length));
+const dokuInhalt = d => kanonisch([markInhalt(d)].concat(DOKU_KINDS.map(k => k === 'discard' ? [...(d[k] || [])].sort() : k === 'extra' ? ohneLk(d[k]) : d[k] === undefined ? (k === 'order' ? [] : {}) : d[k])));
 /** Termin-Zuordnungen (je Ordner und je Foto) – sie bestimmen, welche Fotos in die Doku eines Termins gehören; „am“/„vorschlag“ zählen nicht. */
 const zuordnungInhalt = d => kanonisch([
   Object.fromEntries(Object.entries((d && d.extensions && d.extensions.ordnerTermine && typeof d.extensions.ordnerTermine === 'object' && !Array.isArray(d.extensions.ordnerTermine) ? d.extensions.ordnerTermine : {})).map(([k, v]) => [k, v && typeof v === 'object' ? v.termin : v])),
@@ -1423,8 +1437,9 @@ function applyMergedToItems(orderChanged, zuordnungNeu){
     const vorher = it.desc + '\u0000' + it.sec + '\u0000' + it.probe;
     it.desc = desc; it.sec = sec; it.probe = probe; it.lk = ex.lk ? clone(ex.lk) : undefined;
     if (it === S.cur && vorher !== desc + '\u0000' + sec + '\u0000' + probe) karteNeu = true;   // Änderung aus dem anderen Fenster gilt auch in der Fotokarte
-    if (it.el) it.el.classList.toggle('rotated', !!rotOf(it));
+    if (it.el){ it.el.classList.toggle('rotated', !!rotOf(it)); markKachel(it); }
   }
+  if (S.view[S.focus]) markAnzeigen(S.view[S.focus]);   // Markierung im anderen Fenster aus-/eingeblendet
   if (rebuild){
     const f = S.focus >= 0 && S.view[S.focus];
     if (cfg.sort === 'manual') applySort();
@@ -1602,6 +1617,75 @@ function extraVon(it){
 function moveRotKeys(pairs){
   ROT = remapKeys('rot', pairs);
 }
+/* MARKIERUNG v1 – byte-gleich in vorort.html und index.html (Prüfung: tests/markierung.cjs). Eine Markierung liegt neben dem Foto, nie darin:
+   { art: 'oval', x, y, rx, ry } oder { art: 'pfeil', x1, y1, x2, y2 } (Spitze = x2/y2), alles als Anteil (0…1) der Breite bzw. Höhe des
+   aufrecht gezeigten Fotos. Gezeichnet immer rot auf weißem Rand (lesbar auf Ruß und auf heller Wand), Strichstärke nach der kurzen Seite. */
+const MARK_ROT = '#e3211b', MARK_STRICH = .013, MARK_RAND = 1.75, MARK_MAX = 40;
+function markSauber(l){
+  if (!Array.isArray(l)) return [];
+  const z = v => typeof v === 'number' && Number.isFinite(v) ? Math.round(Math.min(1, Math.max(0, v)) * 1e4) / 1e4 : null;
+  return l.slice(0, MARK_MAX).map(m => {
+    if (!m || typeof m !== 'object') return null;
+    const k = m.art === 'pfeil' ? ['x1', 'y1', 'x2', 'y2'] : m.art === 'oval' ? ['x', 'y', 'rx', 'ry'] : [], o = { art: m.art };
+    for (const n of k) if ((o[n] = z(m[n])) === null) return null;
+    return !k.length || (m.art === 'oval' ? !o.rx || !o.ry : o.x1 === o.x2 && o.y1 === o.y2) ? null : o;
+  }).filter(Boolean);
+}
+/** Form als Pfad (für <path d> und Path2D) in einem Foto von w × h */
+function markPfad(m, w, h){
+  if (m.art === 'oval'){ const rx = m.rx * w, ry = m.ry * h; return `M${m.x * w - rx} ${m.y * h}a${rx} ${ry} 0 1 0 ${2 * rx} 0a${rx} ${ry} 0 1 0 ${-2 * rx} 0Z`; }
+  const x1 = m.x1 * w, y1 = m.y1 * h, x2 = m.x2 * w, y2 = m.y2 * h, a = Math.atan2(y2 - y1, x2 - x1), k = Math.min(Math.min(w, h) * .075, Math.hypot(x2 - x1, y2 - y1) / 2);
+  const p = r => `${x2 - k * Math.cos(a + r)} ${y2 - k * Math.sin(a + r)}`;
+  return `M${x1} ${y1}L${x2} ${y2}M${p(.55)}L${x2} ${y2}L${p(-.55)}`;
+}
+function markSvg(l, w, h){
+  const d = Math.min(w, h) * MARK_STRICH;
+  return l.map(m => { const p = markPfad(m, w, h); return [['#fff', d * MARK_RAND], [MARK_ROT, d]].map(([c, b]) => `<path d="${p}" fill="none" stroke="${c}" stroke-width="${b}" stroke-linecap="round" stroke-linejoin="round"/>`).join(''); }).join('');
+}
+/* Ende MARKIERUNG v1 */
+/* 2.12.0 Markierung eines Fotos: bilder[„Name“].markierung = { formen, stand, aus } in der Projektdatei (imageExtensions – wandert mit beim
+   Umbenennen und Umwandeln; ältere FotoKit lassen das Feld stehen). formen: siehe MARKIERUNG v1, stand: „erstellt“ der ZIP vom Handy,
+   aus: im Projekt ausgeblendet. Gezeichnet wird vor dem Drehen, die Markierung dreht sich also mit dem Foto. */
+const markRoh = it => { const e = P.data && P.data.imageExtensions && P.data.imageExtensions[it.name], m = e && e.markierung; return m && typeof m === 'object' && !Array.isArray(m) ? m : null; };
+const markFormen = it => { const m = markRoh(it); return m ? markSauber(m.formen) : []; };
+const markZeigen = it => { const m = markRoh(it); return m && !m.aus ? markSauber(m.formen) : []; };
+function markSetzen(it, m){
+  const ie = projGet('imageExtensions', {}), vorher = JSON.stringify(markZeigen(it));
+  ie[it.name] = { ...(ie[it.name] || {}), markierung: m };
+  projSet('imageExtensions', ie);
+  if (JSON.stringify(markZeigen(it)) !== vorher) dokuGeaendert([terminVon(it)]);
+  markAnzeigen(it);
+}
+function markUmschalten(it){
+  const m = it && markRoh(it); if (!m || !markFormen(it).length) return;
+  const { aus, ...rest } = m;
+  markSetzen(it, aus ? rest : { ...rest, aus: true });
+}
+/** Zeichnung über ein <img> legen (gleiche Lage, Größe und Drehung); ohne Markierung weg. w/h: Maße des Fotos, füllend: Kachel (object-fit: cover) */
+function markUeber(it, img, breite, hoehe, deg, fuellend){
+  const box = img.parentElement; let e = box.querySelector('svg.mk');
+  const l = it ? markZeigen(it) : [], w = img.naturalWidth, h = img.naturalHeight;
+  if (!l.length || !w || !img.getAttribute('src')){ if (e) e.remove(); return; }
+  if (!e){ e = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); e.setAttribute('class', 'mk'); e.setAttribute('aria-hidden', 'true'); img.after(e); }
+  e.setAttribute('viewBox', `0 0 ${w} ${h}`); e.setAttribute('preserveAspectRatio', 'xMidYMid ' + (fuellend ? 'slice' : 'meet'));
+  e.style.width = breite; e.style.height = hoehe; e.style.transform = `translate(-50%,-50%) rotate(${deg}deg)`;
+  e.innerHTML = markSvg(l, w, h);
+}
+function markKachel(it){
+  const img = it.el && it.el.querySelector('.thumb img'); if (!img) return;
+  markUeber(it, img, img.style.width || '100%', img.style.height || '100%', rotOf(it), true);
+}
+function markAnzeigen(it){
+  markKachel(it);
+  if (S.view[S.focus] === it){ fitPreview(); updatePreviewMeta(); if (lbOffen()) lbMarkZeigen(it); }
+}
+/** Markierung in ein Canvas zeichnen; g ist schon so gedreht und verschoben, dass das Foto bei (x, y) mit w × h liegt */
+function markMalen(g, l, x, y, w, h){
+  g.save(); g.translate(x, y); g.beginPath(); g.rect(0, 0, w, h); g.clip(); g.lineCap = g.lineJoin = 'round';
+  const d = Math.min(w, h) * MARK_STRICH;
+  for (const m of l){ const p = new Path2D(markPfad(m, w, h)); for (const [c, b] of [['#fff', d * MARK_RAND], [MARK_ROT, d]]){ g.strokeStyle = c; g.lineWidth = b; g.stroke(p); } }
+  g.restore();
+}
 function fitRotated(img, cw, ch, deg){
   const nw = img.naturalWidth, nh = img.naturalHeight;
   if (!nw || !cw || !ch) return;
@@ -1620,11 +1704,13 @@ function applyRotThumb(it){
   img.style.width = swap ? box.clientHeight + 'px' : '';
   img.style.height = swap ? box.clientWidth + 'px' : '';
   img.style.transform = d ? `rotate(${d}deg)` : '';
+  markKachel(it);
 }
 function fitPreview(){
   const it = S.view[S.focus], img = $('pvImg'), box = $('pvImgWrap');
   if (!it || !img.getAttribute('src') || !img.naturalWidth) return;
   fitRotated(img, box.clientWidth, box.clientHeight, rotOf(it));
+  markUeber(S.pvFuer === it ? it : null, img, img.style.width, img.style.height, rotOf(it));
 }
 function rotate(it, delta){
   if (!it || !canRotate(it)) return;
@@ -3234,6 +3320,7 @@ async function makeThumb(it){
     }catch(e){ url = URL.createObjectURL(f); }
     it.thumbUrl = url;
     box.innerHTML = ''; const img = new Image(); img.src = url; img.alt = ''; img.draggable = false; box.appendChild(img);
+    img.addEventListener('load', () => markKachel(it));
     if (it.vb) box.appendChild(it.vb);
     applyRotThumb(it);
   }catch(e){ box.textContent = '⚠'; if (it.vb) box.appendChild(it.vb); }
@@ -3446,7 +3533,7 @@ async function loadPreview(it){
   updatePreviewMeta();
   const img = $('pvImg'), box = $('pvImgWrap');
   img.onload = img.onerror = null;
-  img.removeAttribute('src'); S.pvFuer = null;   // 2.8.0: für welches Foto das Vorschaubild geladen ist (Vollbild nutzt es mit)
+  img.removeAttribute('src'); markUeber(null, img); S.pvFuer = null;   // 2.8.0: für welches Foto das Vorschaubild geladen ist (Vollbild nutzt es mit)
   if (S.pvUrl){ URL.revokeObjectURL(S.pvUrl); S.pvUrl = null; }
   const ext = it.ext.slice(1).toLowerCase();
   box.setAttribute('aria-busy', 'false');
@@ -3486,11 +3573,13 @@ function updatePreviewMeta(){
   $('pvEarlier').disabled = S.focus <= 0 || S.busy;
   $('pvLater').disabled = S.focus >= S.view.length - 1 || S.busy;
   $('pvRotR').disabled = !canRotate(it);
+  $('pvMark').hidden = !markFormen(it).length; $('pvMark').setAttribute('aria-pressed', String(!!markZeigen(it).length));
   karteFuellen(false);
   if (lbOffen()) lbKopf();   // 2.8.0: Kopfzeile des Vollbilds (Beschreibung, Bildnummer, Weg) mitziehen
 }
 $('pvDiscard').onclick = () => { const it = S.view[S.focus]; if (it) toggleDiscard(it); };
 $('pvRotR').onclick = () => rotate(S.view[S.focus], 90);
+$('pvMark').onclick = () => markUmschalten(S.view[S.focus]);
 $('pvEarlier').onclick = () => move(S.view[S.focus], -1);
 $('pvLater').onclick = () => move(S.view[S.focus], 1);
 $('pvImgWrap').onclick = openLightbox;
@@ -3571,6 +3660,7 @@ function lbKopf(){
   $('lbNach').disabled = S.focus >= n - 1;
   $('lbDreh').disabled = !canRotate(it);
   $('lbDoku').checked = !it.discard;
+  $('lbMarkL').hidden = !markFormen(it).length; $('lbMark').checked = !!markZeigen(it).length;
 }
 /** Foto in die Bühne: Maße vom Vorschaubild der Fotokarte, sobald es für dieses Foto geladen ist; sonst ein Hinweis. */
 function lbBild(){
@@ -3579,7 +3669,7 @@ function lbBild(){
   lbKopf();
   const img = $('lbImg'), pv = $('pvImg'), leer = $('lbLeer'), rahmen = $('lbRahmen');
   if (S.pvFuer !== it || !pv.naturalWidth){
-    img.removeAttribute('src'); LB.w = LB.h = 0; rahmen.hidden = true; leer.hidden = false;
+    img.removeAttribute('src'); markUeber(null, img); LB.w = LB.h = 0; rahmen.hidden = true; leer.hidden = false;
     const ext = it.ext.slice(1).toLowerCase();
     leer.textContent = !PREVIEWABLE.includes(ext) ? (HEIC_EXT.includes(ext) ? 'iPhone-Foto (HEIC) – noch nicht umgewandelt, darum keine Vorschau. Über den Fotos: „iPhone-Fotos umwandeln“.' : 'Keine Vorschau für ' + ext.toUpperCase())
       : pv.alt === 'Datei nicht lesbar' ? 'Datei nicht lesbar' : 'Foto wird geladen …';
@@ -3593,7 +3683,14 @@ function lbBild(){
   img.style.width = nw + 'px'; img.style.height = nh + 'px';
   img.style.left = (LB.w - nw) / 2 + 'px'; img.style.top = (LB.h - nh) / 2 + 'px';
   img.style.transform = deg ? `rotate(${deg}deg)` : '';
+  lbMarkZeigen(it);
   lbEinpassen();
+}
+/** Markierung im Vollbild; das große Foto ist vielleicht noch nicht fertig geladen – die Maße hat schon das Vorschaubild */
+function lbMarkZeigen(it){
+  const img = $('lbImg');
+  if (!img.naturalWidth && img.getAttribute('src')) img.addEventListener('load', () => { if (lbOffen() && S.view[S.focus]) lbMarkZeigen(S.view[S.focus]); }, { once: true });
+  markUeber(S.pvFuer === it ? it : null, img, img.style.width, img.style.height, rotOf(it));
 }
 function fitLightbox(){
   if (!lbOffen() || !LB.w) return;
@@ -3678,6 +3775,7 @@ function lbBlaettern(d){
   $('lbPlus').onclick = () => lbZoom(LB.s * 1.25);
   $('lb100').onclick = () => lbZoom(1);
   $('lbDreh').onclick = () => rotate(S.view[S.focus], 90);
+  $('lbMark').onchange = () => { markUmschalten(S.view[S.focus]); lbKopf(); };
   $('lbDoku').onchange = () => { const it = S.view[S.focus]; if (it) setDiscard([it], !$('lbDoku').checked); lbKopf(); };
   // auf dem Dokument: auch wenn der Fokus kurz außerhalb liegt (z. B. ein eben gedrückter Knopf wird abgeschaltet)
   document.addEventListener('keydown', e => {
@@ -4458,6 +4556,7 @@ function buildTxt(m, items, now, exp){
     if (it.probe.trim()) L.push(`    Probe-Nr.:     ${it.probe.trim()} (Probenahmestelle)`);
     L.push(`    Aufnahme:      ${dateOf(it)}`);
     if (rotOf(it)) L.push(`    Drehung:       ${rotOf(it)}° im Uhrzeigersinn (bereits angewendet)`);
+    if (ex && ex.processed && markZeigen(it).length) L.push('    Markierung:    rote Kreise/Pfeile zeigen die wichtige Stelle (im Bild eingezeichnet)');
     if (ex && ex.hOrig){
       L.push(`    SHA-256 Orig.: ${ex.hOrig}`);
       if (ex.hZip !== ex.hOrig) L.push(`    SHA-256 Archiv:${' '}${ex.hZip}`);
@@ -4709,7 +4808,7 @@ const loadImgOpt = () => Object.assign({}, IMG_DEFAULTS, store.get('bu-zipimg', 
 async function decodeOriented(f){
   try{ return await createImageBitmap(f, { imageOrientation: 'from-image' }); }catch(e){ return null; }
 }
-async function encodeJpeg(bmp, rot, maxEdge, q, fit){
+async function encodeJpeg(bmp, rot, maxEdge, q, fit, mark){
   const swap = rot % 180 !== 0, long = Math.max(bmp.width, bmp.height);
   let sc = maxEdge && long > maxEdge ? maxEdge / long : 1;
   // PDF: no more pixels than the frame on the page can show at the chosen dpi
@@ -4721,25 +4820,26 @@ async function encodeJpeg(bmp, rot, maxEdge, q, fit){
   const g = c.getContext('2d');
   g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.imageSmoothingQuality = 'high';
   g.translate(c.width / 2, c.height / 2); g.rotate(rot * Math.PI / 180); g.drawImage(src, -w / 2, -h / 2, w, h);
+  if (mark && mark.length) markMalen(g, mark, -w / 2, -h / 2, w, h);   // 2.12.0: nur in der Kopie für PDF/ZIP
   if (src !== bmp && src.close) src.close(); bmp.close && bmp.close();
   const blob = await new Promise(res => c.toBlob(res, 'image/jpeg', q));
   const out = blob ? { data: new Uint8Array(await blob.arrayBuffer()), w: c.width, h: c.height, scaled: sc < 1 } : null;
   c.width = c.height = 0;
   return out;
 }
-async function renderJpeg(f, rot, maxEdge, q, fit){
+async function renderJpeg(f, rot, maxEdge, q, fit, mark){
   const bmp = await decodeOriented(f);
-  return bmp ? encodeJpeg(bmp, rot, maxEdge, q, fit) : null;
+  return bmp ? encodeJpeg(bmp, rot, maxEdge, q, fit, mark) : null;
 }
-/* ZIP: keep the original bytes unless rotation or downscaling is actually needed */
+/* ZIP: keep the original bytes unless rotation, downscaling or a visible marking (2.12.0) is actually needed */
 async function exportImage(it, f, opt, buf){
   const raw = async () => ({ data: buf || new Uint8Array(await f.arrayBuffer()), name: it.final, processed: false });
-  const rot = rotOf(it);
-  if (!canRotate(it) || (!rot && !opt.shrink)) return raw();
+  const rot = rotOf(it), mark = markZeigen(it);
+  if (!canRotate(it) || (!rot && !mark.length && !opt.shrink)) return raw();
   const bmp = await decodeOriented(f);
   if (!bmp) return raw();
-  if (!rot && Math.max(bmp.width, bmp.height) <= opt.edge){ bmp.close && bmp.close(); return raw(); }
-  const r = await encodeJpeg(bmp, rot, opt.shrink ? opt.edge : null, opt.shrink ? opt.q / 100 : 0.92);
+  if (!rot && !mark.length && Math.max(bmp.width, bmp.height) <= opt.edge){ bmp.close && bmp.close(); return raw(); }
+  const r = await encodeJpeg(bmp, rot, opt.shrink ? opt.edge : null, opt.shrink ? opt.q / 100 : 0.92, null, mark);
   if (!r) return raw();
   const name = /\.jpe?g$/i.test(it.final) ? it.final : it.final.replace(/\.[^.]+$/, '') + '.jpg';
   return { data: r.data, name, processed: true, w: r.w, h: r.h, scaled: r.scaled };
@@ -5214,7 +5314,7 @@ async function buildAnnex(meta, items, progress){
   for (let i = 0; i < items.length; i++){
     const it = items[i], b = boxes.get(i), px = v => Math.round(v / 72 * Q.dpi);
     progress(`Bereite Bild ${i + 1} von ${items.length} auf: ${it.name}`, i, items.length);
-    const r = await renderJpeg(await it.handle.getFile(), canRotate(it) ? rotOf(it) : 0, null, Q.q, b ? { w: px(b.w), h: px(b.h) } : null);
+    const r = await renderJpeg(await it.handle.getFile(), canRotate(it) ? rotOf(it) : 0, null, Q.q, b ? { w: px(b.w), h: px(b.h) } : null, markZeigen(it));
     if (r) enc.set(i, r); else failed.push(it);
   }
 
@@ -5307,13 +5407,17 @@ async function recoveryFolder(id, handle){
     tx.oncomplete = () => resolve(q.result); tx.onabort = tx.onerror = () => reject(tx.error || q.error);
   }); } finally { db.close(); }
 }
+/** imageExtensions ohne Markierung (2.12.0): Aus-/Einblenden ist keine geänderte Bildzuordnung und darf die Wiederaufnahme nicht sperren.
+    Die Markierung selbst ist eine Eingabe wie die Beschreibung und steht einzeln in der Sicherung („mark“, Codex #104). */
+const ohneMark = ie => Object.fromEntries(Object.entries(ie || {}).map(([n, v]) => { if (!v || v.markierung === undefined) return [n, v]; const { markierung, ...rest } = v; return [n, rest]; }).filter(([, v]) => !v || Object.keys(v).length));
+const nurMark = ie => Object.fromEntries(Object.entries(ie || {}).filter(([, v]) => v && v.markierung).map(([n, v]) => [n, v.markierung]));
 function recoveryState(){
   return {
     drafts:Object.fromEntries(S.items.filter(it => it.desc.trim()).map(it => [it.name, it.desc])),
     extra:Object.fromEntries(S.items.map(it => [it.name, extraVon(it)]).filter(([, e]) => e)),
     discard:S.items.filter(it => it.discard).map(it => it.name), rot:clone(ROT),
     order:S.items.map(it => it.name), settings:pickNaming(cfg), meta:clone(P.data?.meta || {}),
-    identities:clone({orig:P.data?.orig || {},hash:P.data?.hash || {},imageExtensions:P.data?.imageExtensions || {}}),
+    identities:clone({orig:P.data?.orig || {},hash:P.data?.hash || {},imageExtensions:ohneMark(P.data?.imageExtensions)}), mark:clone(nurMark(P.data?.imageExtensions)),
     dialog:Object.fromEntries([...document.querySelectorAll('#dialog input[id^="m_"], #dialog textarea[id^="m_"]')].filter(el => !el.readOnly).map(el => [el.id, el.value]))
   };
 }
@@ -5396,13 +5500,23 @@ function openRecovery(){
         if (JSON.stringify(S.proj ? await readPJ(S.proj.pjDir || S.proj.dir) : null) !== record.shared) throw Error('Konflikt: Gemeinsame Projektdaten wurden geändert. Keine Übernahme.');
         if (session !== P.session || dir !== S.dir) throw Error('Projekt wurde gewechselt.');
         const state = record.state, object = v => v !== null && typeof v === 'object' && !Array.isArray(v);
-        if (!object(state.drafts) || Object.values(state.drafts).some(v => typeof v !== 'string') || !object(state.extra) || Object.values(state.extra).some(v => !object(v) || typeof v.sec !== 'string' || typeof v.probe !== 'string' || (v.lk !== undefined && !lkGueltig(v.lk))) || !object(state.rot) || Object.values(state.rot).some(v => ![0,90,180,270].includes(v)) || !object(state.settings) || !object(state.meta) || !object(state.dialog) || Object.values(state.dialog).some(v => typeof v !== 'string') || !Array.isArray(state.discard) || state.discard.some(v => typeof v !== 'string')) throw Error('Beschädigte Sitzungseingaben. Keine Übernahme.');
+        if (!object(state.drafts) || Object.values(state.drafts).some(v => typeof v !== 'string') || !object(state.extra) || Object.values(state.extra).some(v => !object(v) || typeof v.sec !== 'string' || typeof v.probe !== 'string' || (v.lk !== undefined && !lkGueltig(v.lk))) || !object(state.rot) || Object.values(state.rot).some(v => ![0,90,180,270].includes(v)) || !object(state.settings) || !object(state.meta) || !object(state.dialog) || Object.values(state.dialog).some(v => typeof v !== 'string') || !Array.isArray(state.discard) || state.discard.some(v => typeof v !== 'string') || (state.mark !== undefined && (!object(state.mark) || Object.values(state.mark).some(v => !object(v) || !Array.isArray(v.formen))))) throw Error('Beschädigte Sitzungseingaben. Keine Übernahme.');
         if (!Array.isArray(state.order) || state.order.length !== S.items.length || new Set(state.order).size !== S.items.length || S.items.some(it => !state.order.includes(it.name))) throw Error('Bildbestand stimmt nicht überein.');
-        if (!same(state.identities, {orig:P.data.orig || {},hash:P.data.hash || {},imageExtensions:P.data.imageExtensions || {}})) throw Error('Bildzuordnungen wurden geändert. Vollständige N2-Fassungen prüfen; keine Übernahme.');
+        if (!same(state.identities, {orig:P.data.orig || {},hash:P.data.hash || {},imageExtensions:ohneMark(P.data.imageExtensions)})) throw Error('Bildzuordnungen wurden geändert. Vollständige N2-Fassungen prüfen; keine Übernahme.');
         // Only editable fields are replayed; raw project JSON and original images are never replaced.
         for (const it of S.items){ if (it.thumbUrl){ URL.revokeObjectURL(it.thumbUrl); it.thumbUrl=null; } it.thumbState=0; it.el=null; it.desc=state.drafts[it.name] || ''; it.sec=state.extra[it.name]?.sec || ''; it.probe=state.extra[it.name]?.probe || ''; it.lk=state.extra[it.name]?.lk ? clone(state.extra[it.name].lk) : undefined; it.discard=state.discard.includes(it.name); }
         ROT=clone(state.rot); cfg={...cfg,...state.settings}; applyCfgToUI();
         P.data.meta=clone(state.meta); P.data.order=clone(state.order); dokuGeaendert();
+        if (state.mark){   // fehlt in Sicherungen vor 2.12.0: dann bleibt die Markierung aus der Projektdatei
+          const ie = projGet('imageExtensions', {});
+          for (const it of S.items){
+            const { markierung, ...rest } = ie[it.name] || {}, m = Object.hasOwn(state.mark, it.name) ? state.mark[it.name] : null;
+            if (m) ie[it.name] = { ...rest, markierung: { ...m, formen: markSauber(m.formen) } };
+            else if (Object.keys(rest).length) ie[it.name] = rest;
+            else delete ie[it.name];
+          }
+          projSet('imageExtensions', ie);
+        }
         S.items.sort((a,b) => state.order.indexOf(a.name)-state.order.indexOf(b.name));
         buildRows(); recompute(); flushDrafts(); saveExtra(); saveRot(); saveDiscards(); scheduleProjSave();
         S.cur = null; if (S.view.length) setFocus(Math.min(Math.max(S.focus, 0), S.view.length - 1), false);   // neue Kacheln: eine gewählt, Tastatur erreichbar
@@ -5975,7 +6089,7 @@ async function handyPlan(file){
     gesehen.add(datei);
     const e = nachName.get((basis + f.datei).normalize('NFC'));
     if (!e){ fehlt.push(datei); continue; }
-    fotos.push({ e, datei, ordner: handyOrdner(f.aufgenommen), text: handyText(f), probe: String(f.probe == null ? '' : f.probe).trim() });
+    fotos.push({ e, datei, ordner: handyOrdner(f.aufgenommen), text: handyText(f), probe: String(f.probe == null ? '' : f.probe).trim(), mark: Array.isArray(f.markierung) ? markSauber(f.markierung) : null });   // null: ZIP aus Vor Ort bis 1.2.0
   }
   if (!fotos.length) throw new Error(fehlt.length ? 'Die Fotos fehlen in der ZIP – wurde sie ganz heruntergeladen?' : 'In der ZIP sind keine Fotos.');
   /* schon im Projekt? Nach dem Inhalt, nicht nach dem Namen (Codex #101): gleiche Größe → SHA-256 vergleichen, über alle Fotos der Liste –
@@ -6024,10 +6138,10 @@ function handyDialog(plan){
   z.push(`<div class="hz-ok">✓ ${plan.fotos.length} Foto${plan.fotos.length === 1 ? '' : 's'}, aufgenommen am ${esc(tage.join(', '))}</div>`);
   if (plan.fehlt.length) z.push(`<div class="hz-warn">⚠ ${plan.fehlt.length} Foto${plan.fehlt.length === 1 ? ' fehlt' : 's fehlen'} in der ZIP: ${esc(plan.fehlt.slice(0, 3).join(', '))}${plan.fehlt.length > 3 ? ' …' : ''}</div>`);
   const schon = plan.fotos.length - neu.length;
-  if (schon) z.push(`<div class="hz-info">${schon === plan.fotos.length ? 'Alle Fotos sind' : schon + ' Foto' + (schon === 1 ? ' ist' : 's sind')} schon im Projekt – sie werden nicht noch einmal angelegt${schon === plan.fotos.length ? '; leere Beschreibungen werden ergänzt' : ''}.</div>`);
+  if (schon) z.push(`<div class="hz-info">${schon === plan.fotos.length ? 'Alle Fotos sind' : schon + ' Foto' + (schon === 1 ? ' ist' : 's sind')} schon im Projekt – sie werden nicht noch einmal angelegt${schon === plan.fotos.length ? '; leere Beschreibungen werden ergänzt' : ''}${plan.fotos.some(f => f.schonDa && f.mark && f.mark.length) ? ', neue Markierungen übernommen' : ''}.</div>`);
   z.push(`<div>→ Ziel: Ordner ${ordner.map(o => `<b>Fotos/${esc(o)}</b>`).join(', ')} – die Fotos bleiben dort liegen. Beschreibung und Probe-Nr. werden nur in leere Felder eingetragen.</div>`);
   $('hzPruef').innerHTML = z.join('');
-  const zeilen = plan.fotos.map((f, i) => `<tr${f.schonDa ? ' class="hz-da"' : ''}><td><img data-i="${i}" alt="" width="48" height="36"></td><td>${esc(f.datei)}${f.schonDa ? ` <small>(schon da${f.vorhanden && f.vorhanden !== fotoSchluessel(f.ordner, f.datei) ? ': ' + esc(f.vorhanden) : ''})</small>` : ''}</td><td>${f.text ? esc(f.text) : '<span class="hz-leer">ohne Beschreibung</span>'}</td><td>${esc(f.probe)}</td></tr>`);
+  const zeilen = plan.fotos.map((f, i) => `<tr${f.schonDa ? ' class="hz-da"' : ''}><td><img data-i="${i}" alt="" width="48" height="36"></td><td>${esc(f.datei)}${f.schonDa ? ` <small>(schon da${f.vorhanden && f.vorhanden !== fotoSchluessel(f.ordner, f.datei) ? ': ' + esc(f.vorhanden) : ''})</small>` : ''}</td><td>${f.text ? esc(f.text) : '<span class="hz-leer">ohne Beschreibung</span>'}${f.mark && f.mark.length ? ' <small class="hz-mark">markiert</small>' : ''}</td><td>${esc(f.probe)}</td></tr>`);
   $('hzTabelle').innerHTML = `<tr><th></th><th>Datei</th><th>Beschreibung</th><th>Probe</th></tr>` + zeilen.join('');
   $('hzLos').textContent = neu.length ? `${neu.length} Foto${neu.length === 1 ? '' : 's'} einlesen` : 'Beschreibungen ergänzen';
   $('dlgHandy').showModal();
@@ -6071,7 +6185,8 @@ async function handyEinlesen(plan){
   }); }catch(e){ banner('err', `Das Einlesen der Fotos vom Handy ging nicht: ${esc(e && e.message || e)}`); return; }
   if (!ok) return;
   // Beschreibung und Probe nur in leere Felder (wie 2.9.0 AsbestKit)
-  let nDesc = 0, nProbe = 0;
+  let nDesc = 0, nProbe = 0, nMark = 0;
+  const stand = typeof plan.d.erstellt === 'string' ? plan.d.erstellt : '';
   const nachName = new Map((S.items || []).map(it => [String(it.name).normalize('NFC'), it])), da = [];
   for (const f of plan.fotos){
     const it = nachName.get((f.vorhanden || fotoSchluessel(f.ordner, f.datei)).normalize('NFC')); if (!it) continue;
@@ -6079,13 +6194,18 @@ async function handyEinlesen(plan){
     if (P.readOnly) continue;
     if (f.text && !it.desc.trim()){ it.desc = f.text; nDesc++; }
     if (f.probe && !it.probe.trim()){ it.probe = f.probe; nProbe++; }
+    /* Markierung (2.12.0): wird nur am Handy gesetzt, darum gilt die jüngere ZIP – auch wenn dort alle weggenommen wurden. „Ausgeblendet“ bleibt.
+       Der Zeitstempel wird immer gemerkt, auch bei leerer oder gleicher Markierung – sonst käme eine ältere ZIP danach wieder durch (Codex #104). */
+    const m = markRoh(it);
+    if (f.mark && (!m || String(m.stand || '') < stand)){ const neu = !same(markFormen(it), f.mark); markSetzen(it, { ...(m || {}), formen: f.mark, stand }); if (neu && f.mark.length) nMark++; }
   }
   if (nDesc || nProbe){ recompute(); saveDrafts(); saveExtra(); const fo = S.view[S.focus]; if (fo){ $('fDesc').value = fo.desc; $('fProbe').value = fo.probe; } updatePreviewMeta(); }
   const ordner = [...new Set(plan.fotos.map(f => f.ordner))].map(o => '„Fotos/' + esc(o) + '“').join(', ');
   const schon = plan.fotos.filter(f => f.schonDa).length;
   const text = (geschrieben ? `✓ ${geschrieben} Foto${geschrieben === 1 ? '' : 's'} vom Handy eingelesen in ${ordner}.` : `Keine neuen Fotos – ${schon === 1 ? 'das Foto war' : 'alle Fotos waren'} schon da.`) +
     (schon && geschrieben ? ` ${schon} ${schon === 1 ? 'war' : 'waren'} schon da.` : '') +
-    (nDesc || nProbe ? ` Eingetragen: ${nDesc} Beschreibung${nDesc === 1 ? '' : 'en'}${nProbe ? `, ${nProbe} Probe-Nr.` : ''} (nur leere Felder).` : '');
+    (nDesc || nProbe ? ` Eingetragen: ${nDesc} Beschreibung${nDesc === 1 ? '' : 'en'}${nProbe ? `, ${nProbe} Probe-Nr.` : ''} (nur leere Felder).` : '') +
+    (nMark ? ` ${nMark} Foto${nMark === 1 ? '' : 's'} mit Markierung.` : '');
   if (fehler){ banner('err', `${text} ⚠ Abgebrochen: ${esc(fehler)} Die übrigen Fotos bitte noch einmal einlesen – schon vorhandene werden übersprungen.`); return; }
   banner(hinweis ? 'info' : 'ok', text + (hinweis ? '<br>' + hinweis : '') + (da.length ? ' <span class="spacer"></span><button id="bHandyZeigen">Erstes davon zeigen</button>' : ''));
   if (da.length) $('bHandyZeigen').onclick = () => { const i = S.view.indexOf(da[0]); if (i >= 0) setFocus(i, true); else banner('info', 'Die Fotos stehen unter einem anderen Termin – oben „Alle“ wählen.'); };
@@ -6702,6 +6822,7 @@ const HELP_HTML = `
   <li><b>Projekt öffnen:</b> in der Projektzentrale „Fotos“ – oder oben auf das Projekt bzw. unten „Mehr …“ › „Anderen Ordner öffnen …“. Oben im Kopfband stehen dann Projektnummer und Ort groß, daneben die sechs Schritte. Wurde nur der Ordner <code>Fotos</code> gewählt, steht über den Fotos „Projekt zuordnen …“. Neue Fotos – auch nach einer schon erstellten Bilddokumentation – einfach in den Ordner kopieren: Beim Zurückkommen meldet FotoKit „n neue Fotos“ mit „Jetzt einlesen“ (sonst „Mehr …“ › „Fotos neu einlesen“). Alles Eingetragene bleibt, die neuen Fotos kommen ans Ende; danach die Bilddokumentation einfach neu erstellen. Einlesen liest immer die Fotos des Projekts, an dem gerade in Spektron gearbeitet wird.</li>
   <li><b>Fotos in Unterordnern:</b> Haben Kollegen ihre Fotos in Unterordnern von <code>Fotos</code> abgelegt (z. B. <code>Bilder Stefan</code>, <code>fotos ka 20.08</code>), zeigt FotoKit sie dort, wo sie liegen – nichts wird verschoben oder umbenannt. Über den Kacheln jedes Ordners steht eine Zeile mit seinem Namen. FotoKit liest eine Ebene; Ordner mit „_“ vorn (<code>_aussortiert</code>, <code>_Originale</code>) zählen nicht.</li>
   <li><b>Fotos vom Handy:</b> Mit der Handy-App <a href="vorort.html" target="_blank" rel="noopener">FotoKit Vor Ort</a> fotografieren und gleich Raum und Beschreibung eingeben, dann oben „ZIP ↗“ › „In OneDrive sichern“. Am PC „Mehr …“ › <b>„Fotos vom Handy einlesen …“</b> und die ZIP wählen: Die Fotos kommen in Originalgröße in den Unterordner <code>Fotos/Handy TT.MM.JJJJ</code>, Beschreibung und Probe-Nr. stehen schon dabei (nur in leeren Feldern). Erst danach auf dem Handy „Liste leeren“.</li>
+  <li><b>Markierung vom Handy:</b> Wurde in der Handy-App eine Stelle markiert (roter Kreis, Pfeil oder Oval), steht die Markierung auch in FotoKit auf dem Foto und kommt mit in die Bilddokumentation. Soll sie nicht hinein: Foto anklicken und in der Fotokarte (oder im Vollbild) <b>„Markierung“</b> ausschalten – jederzeit wieder einschaltbar. Die Fotodatei selbst bleibt unverändert.</li>
   <li><b>Mehrere Ortstermine:</b> Ist in der Projektzentrale ein weiterer Ortstermin eingetragen, fragt FotoKit je Ordner einmal, zu welchem Termin er gehört – mit einem Vorschlag aus dem Datum im Ordnernamen (sonst dem Aufnahmedatum): „Ja“ oder „anderer …“. Liegt ein Termin höchstens ${TERMIN_NAH_TAGE} Tage vor oder nach diesem Datum, fragt FotoKit zuerst, ob die Fotos zu ihm gehören („Ja, Termin 2“); erst „Neuen Termin … anlegen“ legt einen neuen an. Passt das Datum zu gar keinem Termin, legt „Anlegen“ ihn in den Projektdaten an. Bis dahin sind die Fotos gelb gestrichelt. Gehört ein Foto zu einem anderen Termin als seine Probe, steht ein kleiner Hinweis auf der Kachel. Über den Fotos „Termin 1 · Termin 2 · Alle“ – die Bilddokumentation entsteht für den gewählten Termin (oder alle) und trägt dessen Datum.</li>
   <li><b>Welche Fotos gehören in die Doku?</b> Jede Kachel hat oben links den Haken „in der Doku“. Ohne Haken ist das Foto <b>Weg</b> (abgeblendet, bleibt an seinem Platz, bekommt keine Bildnummer) – dasselbe wie der Knopf „Weg“ in der Fotokarte. Sollen nur wenige Fotos in die Doku: über den Kacheln „Keine“, dann die gewünschten anhaken. „Alle“, „Keine“ und „Umkehren“ lassen sich rückgängig machen. Nichts wird gelöscht.</li>
   <li><b>Foto groß ansehen:</b> Knopf <b>⛶</b> unten rechts auf der Kachel (oder Doppelklick, Taste <kbd>V</kbd>) öffnet das Foto im <b>Vollbild</b> in voller Auflösung. Mit ‹ › oder den Pfeiltasten durch die Fotos blättern; ein Klick ins Foto oder das Mausrad zoomt hinein, Ziehen verschiebt den Ausschnitt, „Einpassen“ zeigt wieder das ganze Foto. „Drehen“ und „in der Doku“ unten wirken wie in der Fotokarte. <kbd>Esc</kbd> schließt. Über den Fotos stellt <b>„Kacheln: Klein · Mittel · Groß“</b> die Größe der Kacheln ein (merkt sich der Browser).</li>
@@ -6711,7 +6832,7 @@ const HELP_HTML = `
 </ol>
 <h4>Unter „Mehr …“ (unten links)</h4>
 <ul>
-  <li><b>📲 Fotos vom Handy einlesen …</b> – ZIP aus der Handy-App „FotoKit Vor Ort“: Projekt-Nr. wird geprüft, Vorschau, Fotos in einen eigenen Unterordner von <code>Fotos</code>, Beschreibung und Probe-Nr. in leere Felder. Schon eingelesene Fotos werden übersprungen.</li>
+  <li><b>📲 Fotos vom Handy einlesen …</b> – ZIP aus der Handy-App „FotoKit Vor Ort“: Projekt-Nr. wird geprüft, Vorschau, Fotos in einen eigenen Unterordner von <code>Fotos</code>, Beschreibung und Probe-Nr. in leere Felder, Markierungen dazu. Schon eingelesene Fotos werden übersprungen (eine neuere Markierung wird übernommen).</li>
   <li><b>Dateinamen …</b> – wie die Fotos nach „Dateien umbenennen“ heißen (Präfix, Datum, Nummer, Probe-Nr., Trenner …), mit Beispiel. Die Dateinummer folgt der Bildnummer (mit der eingestellten Startnummer); ohne Beschreibung bleibt der Dateiname erhalten. Sortieren ändert keine Dateien – geplante Namen werden erst mit „Dateien umbenennen“ und „Jetzt ausführen“ übernommen.</li>
   <li><b>Dateien umbenennen …</b> – benennt die Fotos im Ordner nach der Beschreibung (z. B. <code>07_P2_Küche_Decke.jpg</code> = Bild 7) und verschiebt Weg-Fotos nach <code>_aussortiert</code> (einstellbar). Für die Bilddokumentation nicht nötig – hilft aber, einzelne Fotos im Explorer wiederzufinden, etwa um eines direkt in den Bericht einzufügen. Beim ersten Erstellen der Bilddoku eines Projekts bietet der Dialog „Bilddokumentation erstellen“ es einmal an – vorher, damit das PDF die neuen Namen nennt. Rückgängig ist danach möglich.</li>
   <li><b>ZIP für KI exportieren …</b> – Fotos mit neuen Namen plus Anweisung und Projektdaten, wenn eine KI die Dokumentation erstellen soll.</li>

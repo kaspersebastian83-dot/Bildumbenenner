@@ -37,7 +37,7 @@ function check(data,expected){
 }
 const meta=()=>({anlage:'Anlage B1',proj:'26.0101',objekt:'Fiktives Objekt \u00c4\u00d6\u00dc \u00df \u20ac',ereignis:'Synthetischer Test',sdatum:'2026-10-12',ort:'2026-10-22',sv:'Dipl.-Ing. Beispiel',img:{shrink:false,edge:1600,q:90},pdf:{perPage:2,maxMB:14,secPage:false}});
 const items=n=>Array.from({length:n},(_,i)=>({name:`Bild_${i}.jpg`,final:`Bild_${i}.jpg`,ext:'.jpg',desc:`Motiv ${i+1} \u00e4\u00f6\u00fc \u00df \u20ac (Details)`,secEff:i<2?'Au\u00dfen':'Innen',probe:'',docNr:i+1,date:new Date('2026-10-22T09:30:00Z'),dateSrc:'Datei',handle:{getFile:async()=>({i})}}));
-function harness(renderJpeg){const c={Blob,TextEncoder,Uint8Array,atob,APP_NAME:'FotoKit',APP_VERSION:'1.9.4',store:{get:()=>({})},docBaseName:()=> 'Muster',fmtDate:()=> '22.10.2026',fmtTime:()=> '09:30',deDate:x=>x,renderJpeg,canRotate:()=>true,rotOf:()=>0};vm.runInNewContext(html.slice(start,end)+'\nthis.build=buildAnnex;',c);return c.build;}
+function harness(renderJpeg){const c={Blob,TextEncoder,Uint8Array,atob,APP_NAME:'FotoKit',APP_VERSION:'1.9.4',store:{get:()=>({})},docBaseName:()=> 'Muster',fmtDate:()=> '22.10.2026',fmtTime:()=> '09:30',deDate:x=>x,renderJpeg,canRotate:()=>true,rotOf:()=>0,markZeigen:()=>[]};vm.runInNewContext(html.slice(start,end)+'\nthis.build=buildAnnex;',c);return c.build;}
 const LONG_TEXT_MARKERS = ['ENDEBILD', 'ENDEABSCHNITT', 'ENDEOBJEKT'];
 function assertLongText(text){
  for(const marker of LONG_TEXT_MARKERS)assert.ok(text.includes(marker),`Missing long-text marker: ${marker}`);

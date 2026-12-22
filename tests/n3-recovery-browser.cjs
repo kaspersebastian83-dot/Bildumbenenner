@@ -60,6 +60,17 @@ const fixture=version=>({app:'Bildumbenenner',format:version==='99.0.0'?2:1,vers
   deny=false;await p.locator('#bSaveRetry').click();await p.locator('#recoveryStatus').filter({hasText:/Projekt gespeichert/}).waitFor();assert.equal(JSON.parse(files.get(primary)).bilder['a.jpg'].beschreibung,'FAILED PROJECT WRITE');
   console.log('PASS N3 RETRY: successful project commit distinguished from local-only recovery copy');
   offerUpdate=false;
+  // 2.12.0 (Codex #104): Markierung ausgeblendet, Speichern schlägt fehl, Fenster zu → die Wiederaufnahme blendet sie wieder aus.
+  await p.close();const marked=fixture('1.9.5');marked.bilder['a.jpg'].markierung={formen:[{art:'oval',x:.5,y:.5,rx:.2,ry:.2}],stand:'2026-01-01T00:00:00.000Z'};marked.bilder['b.jpg'].markierung={formen:[{art:'pfeil',x1:.1,y1:.1,x2:.6,y2:.6}],stand:'2026-01-01T00:00:00.000Z'};put(primary,marked);
+  const marks=(p,n)=>p.waitForFunction(n=>document.querySelectorAll('#list .thumb svg.mk').length===n,n);
+  // einmal normal speichern: beim ersten Öffnen einer älteren Datei schreibt FotoKit selbst (sonst zu Recht „Konflikt“)
+  p=await page();p.on('dialog',d=>d.accept());await open(p);await marks(p,2);await desc(p).fill('Mark A');await p.locator('#recoveryStatus').filter({hasText:/Projekt gespeichert/}).waitFor();await p.close();const kept=JSON.parse(files.get(primary)).bilder;
+  deny=true;p=await page();p.on('dialog',d=>d.accept());await open(p);await marks(p,2);await ui.foto(p,0);await p.locator('#pvMark').click();await marks(p,1);await p.locator('#bSaveRetry').waitFor();await p.close({runBeforeUnload:true});
+  assert.equal(JSON.parse(files.get(primary)).bilder['a.jpg'].markierung.aus,undefined,'project file still has the old state');
+  deny=false;p=await page();p.on('dialog',d=>d.accept());await open(p);await marks(p,2);await choose(p,'"aus": true');await p.locator('#rApply').click();await p.locator('#overlay').waitFor({state:'hidden'});await marks(p,1);
+  await p.locator('#recoveryStatus').filter({hasText:/Projekt gespeichert/}).waitFor();
+  {const b=JSON.parse(files.get(primary)).bilder;assert.deepEqual(b['a.jpg'].markierung,{...kept['a.jpg'].markierung,aus:true});assert.deepEqual(b['b.jpg'].markierung,kept['b.jpg'].markierung);}
+  console.log('PASS N3 MARKIERUNG: hidden marking survives a failed project write and explicit resume');
   // Real browser-process restart with a persistent synthetic profile, same origin.
   await context.close();
   const profile=fs.mkdtempSync(path.join(os.tmpdir(),'n3-recovery-profile-'));

@@ -167,13 +167,12 @@ const shot = async (page, name) => { if (SHOTS) { await page.waitForTimeout(250)
   await h.waitForFunction(() => document.getElementById('blattT').textContent === 'Foto 2');
   await wische(-120);   // kein Foto dahinter: bleibt
   assert.equal(await h.locator('#blattT').textContent(), 'Foto 2');
-  // Foto antippen = groß, nochmal = wieder klein
-  const fotoH = () => h.locator('#fotoRahmen').evaluate(e => e.getBoundingClientRect().height);
-  const klein = await fotoH();
+  // Foto antippen = groß zum Ansehen und Markieren (ab 1.3.0, ausführlich in markierung-browser.cjs), „Fertig“ = zurück
   await h.locator('#blattBild').tap();
-  assert.ok(await fotoH() > klein * 2, 'Foto groß');
-  await h.locator('#blattBild').tap();
-  assert.equal(await fotoH(), klein);
+  await h.locator('#mark').waitFor();
+  assert.ok(await h.locator('#buehne').evaluate(e => e.getBoundingClientRect().height > innerHeight * .6), 'Foto groß');
+  await h.locator('#markOk').tap();
+  await h.locator('#mark').waitFor({ state: 'hidden' });
   await h.locator('#fertig').click();
   // Löschen fragt erst nach: ein versehentlicher Tipper löscht nichts
   await h.setInputFiles('#galerie', { name: 'falsch.jpg', mimeType: 'image/jpeg', buffer: bilder[0] });
