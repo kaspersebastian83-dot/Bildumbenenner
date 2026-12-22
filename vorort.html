@@ -86,6 +86,8 @@ textarea.feld{height:52px;min-height:52px;padding:13px 14px;resize:none;line-hei
 .hin.gelb{color:#7a5b00;font-weight:600}
 .gross{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:64px;margin:14px 0 6px;border:2px solid var(--sp-app);background:#e8f3f7;color:#1f6580;font-weight:700;font-size:19px;border-radius:var(--sp-radius);cursor:pointer;text-align:center;padding:8px 12px}
 .gross.weiss{background:#fff}
+#odWeg ol{margin:6px 0 10px;padding-left:22px}#odWeg li{margin:4px 0}
+.gross[hidden]{display:none}
 .gross:disabled{opacity:.5;cursor:not-allowed}
 .vo-kam input,.vo-gal input,.vo-naechstes input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .vo-link2{background:none;border:0;color:#1f6580;text-decoration:underline;font-size:14px;padding:8px 2px;cursor:pointer}
@@ -366,9 +368,10 @@ textarea.feld{height:52px;min-height:52px;padding:13px 14px;resize:none;line-hei
     <div class="box" id="sichernInfo"></div>
     <div class="schutz dabei" id="dabei" role="group" aria-label="Alles dabei?" hidden></div>
     <button type="button" class="gross" id="teilen" disabled>↗ In OneDrive sichern (Teilen)</button>
-    <p class="hin">Im Teilen-Menü <b>OneDrive</b> wählen und den Projektordner aussuchen (iPhone: „In Dateien sichern“ › OneDrive).</p>
+    <p class="hin" id="teilenHin">Im Teilen-Menü <b>OneDrive</b> wählen und den Projektordner aussuchen (iPhone: „In Dateien sichern“ › OneDrive).</p>
     <button type="button" class="gross weiss" id="laden" disabled>⬇ Nur auf dem Handy speichern</button>
     <p class="hin" id="sichernMeldung" role="status"></p>
+    <div class="box" id="odWeg" hidden><b>Danach in OneDrive hochladen:</b><ol><li>Die App <b>OneDrive</b> öffnen und in den Projektordner gehen.</li><li><b>Hinzufügen (＋)</b> › <b>Hochladen</b> antippen.</li><li>Die ZIP aus <b>„Downloads“</b> wählen.</li></ol>Bitte nicht „Teilen“ im Menü ⋮ des Browsers nehmen: Das teilt nur diese Seite, nicht die Fotos.</div>
     <div class="box">Am PC: FotoKit › <b>„Mehr …“ › „Fotos vom Handy einlesen …“</b> und diese ZIP-Datei wählen. Die Fotos kommen in einen eigenen Unterordner in „Fotos“, Abschnitt, Beschreibung und Probe-Nr. stehen schon dabei.</div>
     <button type="button" class="loeschen" id="leeren">Projekt vom Handy löschen …</button>
   </div>
@@ -388,7 +391,7 @@ textarea.feld{height:52px;min-height:52px;padding:13px 14px;resize:none;line-hei
       <li><b>Markieren</b> nur, wenn es nötig ist: Foto antippen, dann mit dem Finger <b>tippen</b> (Kreis), <b>ziehen</b> (Pfeil) oder eine Stelle <b>umfahren</b> (Oval), „Fertig“. „Letzte weg“ nimmt die letzte Markierung zurück. Das Original bleibt unverändert; am PC lässt sich die Markierung ausblenden.</li>
       <li><b>📷 Nächstes Foto</b> – so weiter durch das Objekt. Gelb in der Liste = noch ohne Beschreibung.</li>
       <li><b>Vor der Abfahrt</b> oben <b>ZIP ↗</b> antippen: <b>„Alles dabei?“</b> zeigt, was fehlen könnte – Räume ohne Übersichtsfoto (je Wohnung), Lücken bei den Probe-Nummern, Fotos ohne Beschreibung, Raum oder Abschnitt. Ein Tipp führt zur Stelle, „Fertig“ wieder zurück. Sichern geht immer trotzdem.</li>
-      <li>Dort <b>„In OneDrive sichern“</b>: Die ZIP enthält alle Fotos in Originalgröße und die Beschreibungen.</li>
+      <li id="hilfeSichern">Dort <b>„In OneDrive sichern“</b>: Die ZIP enthält alle Fotos in Originalgröße und die Beschreibungen.</li>
       <li>Am PC in <b>FotoKit</b>: „Mehr …“ › „Fotos vom Handy einlesen …“ und die ZIP wählen.</li>
       <li>Erst wenn die Fotos in FotoKit angekommen sind: <b>Projekt vom Handy löschen</b> (unter „ZIP ↗“).</li>
     </ol>
@@ -419,7 +422,7 @@ textarea.feld{height:52px;min-height:52px;padding:13px 14px;resize:none;line-hei
    Ab 1.2.0 (Wunsch Dr. S 21.12.2026) hat jedes Projekt seine eigene Liste:
      localStorage „fotokit-vorort:<uid>“ = { nr, uid, zaehler, fotos, gesichert }   (je Projekt)
      localStorage „fotokit-vorort“       = { fassung: 2, aktiv: <uid> }              (bis 1.1.0 stand hier die einzige Liste; laden() übernimmt sie) */
-const VO_VERSION = '1.5.2';
+const VO_VERSION = '1.5.3';
 const SPEICHER = 'fotokit-vorort';
 const GESCHOSSE = ['KG', 'EG', '1. OG', '2. OG', '3. OG', '4. OG', '5. OG', '6. OG', '7. OG', 'DG', 'außen'];
 const RAEUME = ['Flur', 'Treppenhaus', 'Küche', 'Bad', 'Wohnen', 'Schlafen', 'Heizung', 'Technik', 'Dachboden'];
@@ -1335,9 +1338,16 @@ function sichernMit(art){
     return;
   }
   herunterladen(datei); gesichert(z);
-  meldung(art === 'teilen' ? `Teilen geht in diesem Browser nicht – die ZIP wurde gespeichert (${datei.name}). Bitte von dort in OneDrive hochladen.` : `✓ Gespeichert: ${datei.name} (Downloads bzw. App „Dateien“)`);
+  meldung(art === 'teilen' ? `Teilen geht in diesem Browser nicht – die ZIP wurde gespeichert (${datei.name}). Bitte von dort in OneDrive hochladen.` : ANDROID ? `✓ Gespeichert in „Downloads“: ${datei.name}. Jetzt noch in OneDrive hochladen.` : `✓ Gespeichert: ${datei.name} (Downloads bzw. App „Dateien“)`);
 }
 $('teilen').onclick = () => sichernMit('teilen');
+/* Chrome auf Android teilt keine ZIP: canShare() sagt zwar ja, share() lehnt aber jede Endung außerhalb einer festen Liste ab
+   (Chromium ShareServiceImpl.java, PERMITTED_EXTENSIONS). Darum dort kein Teilen-Knopf, sondern speichern und in der OneDrive-App hochladen. */
+if (ANDROID){
+  $('teilen').hidden = $('teilenHin').hidden = true; $('odWeg').hidden = false;
+  $('laden').textContent = '⬇ ZIP auf dem Handy speichern'; $('laden').classList.remove('weiss');
+  $('hilfeSichern').innerHTML = 'Dort <b>„ZIP auf dem Handy speichern“</b>, danach die Datei in der App <b>OneDrive</b> in den Projektordner hochladen (die Schritte stehen dabei). Die ZIP enthält alle Fotos in Originalgröße und die Beschreibungen.';
+}
 $('laden').onclick = () => sichernMit('laden');
 function leerenFrage(an){
   const b = $('leeren'), offen = V.fotos.length && V.gesichert !== stand();
