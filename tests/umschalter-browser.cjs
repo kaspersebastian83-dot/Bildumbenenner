@@ -107,6 +107,45 @@ async function beide(U, server) {
     await zu(p, 'fotos'); await p.evaluate(() => projektOeffnen('99.9001')); await zu(p, 'asbest');
     await Promise.all([p.waitForEvent('load'), frage(p).locator('.ja').click()]); await da.asbest(p); assert.equal(await p.locator('.vz').count(), 1);
     await p.locator('.vz-auf').click(); await p.waitForFunction(() => { const i = document.querySelector('img[data-fkey]'); return i && i.src.startsWith('blob:'); }); await p.keyboard.press('Escape');
+    // Raum mitnehmen: vorgeschlagen wird der Raum, in dem drüben zuletzt gearbeitet wurde; eingetragen wird er erst auf Antippen
+    const raum = r => p.evaluate(r => { V.fotos[V.fotos.length - 1].raum = r; sichere(); ortMerken(); }, r), einheiten = () => p.evaluate(k => JSON.parse(localStorage.getItem(k)).e.map(e => e.raum), VK);
+    await zu(p, 'fotos'); await p.evaluate(() => projektOeffnen('99.9001')); await p.evaluate(() => { V.abschnitt = V.fotos[V.fotos.length - 1].abschnitt = 'Whg. 1'; }); await raum('5. OG Küche');
+    await zu(p, 'asbest'); assert.equal((await einheiten()).length, 1); assert.equal((await einheiten()).includes('5. OG Küche, Whg. 1'), false, 'nichts still übernommen');
+    assert.equal(await p.locator('#voneu [data-neu="ort"]').textContent(), '+ wie bei Fotos5. OG Küche, Whg. 1'); await bild(p, 'raum-asbest');
+    await p.locator('.vz-auf').first().click(); assert.equal(await p.locator('[data-ug]').first().textContent(), '5. OG Küche, Whg. 1'); assert.equal(await p.locator('[data-ugs]', {hasText: '5. OG'}).count(), 0); await p.keyboard.press('Escape');
+    await p.locator('#voneu [data-neu="ort"]').click(); assert.deepEqual((await einheiten()).slice(-1), ['5. OG Küche, Whg. 1']); assert.equal(await p.locator('[data-ugs][aria-pressed="true"]').textContent(), '5. OG'); await bild(p, 'raum-asbest-einheit');
+    await p.keyboard.press('Escape'); assert.equal(await p.locator('#voneu [data-neu="ort"]').count(), 0, 'hier gewählt: kein Vorschlag mehr'); assert.equal(await p.locator('#voneu [data-neu="raum"]').count(), 1);
+    // zurück: gleicher Raum → kein Vorschlag bei den Fotos; anderer Raum → Vorschlag nur für neue Fotos, der Abschnitt wird wieder getrennt
+    await zu(p, 'fotos'); await fotoDazu(p); await p.locator('.zeile').first().click(); assert.equal(await p.locator('#raumT').textContent(), '5. OG Küche'); assert.equal(await p.locator('#ortVor').isVisible(), false); await p.keyboard.press('Escape');
+    await zu(p, 'asbest'); await p.locator('#voneu button').first().click(); await p.locator('[data-f="raum"]').fill('KG Heizung, Whg. 1'); await p.locator('[data-f="raum"]').press('Tab'); await p.keyboard.press('Escape');
+    await zu(p, 'fotos'); await p.locator('.zeile').first().click(); assert.equal(await p.locator('#ortVor').isVisible(), false, 'altes Foto'); await p.keyboard.press('Escape');
+    await p.locator('#kamera').setInputFiles({name: 'c.png', mimeType: 'image/png', buffer: PNG}); await p.locator('#ortVor').waitFor(); assert.equal(await p.locator('#ortVor').textContent(), 'KG Heizung, Whg. 1 – wie bei Asbest'); assert.equal(await p.locator('#raumT').textContent(), '5. OG Küche');
+    const b = await p.locator('#ortVor').boundingBox(); assert.ok(b.height >= 40); await bild(p, 'raum-fotos');
+    await p.locator('#ortVor').click(); assert.deepEqual(await p.evaluate(() => { const f = V.fotos[V.fotos.length - 1]; return [f.raum, f.abschnitt, V.abschnitt]; }), ['KG Heizung', 'Whg. 1', 'Whg. 1']); assert.equal(await p.locator('#ortVor').isVisible(), false); await p.keyboard.press('Escape');
+    // nicht genommen: gilt als entschieden; anderes Projekt oder zu lange her: kein Vorschlag
+    await zu(p, 'asbest'); await p.locator('#voneu button').first().click(); await p.locator('[data-f="raum"]').fill('DG Speicher'); await p.locator('[data-f="raum"]').press('Tab'); await p.keyboard.press('Escape'); await zu(p, 'fotos');
+    await p.locator('#kamera').setInputFiles({name: 'd.png', mimeType: 'image/png', buffer: PNG}); await p.locator('#ortVor').waitFor(); await p.keyboard.press('Escape'); await p.locator('#blatt').waitFor({state: 'hidden'});
+    assert.deepEqual(await merk(p).then(m => [m.ort.app, m.ort.nr, m.ort.raum, m.ort.ab]), ['fotos', '99.9001', 'KG Heizung', 'Whg. 1']);
+    await p.evaluate(k => { const m = JSON.parse(localStorage.getItem(k)); m.ort.zeit -= 13 * 36e5; localStorage.setItem(k, JSON.stringify(m)); }, SK); await zu(p, 'asbest'); assert.equal(await p.locator('#voneu [data-neu="ort"]').count(), 0, 'nicht vom Vortag');
+    await zu(p, 'fotos'); await raum('EG Bad'); await p.evaluate(k => { const m = JSON.parse(localStorage.getItem(k)); m.ort.nr = '99.9008'; m.ort.liste = 'andere|1'; localStorage.setItem(k, JSON.stringify(m)); }, SK); await zu(p, 'asbest'); assert.equal(await p.locator('#voneu [data-neu="ort"]').count(), 0, 'anderes Projekt');
+    // Raum aus einer Liste ohne Nummer: gehört nicht zum nächsten Projekt, auch wenn dort erst später eine Nummer steht (Codex #34); in derselben Liste schon
+    const neuesProjekt = async () => { if (await p.locator('#voprojekte').evaluate(d => !d.open)) await p.locator('#voprojekte summary').click(); await Promise.all([p.waitForEvent('load'), p.locator('#voneuprojekt').click()]); await da.asbest(p); };
+    const ohneNr = async r => { await p.locator('#voneu button').first().click(); await p.locator('[data-f="raum"]').fill(r); await p.locator('[data-f="raum"]').press('Tab'); await p.keyboard.press('Escape'); };
+    await neuesProjekt(); await ohneNr('EG Laden'); assert.equal((await merk(p)).ort.raum, 'EG Laden'); await neuesProjekt(); await p.fill('#vonr', '99.9011'); await zu(p, 'fotos'); assert.equal((await merk(p)).ort, null);
+    await zu(p, 'asbest'); await neuesProjekt(); await ohneNr('EG Flur'); await p.fill('#vonr', '99.9012'); await zu(p, 'fotos'); assert.deepEqual(await merk(p).then(m => [m.ort.nr, m.ort.raum]), ['99.9012', 'EG Flur']); await zu(p, 'asbest');
+    // „Rückgängig“ nach dem gemeinsamen Beschreiben nimmt auch den Raum für die andere App zurück (Codex #113)
+    await zu(p, 'fotos'); await p.evaluate(() => projektOeffnen('99.9001')); await raum('EG Bad'); const ort = (await merk(p)).ort;
+    await p.evaluate(() => { AUSWAHL = new Set(V.fotos.map(f => f.nr)); zeichne(); sammelAuf(); SAMMEL.raum = 'KG Heizung'; sammelNehmen(); }); assert.equal((await merk(p)).ort.raum, 'KG Heizung');
+    await p.locator('#getan button').click(); assert.deepEqual((await merk(p)).ort, ort); await zu(p, 'asbest'); await frage(p).locator('.nein').click();
+    // Abschnitt am neuesten Foto berichtigt: der Vorschlag geht mit; oben zur nächsten Wohnung gewechselt oder Raum abgewählt: kein Vorschlag (Codex #113)
+    const ab = (foto, t) => p.evaluate(([foto, t]) => { AB_FOTO = foto ? V.fotos[V.fotos.length - 1] : null; abSetzen(t); }, [foto, t]);
+    await zu(p, 'fotos'); await raum('EG Bad'); await ab(true, 'Whg. 2'); assert.deepEqual(await merk(p).then(m => [m.ort.raum, m.ort.ab]), ['EG Bad', 'Whg. 2']);
+    await p.evaluate(() => { AB_FOTO = null; abUmbenennen('Whg. 2 links'); }); assert.equal((await merk(p)).ort.ab, 'Whg. 2 links');
+    await ab(false, 'Whg. 3'); assert.equal((await merk(p)).ort, null); await ab(false, 'Whg. 2 links'); assert.equal((await merk(p)).ort.raum, 'EG Bad'); await raum(''); assert.equal((await merk(p)).ort, null);
+    // Projekt-Nr. berichtigt: der Ort gehört zur neuen Nummer
+    await raum('EG Bad'); await p.evaluate(() => nummerSetzen('99.9013')); await zu(p, 'asbest'); assert.equal((await merk(p)).ort.nr, '99.9013'); await zu(p, 'fotos');
+    // beide ohne Projekt-Nr.: niemand weiß, ob es dasselbe Projekt ist (Codex #34)
+    await zu(p, 'asbest'); await neuesProjekt(); await p.evaluate(k => localStorage.setItem(k, JSON.stringify({app: 'fotos', nr: '', ort: {app: 'fotos', nr: '', liste: 'x', raum: 'EG Bad', ab: '', zeit: Date.now()}})), SK); await p.reload(); await da.asbest(p); assert.equal(await p.locator('#voneu [data-neu="ort"]').count(), 0);
     // Einheiten ohne Nummer bekommen sie mit „Ja“
     await p.locator('#voprojekte summary').click(); await Promise.all([p.waitForEvent('load'), p.locator('#voneuprojekt').click()]); await da.asbest(p);
     await p.locator('#voneu button').first().click(); await p.keyboard.press('Escape'); await zu(p, 'fotos'); await nichts(p); await p.evaluate(() => projektOeffnen('99.9004')); await zu(p, 'asbest');
