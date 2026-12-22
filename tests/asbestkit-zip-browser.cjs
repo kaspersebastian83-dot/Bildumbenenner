@@ -198,6 +198,20 @@ const shot = async (page, name) => { if (SHOTS) { await page.waitForTimeout(300)
   const t0 = Date.now(); let o;
   while (Date.now() - t0 < 10000) { try { o = JSON.parse(Buffer.from((await dateien(B, ['_Spektron', 'FotoKit']))['_Bildumbenenner.json']).toString('utf8')); if (o.bilder['Handy 22.12.2026/' + N('99.9003', 2, '03')].probe === 'A3') break; } catch {} await page.waitForTimeout(150); }
   assert.deepEqual(o.bilder['Handy 22.12.2026/' + N('99.9003', 2, '03')].probeLabelKit, { A3: 'KG Floor-Flex-Platten' });
+  // gleicher Dateiname, anderer Inhalt im Zielordner → „…_Foto_03_2.jpg“; auch dieses Foto erkennt die Zeile über den Fotos später wieder (Codex #105)
+  await schreiben(B, ['Fotos', 'Handy 22.12.2026'], N('99.9003', 2, '03'), await jpeg(6));
+  await ui.mehr(page, 'mehrReload');
+  await page.waitForFunction(() => !document.body.inert && document.querySelectorAll('#list .row').length === 5);
+  await einlesen(sicherung('99.9003'), 'c.zip');
+  await page.locator('#dlgHandy').waitFor();
+  assert.equal(await page.locator('#hzLos').textContent(), '1 Foto einlesen');
+  await uebernehmen();
+  const doppelt = 'Handy 22.12.2026/' + N('99.9003', 2, '03_2');
+  assert.deepEqual((await werte())[doppelt], ['KG, Floor-Flex-Platten', 'A3']);
+  await page.locator(`#list .row[aria-label="${doppelt}"] .tinfo`).click();
+  await page.locator('#fProbe').fill(''); await page.locator('#fProbe').press('Tab');
+  await page.waitForFunction(() => !document.getElementById('akZeile').hidden);
+  assert.equal(await page.locator('#akZeile span').textContent(), '📷 1 Foto aus AsbestKit gehört zu Probe A3 in LabelKit.');
   assert.deepEqual(errors, []);
   console.log(`OK (${browserName}): Sicherung aus AsbestKit eingelesen – ein Ordner je Tag mit „FotoKit Vor Ort“, Raum/Bauteil und Probe-Nr. nur in leere Felder, nichts doppelt, falsche ZIP abgelehnt`);
   await browser.close(); server.close();
