@@ -100,6 +100,7 @@ textarea.feld{height:52px;min-height:52px;padding:13px 14px;resize:none;line-hei
 .gross:disabled{opacity:.5;cursor:not-allowed}
 .vo-kam input,.vo-gal input,.vo-naechstes input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .vo-link2{background:none;border:0;color:#1f6580;text-decoration:underline;font-size:14px;padding:8px 2px;cursor:pointer}
+.vo-link2.imtext{padding:0;font-size:inherit;font-weight:700}
 /* Schutz vor Fotoverlust: Hinweise über der Liste, „Bereit für offline“ darunter */
 .schutz{background:#fff6d6;border:1.5px solid var(--sp-pille);border-radius:12px;padding:12px 14px;margin:2px 0 10px;line-height:1.45;font-size:15px;color:#4d3a00}
 .schutz.ruhig{background:#fff;border-color:var(--sp-line);color:var(--sp-text)}
@@ -255,6 +256,15 @@ textarea.feld{height:52px;min-height:52px;padding:13px 14px;resize:none;line-hei
 .vo-sheet h3{margin:0 0 2px;font-size:19px}
 .vo-sheet .chip{min-height:50px;font-size:17px;padding:0 17px;border-radius:25px}
 .vo-ok{width:100%;height:60px;border-radius:14px;border:0;background:var(--sp-app-dunkel);color:#fff;font-weight:800;font-size:18px;margin-top:12px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 12px}
+/* Eigene Wörter */
+.wortkopf{display:flex;align-items:center;gap:10px}.wortkopf h3{flex:1}
+.wortkopf .sp-knopf,.wortweiter .sp-knopf{min-height:48px;border-radius:12px;font-size:16px;font-weight:700;border-color:#9fb0bc}
+.wortz{display:flex;align-items:center;gap:8px;border-top:1px solid var(--sp-line);padding:4px 0}
+.wortz span{flex:1;min-width:0;overflow-wrap:anywhere;font-size:17px;font-weight:600}
+.wortz button{flex:none;width:48px;height:48px;border-radius:12px;border:1.5px solid #9fb0bc;background:#fff;color:var(--sp-text);font-size:18px;font-weight:700;cursor:pointer}
+.wortweiter{display:flex;gap:8px;margin-top:14px}.wortweiter .sp-knopf{flex:1}.wortweiter .sp-knopf[hidden]{display:none}
+#wortText{height:104px}
+#wortHin:empty{display:none}
 /* kleines Handy: „Übernehmen“ bleibt sichtbar, auch wenn das Blatt länger ist als der Bildschirm (Geschosse bis 7. OG) */
 #raumBlatt{scroll-padding-bottom:84px}
 #raumOk{position:sticky;bottom:0;box-shadow:0 0 0 10px #fff,0 calc(16px + env(safe-area-inset-bottom)) 0 0 #fff}
@@ -408,6 +418,31 @@ textarea.feld{height:52px;min-height:52px;padding:13px 14px;resize:none;line-hei
   <div id="projekteBox"><span class="lab">Auf diesem Handy</span><div id="projekte"></div></div>
 </section>
 
+<!-- Eigene Wörter für „Was ist zu sehen?“ -->
+<div class="vo-grau" id="wortGrau" hidden></div>
+<section class="vo-sheet" id="wortBlatt" hidden role="dialog" aria-modal="true" aria-labelledby="wortT">
+  <div class="griff"></div>
+  <div class="wortkopf"><h3 id="wortT">Eigene Wörter</h3><button type="button" class="sp-knopf" id="wortZu">✓ Fertig</button></div>
+  <p class="hin">Sie stehen bei „Was ist zu sehen?“ als Knöpfe – auf diesem Handy, in allen Projekten.</p>
+  <label class="lab" for="wort">Neues Wort</label>
+  <div class="pneu">
+    <input id="wort" class="feld" type="text" autocomplete="off" placeholder="z. B. Kabeltrasse" enterkeyhint="done">
+    <button type="button" class="vo-ok" id="wortOk">Dazu</button>
+  </div>
+  <p class="hin" id="wortHin" role="status"></p>
+  <div id="wortBox"><span class="lab" id="wortBoxT"></span><div id="woerter"></div></div>
+  <div class="wortweiter">
+    <button type="button" class="sp-knopf" id="wortTeilen">↗ Wörter teilen</button>
+    <button type="button" class="sp-knopf" id="wortEinAuf">Wörter einfügen</button>
+  </div>
+  <div id="wortEin" hidden>
+    <label class="lab" for="wortText">Text vom Kollegen einsetzen</label>
+    <textarea id="wortText" class="feld" rows="4" placeholder="hier lange drücken, dann „Einsetzen“ bzw. „Einfügen“"></textarea>
+    <button type="button" class="vo-ok" id="wortEinOk" disabled>Übernehmen</button>
+    <p class="hin">Deine Wörter bleiben, die neuen kommen dazu.</p>
+  </div>
+</section>
+
 <!-- Als ZIP sichern -->
 <section class="blatt" id="sichern" hidden role="dialog" aria-modal="true" aria-labelledby="sichernT">
   <div class="band"><div><b id="sichernT">Fotos sichern</b><small id="sichernU"></small></div><button type="button" id="sichernZu" aria-label="Zurück">✕</button></div>
@@ -418,6 +453,7 @@ textarea.feld{height:52px;min-height:52px;padding:13px 14px;resize:none;line-hei
     <p class="hin" id="teilenHin">Im Teilen-Menü <b>OneDrive</b> wählen und den Projektordner aussuchen (iPhone: „In Dateien sichern“ › OneDrive).</p>
     <button type="button" class="gross weiss" id="laden" disabled>⬇ Nur auf dem Handy speichern</button>
     <p class="hin" id="sichernMeldung" role="status"></p>
+    <div id="sichernBeide"></div>
     <div class="box" id="odWeg" hidden><b>Danach in OneDrive hochladen:</b><ol><li>Die App <b>OneDrive</b> öffnen und in den Projektordner gehen.</li><li><b>Hinzufügen (＋)</b> › <b>Hochladen</b> antippen.</li><li>Die ZIP aus <b>„Downloads“</b> wählen.</li></ol>Bitte nicht „Teilen“ im Menü ⋮ des Browsers nehmen: Das teilt nur diese Seite, nicht die Fotos.</div>
     <div class="box">Am PC: FotoKit › <b>„Mehr …“ › „Fotos vom Handy einlesen …“</b> und diese ZIP-Datei wählen. Die Fotos kommen in einen eigenen Unterordner in „Fotos“, Abschnitt, Beschreibung und Probe-Nr. stehen schon dabei.</div>
     <button type="button" class="loeschen" id="leeren">Projekt vom Handy löschen …</button>
@@ -433,13 +469,14 @@ textarea.feld{height:52px;min-height:52px;padding:13px 14px;resize:none;line-hei
       <li><b>Asbestproben?</b> Oben auf <b>Asbest</b> tippen, zurück mit <b>Fotos</b>. Beides bleibt getrennt gespeichert. Ist drüben ein anderes Projekt offen, fragt die App nach. Der Raum, in dem du gerade warst, wird drüben vorgeschlagen.</li>
       <li>Unten <b>📷 Foto</b> antippen und fotografieren.</li>
       <li><b>Was ist zu sehen?</b> Ein Wort antippen (Decke, Wand, Detail …) – fertig. Mehr dazu ins Feld tippen oder diktieren. „↺“ holt eine frühere Beschreibung.</li>
+      <li><b>Eigene Wörter:</b> Was ihr oft braucht, legst du dir selbst als Knopf an: bei einem Foto „＋ Eigene“ (später unter „mehr …“) oder <button type="button" class="vo-link2 imtext" id="hilfeWort">hier anlegen</button>. Mit <b>„Wörter teilen“</b> schickst du deine Liste an Kollegen. Sie kopieren den Text und tippen bei sich auf <b>„Wörter einfügen“</b>.</li>
       <li>Der <b>Raum</b> bleibt, bis er gewechselt wird: „ändern“ antippen, Geschoss und Raum wählen. Er gilt dann auch für die nächsten Fotos.</li>
       <li><b>Erst alles fotografieren, dann beschreiben?</b> In der Liste oben <b>☑ Mehrere</b> antippen, Fotos ankreuzen (oder „alle“ neben dem Raum), unten <b>„… beschreiben“</b>. Raum und Text gelten dann für alle angekreuzten. Was schon dasteht, bleibt: Der neue Text kommt dahinter. „Rückgängig“ nimmt es zurück.</li>
       <li><b>Mehrere Wohnungen?</b> Auf der Startseite oben <b>Abschnitt</b> antippen und z. B. „Whg. 1“ wählen oder „Whg. 1 EG links“ eintippen. Er gilt für alle folgenden Fotos, bis du wechselst. Die Liste ist danach geordnet, und in FotoKit steht er bei „Raum / Abschnitt“. Ohne Wohnungen einfach weglassen.</li>
       <li><b>Probe</b> nur, wenn es eine gibt: die nächste Nummer antippen.</li>
       <li><b>Markieren</b> nur, wenn es nötig ist: Foto antippen, dann mit dem Finger <b>tippen</b> (Kreis), <b>ziehen</b> (Pfeil) oder eine Stelle <b>umfahren</b> (Oval), „Fertig“. „Letzte weg“ nimmt die letzte Markierung zurück. Das Original bleibt unverändert; am PC lässt sich die Markierung ausblenden.</li>
       <li><b>📷 Nächstes Foto</b> – so weiter durch das Objekt. Gelb in der Liste = noch ohne Beschreibung.</li>
-      <li><b>Vor der Abfahrt</b> oben <b>ZIP ↗</b> antippen: <b>„Alles dabei?“</b> zeigt, was fehlen könnte – Räume ohne Übersichtsfoto (je Wohnung), Lücken bei den Probe-Nummern, Fotos ohne Beschreibung, Raum oder Abschnitt. Ein Tipp führt zur Stelle, „Fertig“ wieder zurück. Sichern geht immer trotzdem.</li>
+      <li><b>Vor der Abfahrt</b> oben <b>ZIP ↗</b> antippen: <b>„Alles dabei?“</b> zeigt, was fehlen könnte – Räume ohne Übersichtsfoto (je Wohnung), Lücken bei den Probe-Nummern, Fotos ohne Beschreibung, Raum oder Abschnitt. Ein Tipp führt zur Stelle, „Fertig“ wieder zurück. Sichern geht immer trotzdem. Darunter steht auch, ob bei <b>Asbest</b> noch etwas ungesichert ist; ein Tipp führt hin.</li>
       <li id="hilfeSichern">Dort <b>„In OneDrive sichern“</b>: Die ZIP enthält alle Fotos in Originalgröße und die Beschreibungen.</li>
       <li>Am PC in <b>FotoKit</b>: „Mehr …“ › „Fotos vom Handy einlesen …“ und die ZIP wählen.</li>
       <li>Erst wenn die Fotos in FotoKit angekommen sind: <b>Projekt vom Handy löschen</b> (unter „ZIP ↗“).</li>
@@ -471,13 +508,17 @@ textarea.feld{height:52px;min-height:52px;padding:13px 14px;resize:none;line-hei
    Ab 1.2.0 (Wunsch Dr. S 21.12.2026) hat jedes Projekt seine eigene Liste:
      localStorage „fotokit-vorort:<uid>“ = { nr, uid, zaehler, fotos, gesichert }   (je Projekt)
      localStorage „fotokit-vorort“       = { fassung: 2, aktiv: <uid> }              (bis 1.1.0 stand hier die einzige Liste; laden() übernimmt sie) */
-const VO_VERSION = '1.7.0';
+const VO_VERSION = '1.8.0';
 const SPEICHER = 'fotokit-vorort';
 const GESCHOSSE = ['KG', 'EG', '1. OG', '2. OG', '3. OG', '4. OG', '5. OG', '6. OG', '7. OG', 'DG', 'außen'];
 const RAEUME = ['Flur', 'Treppenhaus', 'Küche', 'Bad', 'Wohnen', 'Schlafen', 'Heizung', 'Technik', 'Dachboden'];
 const RAEUME_MEHR = ['Keller', 'WC', 'Büro', 'Lager', 'Halle', 'Garage', 'Abstellraum', 'Balkon', 'Fassade', 'Dach'];
 /* „Was ist zu sehen?“ – ein Antipper benennt das Foto; die Wörter stehen als Text in der Beschreibung (Austauschformat unverändert) */
 const WAS = ['Übersicht', 'Decke', 'Wand', 'Boden', 'Fenster', 'Tür', 'Detail'];
+/* Eigene Wörter (1.8.0, Wunsch Dr. S 22.12.2026): füllt jeder selbst, gelten auf diesem Handy für alle Projekte. localStorage „fotokit-vorort-woerter“ = ["Wort", …], das erste steht vorn */
+const WOERTER = 'fotokit-vorort-woerter', WORT_LANG = 40, WORT_MAX = 40, WORT_VORN = 6;   // WORT_VORN: so viele stehen gleich da, der Rest unter „mehr …“
+let EIGENE = eigeneLesen();
+function eigeneLesen(){ try{ const l = JSON.parse(localStorage.getItem(WOERTER)); return Array.isArray(l) ? l.filter(w => typeof w === 'string' && w.trim()).slice(0, WORT_MAX) : []; }catch(e){ return []; } }
 const WAS_MEHR = ['Fassade', 'Dach', 'Treppe', 'Heizkörper', 'Leitung', 'Schaden', 'Probenahmestelle'];
 const $ = id => document.getElementById(id);
 $('version').textContent = VO_VERSION;
@@ -862,7 +903,7 @@ function raumTeile(r){
 /* Beschreibung = Schnellwörter + freier Text, durch „, “ getrennt („1,5 m“ bleibt ganz, weil dort kein Leerzeichen folgt) */
 const teile = s => String(s || '').split(/,\s+/).map(x => x.trim()).filter(Boolean);
 const gleich = (a, b) => a.toLowerCase() === b.toLowerCase();
-const istWas = t => WAS.concat(WAS_MEHR).some(w => gleich(w, t));
+const istWas = t => WAS.concat(EIGENE, WAS_MEHR).some(w => gleich(w, t));
 const textSauber = s => String(s || '').replace(/\s+/g, ' ').replace(/[\s,]+$/, '').trim();
 function textSetzen(f, text){
   f.beschreibung = textSauber(text); sichere();
@@ -887,7 +928,7 @@ function wasChips(W, f, setze, neu){
     if (i >= 0) q.splice(i, 1);
     setze(i >= 0 ? q.join(', ') : textDazu(f.beschreibung, w));
   };
-  const liste = mehrWas ? WAS.concat(WAS_MEHR) : WAS.concat(WAS_MEHR.filter(w => p.some(x => gleich(x, w))));
+  const an = w => p.some(x => gleich(x, w)), liste = mehrWas ? WAS.concat(EIGENE, WAS_MEHR) : WAS.concat(EIGENE.filter((w, i) => i < WORT_VORN || an(w)), WAS_MEHR.filter(an));
   liste.forEach(w => W.append(chip(w, p.some(x => gleich(x, w)), () => um(w))));
   /* ↺ = zuletzt benutzte eigene Beschreibungen (höchstens zwei): ein Antipper statt noch einmal tippen */
   const frueher = [];
@@ -901,7 +942,81 @@ function wasChips(W, f, setze, neu){
   const Z = frueher.length ? document.createElement('div') : W; if (frueher.length){ Z.className = 'zulreihe'; W.append(Z); }
   frueher.forEach(b => { const c = chip('↺ ' + b, false, () => { const q = teile(f.beschreibung); teile(b).forEach(x => { if (!q.some(y => gleich(y, x))) q.push(x); }); setze(q.join(', ')); }, 'zul'); c.title = b; Z.append(c); });
   if (!mehrWas){ const m = chip('mehr …', false, () => { mehrWas = true; neu(); }); m.classList.add('fest'); Z.append(m); }
+  /* ohne eigene Wörter gleich zu sehen, sonst unter „mehr …“ – der Platz gehört dann den Wörtern */
+  if (mehrWas || !EIGENE.length){ const m = chip(EIGENE.length ? '✎ Eigene Wörter' : '＋ Eigene', false, wortAuf); m.classList.add('fest', 'eigene'); if (!EIGENE.length) m.setAttribute('aria-label', 'Eigene Wörter anlegen'); (mehrWas ? W : Z).append(m); }
 }
+
+/* ---------- Eigene Wörter: anlegen, ordnen, weitergeben ---------- */
+const wortSauber = w => textSauber(String(w).normalize('NFC')).replace(/^[,;•\s]+/, '');
+/** Text aus „Wörter teilen“ (jede Zeile mit •, auch als Zitat in einer Mail), sonst was jemand eintippt: Komma, Strichpunkt oder neue Zeile trennt. „1,5 m“ bleibt ganz. */
+function woerterAus(text){
+  const z = String(text || '').split(/\r?\n/), p = z.map(x => /^[>\s]*•\s*(.+)$/.exec(x)).filter(Boolean).map(m => m[1]);
+  const aus = []; (p.length ? p : z.flatMap(x => x.split(/,\s+|;/))).map(wortSauber).forEach(w => { if (w && !aus.some(x => gleich(x, w))) aus.push(w); });
+  return aus;
+}
+/** Dazulegen, nichts ersetzen. Zurück: { neu, da, lang, voll } */
+function wortDazu(l){
+  const E = { neu: [], da: [], lang: [], voll: 0 }; EIGENE = eigeneLesen();
+  for (const w of l){
+    if (w.length > WORT_LANG) E.lang.push(w); else if (istWas(w)) E.da.push(w); else if (EIGENE.length + E.neu.length >= WORT_MAX) E.voll++; else E.neu.push(w);
+  }
+  if (E.neu.length && !eigeneSetzen(EIGENE.concat(E.neu))) return null;
+  return E;
+}
+function eigeneSetzen(l){
+  try{ localStorage.setItem(WOERTER, JSON.stringify(l)); }catch(e){ fehlerZeigen('Das Wort ließ sich nicht speichern – ist der Speicher voll? Bitte oben „ZIP ↗“ sichern und Platz schaffen.'); return false; }
+  EIGENE = l; return true;
+}
+function wortNeuZeichnen(){ if (SAMMEL) sammelZeichnen(); else if (AKT >= 0 && !$('blatt').hidden) wasZeichnen(); }
+function wortMeldung(t, gelb){ const h = $('wortHin'); h.textContent = t; h.className = 'hin' + (gelb ? ' gelb' : ''); }
+function wortErgebnis(E){
+  if (!E) return;
+  const t = []; if (E.neu.length) t.push(E.neu.length === 1 ? `✓ „${E.neu[0]}“ ist dabei.` : `✓ ${E.neu.length} Wörter sind dabei.`);
+  if (E.da.length) t.push(E.da.length === 1 ? `„${E.da[0]}“ gibt es schon.` : `${E.da.length} gibt es schon.`);
+  if (E.lang.length) t.push(`Zu lang (höchstens ${WORT_LANG} Zeichen): „${E.lang[0].slice(0, 25)} …“${E.lang.length > 1 ? ` und ${E.lang.length - 1} weitere` : ''}.`);
+  if (E.voll) t.push(`Mehr als ${WORT_MAX} Wörter gehen nicht, ${E.voll} ${E.voll === 1 ? 'fehlt' : 'fehlen'}.`);
+  wortMeldung(t.join(' ') || 'Bitte ein Wort eintippen.', !E.neu.length);
+}
+let WORT_VON = null;
+function wortAuf(){
+  EIGENE = eigeneLesen(); WORT_VON = document.activeElement; $('wort').value = ''; wortEinfuegen(false); wortMeldung('');
+  $('wortGrau').hidden = $('wortBlatt').hidden = false; $('wortBlatt').scrollTop = 0; document.body.style.overflow = 'hidden'; wortZeichnen();
+  if (!EIGENE.length) $('wort').focus();
+}
+function wortZu(){
+  $('wort').blur(); $('wortText').blur(); $('wortGrau').hidden = $('wortBlatt').hidden = true;
+  if ($('blatt').hidden && $('sammel').hidden && $('hilfe').hidden) document.body.style.overflow = '';
+  wortNeuZeichnen(); if (WORT_VON && WORT_VON.isConnected) WORT_VON.focus(); WORT_VON = null;
+}
+function wortZeichnen(){
+  const L = $('woerter'); L.textContent = ''; $('wortBox').hidden = !EIGENE.length; $('wortTeilen').hidden = !EIGENE.length;
+  $('wortBoxT').textContent = EIGENE.length > WORT_VORN ? `Deine Wörter (die ersten ${WORT_VORN} stehen gleich da, der Rest unter „mehr …“)` : 'Deine Wörter';
+  EIGENE.forEach((w, i) => {
+    const z = document.createElement('div'), t = document.createElement('span'), k = (text, aria, tun) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.setAttribute('aria-label', aria); b.onclick = tun; return b; };
+    z.className = 'wortz'; t.textContent = w; z.append(t);
+    if (i) z.append(k('↑', `${w} nach vorn`, () => { if (eigeneSetzen([w, ...EIGENE.filter(x => x !== w)])){ wortZeichnen(); wortMeldung(`„${w}“ steht jetzt vorn.`); } }));
+    z.append(k('✕', `${w} entfernen`, () => { if (eigeneSetzen(EIGENE.filter(x => x !== w))){ wortZeichnen(); wortMeldung(`„${w}“ ist weg. In den Beschreibungen bleibt es stehen.`); } }));
+    L.append(z);
+  });
+}
+function wortNehmen(){ const E = wortDazu(woerterAus($('wort').value)); if (!E) return; if (!E.lang.length) $('wort').value = ''; wortErgebnis(E); wortZeichnen(); }
+function wortEinfuegen(an){ $('wortText').value = ''; $('wortEin').hidden = !an; $('wortEinAuf').hidden = an; if (an) $('wortText').focus(); wortEinKnopf(); }
+function wortEinKnopf(){ const n = woerterAus($('wortText').value).filter(w => !istWas(w)).length, b = $('wortEinOk'); b.disabled = !$('wortText').value.trim(); b.textContent = n ? `${n === 1 ? '1 neues Wort' : `${n} neue Wörter`} übernehmen` : 'Übernehmen'; }
+async function wortTeilen(){
+  const text = `Eigene Wörter für die Foto-App (FotoKit Vor Ort):\n${EIGENE.map(w => '• ' + w).join('\n')}\n\nDiesen Text kopieren. In der App bei einem Foto „mehr …“ (oder „＋ Eigene“) antippen, dann „Wörter einfügen“.`;
+  if (navigator.share){ try{ await navigator.share({ text }); wortMeldung('✓ Wörter geteilt.'); return; }catch(e){ if (e && e.name === 'AbortError') return; } }
+  try{ await navigator.clipboard.writeText(text); wortMeldung('✓ Wörter kopiert. Jetzt in WhatsApp oder in eine Mail einsetzen.'); }
+  catch(e){ wortEinfuegen(true); $('wortText').value = text; $('wortText').select(); wortEinKnopf(); wortMeldung('Teilen geht in diesem Browser nicht. Bitte diesen Text von Hand kopieren.', true); }
+}
+$('wortZu').onclick = $('wortGrau').onclick = wortZu;
+$('wortOk').onclick = wortNehmen;
+$('wort').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); wortNehmen(); } });
+$('wortTeilen').onclick = wortTeilen;
+$('wortEinAuf').onclick = () => wortEinfuegen(true);
+$('wortText').addEventListener('input', wortEinKnopf);
+$('wortEinOk').onclick = () => { const E = wortDazu(woerterAus($('wortText').value)); if (!E) return; wortEinfuegen(false); wortErgebnis(E); wortZeichnen(); };
+$('hilfeWort').onclick = wortAuf;
+window.addEventListener('storage', e => { if (e.key === WOERTER){ EIGENE = eigeneLesen(); wortNeuZeichnen(); if (!$('wortBlatt').hidden) wortZeichnen(); } });
 /* Probe: „keine“, die nächste Nummer (zählt hinter der höchsten weiter, Kürzel wie bei der letzten Probe), die zuletzt benutzten, sonst frei */
 function naechsteProbe(){
   const alle = V.fotos.map(f => String(f.probe || '').trim()).filter(Boolean);
@@ -1462,6 +1577,7 @@ async function sichernAuf(){
   const add = (cls, t) => { const p = document.createElement('div'); if (cls) p.className = cls; p.textContent = t; I.append(p); };
   add('', `${n} Foto${n === 1 ? '' : 's'} in Originalgröße (zusammen etwa ${mb(groesse)}) und die Liste der Beschreibungen.`);
   if (!nrOk(V.nr)) add('fehler', 'Erst die Projekt-Nr. eintragen: zurück und oben „Projekt“ antippen. FotoKit prüft sie beim Einlesen.');
+  if (window.vorortStand) window.vorortStand.zeichnen();
   if (V.gesichert && V.gesichert === stand()) add('ok', '✓ Dieser Stand ist schon gesichert.');
   $('teilen').disabled = $('laden').disabled = true;
   if (n && nrOk(V.nr)) zipVorbereiten();
@@ -1478,7 +1594,7 @@ function zipVorbereiten(){
 function sichernZu(){ dabeiAlle = false; $('sichern').hidden = true; document.body.style.overflow = ''; zeichne(); }
 $('zipAuf').onclick = sichernAuf;
 $('sichernZu').onclick = sichernZu;
-function gesichert(z){ z.liste.gesichert = z.stand; sichere(z.liste); zeichne(); }   // die Liste, aus der die ZIP entstand
+function gesichert(z){ z.liste.gesichert = z.stand; sichere(z.liste); zeichne(); if (window.vorortStand) window.vorortStand.zeichnen(true); }   // die Liste, aus der die ZIP entstand
 function herunterladen(file){
   const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; document.body.append(a); a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
@@ -1522,7 +1638,7 @@ $('leeren').onclick = async () => {
 /* ---------- Hilfe, Start ---------- */
 $('hilfeAuf').onclick = () => { $('hilfe').hidden = false; };
 $('hilfeZu').onclick = () => { $('hilfe').hidden = true; };
-document.addEventListener('keydown', e => { if (e.key === 'Escape'){ if (!$('kamHilfe').hidden) kamHilfe(false); else if (!$('hilfe').hidden) $('hilfe').hidden = true; else if (!$('sichern').hidden) sichernZu(); else if (!$('projektBlatt').hidden) projektZu(); else if (!$('abBlatt').hidden) abZu(); else if (!$('raumBlatt').hidden) raumZu(); else if (!$('sammel').hidden) sammelZu(); else if (AUSWAHL) wahlZu(); else if (!$('mark').hidden) markZu(); else if (!$('blatt').hidden) blattZu(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape'){ if (!$('wortBlatt').hidden) wortZu(); else if (!$('kamHilfe').hidden) kamHilfe(false); else if (!$('hilfe').hidden) $('hilfe').hidden = true; else if (!$('sichern').hidden) sichernZu(); else if (!$('projektBlatt').hidden) projektZu(); else if (!$('abBlatt').hidden) abZu(); else if (!$('raumBlatt').hidden) raumZu(); else if (!$('sammel').hidden) sammelZu(); else if (AUSWAHL) wahlZu(); else if (!$('mark').hidden) markZu(); else if (!$('blatt').hidden) blattZu(); } });
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});   /* Fotos nicht vom Browser wegräumen lassen */
 if (startNr) projektOeffnen(startNr);
 zeichne();
@@ -1560,7 +1676,8 @@ verwaisteAufnehmen().catch(() => {});
 <!-- VORORT-WECHSEL – Umschalter „Fotos | Asbest“ (Wunsch Dr. S 22.12.2026). Dieser Block steht gleich in AsbestKit/index.html und FotoKit/vorort.html:
      hier ändern heißt dort mitändern. Beide Apps bleiben eigene Seiten mit eigenem Speicher. Gemeinsam ist nur localStorage „spektron-vorort“
      = { app: zuletzt benutzte App, nr: Projekt-Nr. beim Umschalten (nur bis zur Ankunft), nein: Nummern-Paar, für das „Nein“ gewählt wurde,
-         ort: { app, nr, liste, raum, ab, zeit } = wo zuletzt gearbeitet wurde, siehe vorortOrt }. -->
+         ort: { app, nr, liste, raum, ab, zeit } = wo zuletzt gearbeitet wurde, siehe vorortOrt,
+         stand: { fotos | asbest: { n, offen } } = was dort noch nicht gesichert ist, siehe vorortStand, ziel: Liste, die nach dem Umschalten zum Sichern aufgehen soll }. -->
 <style>
 .sw{flex:1 0 100%;display:grid;grid-template-columns:1fr 1fr;gap:4px;background:rgba(0,0,0,.28);border-radius:12px;padding:4px}
 .sw a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:9px;color:#fff;font-size:17px;font-weight:700;text-decoration:none;-webkit-tap-highlight-color:transparent}
@@ -1572,17 +1689,23 @@ verwaisteAufnehmen().catch(() => {});
 .sw-frage span{flex:1 1 100%}
 .sw-frage button{flex:1;min-height:46px;border-radius:10px;border:1.5px solid var(--sw);background:none;color:inherit;font:inherit;font-weight:700;cursor:pointer;padding:4px 10px}
 .sw-frage button.ja{background:var(--sw);color:#fff}
-@media print{.sw,.sw-frage{display:none!important}}
+/* „In der anderen App noch nicht gesichert“: feste Farben, dunkle Schrift auf hell passt auch im dunklen Aussehen von AsbestKit */
+.sw-stand{border:2px solid #d9a400;border-radius:12px;background:#fff6d6;color:#17222c;padding:12px 14px;margin:12px 0;font-size:15.5px;line-height:1.4}
+.sw-stand.gut{border:1.5px solid #3f9b63;background:#e9f6ee}
+.sw-stand button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:50px;margin-top:8px;border-radius:10px;border:0;background:#17222c;color:#fff;font:inherit;font-weight:700;text-align:left;cursor:pointer;padding:6px 14px}
+.sw-stand button small{font-size:14px;font-weight:400;display:block}
+@media print{.sw,.sw-frage,.sw-stand{display:none!important}}
 </style>
 <script>
 /* app = { ich: 'fotos'|'asbest', kopf: Kopfband, frageIn: Element, nr(): offene Projekt-Nr., hinweis(nr): Satz zur Liste hier, oeffnen(nr), laeuft(): speichert gerade ein Foto,
-   gesichert(): alles liegt auf dem Handy, sonst Meldung zeigen und false, liste(): Kennung der offenen Liste, ortDa(): bei der Ankunft gibt es einen Raum-Vorschlag (freiwillig) } */
+   gesichert(): alles liegt auf dem Handy, sonst Meldung zeigen und false, liste(): Kennung der offenen Liste, ortDa(): bei der Ankunft gibt es einen Raum-Vorschlag (freiwillig),
+   standIn: Element beim Sichern, stand(): { n: Listen mit Inhalt, offen: [{ id, nr, was }] = noch nicht gesichert }, zeigen(id): diese Liste öffnen und zum Sichern gehen; false = Seite lädt dafür neu } */
 function vorortWechsel(app){
   const KEY = 'spektron-vorort', ICH = app.ich, ANDERE = ICH === 'fotos' ? 'asbest' : 'fotos';
   const APPS = {
-    fotos: { name: 'Fotos', url: '/Bildumbenenner/vorort.html', sw: '/Bildumbenenner/sw.js', opt: { scope: '/Bildumbenenner/', updateViaCache: 'none' },
+    fotos: { name: 'Fotos', url: '/Bildumbenenner/vorort.html', daten: 'fotokit-vorort', sw: '/Bildumbenenner/sw.js', opt: { scope: '/Bildumbenenner/', updateViaCache: 'none' },
       bild: '<path d="M4 7.5h3.5L9 5h6l1.5 2.5H20a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8.5a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/>' },
-    asbest: { name: 'Asbest', url: '/asbestkit/', sw: '/asbestkit/sw.js', opt: { scope: '/asbestkit/' },
+    asbest: { name: 'Asbest', url: '/asbestkit/', daten: 'asbestkit-vorort-v1', sw: '/asbestkit/sw.js', opt: { scope: '/asbestkit/' },
       bild: '<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3M7.5 15h9"/>' } };
   if (!location.pathname.startsWith(APPS[ICH].opt.scope)) return;   // als Datei oder unter anderer Adresse geöffnet: die andere App liegt dann nicht daneben
   const lies = () => { try{ return JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e){ return {}; } };
@@ -1607,18 +1730,40 @@ function vorortWechsel(app){
     (function warte(){ if (app.laeuft()){ setTimeout(warte, 150); return; } el.innerHTML = vorher; el.removeAttribute('aria-busy'); tun(); })();
   };
   let unterwegs = false;
-  nav.addEventListener('click', e => {
-    const a = e.target.closest('a'); if (!a) return; e.preventDefault(); if (a.dataset.app === ICH || unterwegs) return;
-    unterwegs = true;
-    wennFertig(a, () => {
+  const gehe = (el, ziel) => {   // ziel: Liste drüben, die zum Sichern aufgehen soll – ausdrücklich angetippt, darum ohne „Gleiches Projekt?“
+    if (unterwegs) return; unterwegs = true;
+    wennFertig(el, () => {
       if (!app.gesichert()){ unterwegs = false; return; }   // Speicher voll: die letzten Eingaben stehen nur im Arbeitsspeicher und wären nach dem Wechsel weg. Die App zeigt die Meldung.
-      const nr = app.nr(), ort = lies().ort; merke({ nr: nrOk(nr) ? nr : '' });
+      const nr = app.nr(), ort = lies().ort; merke({ nr: nrOk(nr) && !ziel ? nr : '', ziel: ziel || '' }); standMerken();
       /* Projekt-Nr. erst nach dem Raum eingetragen oder berichtigt: Der Ort geht mit. Ist inzwischen eine andere Liste offen, gehört er nicht zu ihrer Nummer (Codex #34, #113) */
       if (ort && ort.app === ICH && (!ort.nr || ort.liste === app.liste())) merke({ ort: ort.liste === app.liste() ? Object.assign(ort, { nr }) : null });
       merkeTab('sw-y-' + ICH, scrollY); merkeTab('sw-da', '1');
-      location.replace(a.href);   // replace: „Zurück“ springt nicht zwischen den Apps hin und her
+      location.replace(APPS[ANDERE].url);   // replace: „Zurück“ springt nicht zwischen den Apps hin und her
     });
-  });
+  };
+  nav.addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); if (a.dataset.app !== ICH) gehe(a); });
+  /* Gemeinsam sichern (Wunsch Dr. S 22.12.2026): Jede App schreibt auf, was bei ihr noch nicht gesichert ist – beim Öffnen und immer, wenn sie in den Hintergrund geht.
+     Die andere zeigt es beim Sichern an. Die ZIPs bleiben getrennt. */
+  const standMerken = () => { try{ const s = lies().stand || {}; s[ICH] = app.stand(); merke({ stand: s }); }catch(e){} };
+  window.vorortStand = { zeichnen(hin){
+    const D = app.standIn, bei = ANDERE === 'asbest' ? 'Bei Asbest' : 'Bei den Fotos', s = (lies().stand || {})[ANDERE]; D.textContent = '';
+    let da = false; try{ da = localStorage.getItem(APPS[ANDERE].daten) !== null; }catch(e){}
+    if (s ? !s.n : !da) return;   // drüben gibt es nichts
+    const d = document.createElement('div'), t = document.createElement('b'); d.className = 'sw-stand'; d.setAttribute('role', 'group'); d.append(t); D.append(d);
+    const knopf = (text, klein, ziel) => { const b = document.createElement('button'), x = document.createElement('span'), k = document.createElement('small'); b.type = 'button'; x.textContent = text; k.textContent = klein; if (klein) x.append(k); b.append(x, '›'); b.onclick = () => gehe(b, ziel); d.append(b); };
+    if (!s){ t.textContent = `Ob b${bei.slice(1)} alles gesichert ist, weiß die App hier noch nicht.`; knopf(`${APPS[ANDERE].name} einmal öffnen`, '', ''); }
+    else if (!s.offen.length){ d.classList.add('gut'); t.textContent = `✓ ${bei} ist alles gesichert.`; }
+    else {
+      const hier = app.nr(), l = s.offen.slice().sort((a, b) => (b.nr === hier) - (a.nr === hier));   // dieses Projekt zuerst
+      t.textContent = `${bei} ist noch etwas nicht gesichert:`;
+      l.slice(0, 3).forEach(o => knopf(`${o.nr || 'Ohne Projekt-Nr.'} sichern`, o.was, o.id));
+      if (l.length > 3) d.append(Object.assign(document.createElement('div'), { textContent: `und ${l.length - 3} weitere`, style: 'margin-top:8px' }));
+    }
+    if (hin) d.scrollIntoView({ block: 'nearest' });
+  } };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) standMerken(); else window.vorortStand.zeichnen(); });
+  window.addEventListener('pagehide', standMerken);
+  window.addEventListener('storage', e => { if (e.key === KEY) window.vorortStand.zeichnen(); });
   /* Ankunft. „Zuletzt benutzt“ setzt jede App erst selbst, wenn sie wirklich läuft – aus einer kaputten Seite käme man sonst nicht mehr heraus. */
   const da = lies(), nr = String(da.nr || ''), hier = app.nr(), paar = [nr, hier].sort().join('|');
   merke({ app: ICH, nr: '' }); merkeTab('sw-da', '1');
@@ -1639,6 +1784,8 @@ function vorortWechsel(app){
     rollen('manual'); scrollTo(0, 0); requestAnimationFrame(() => scrollTo(0, 0));
   } else anStelle();
   ortZeigen();
+  standMerken(); window.vorortStand.zeichnen();
+  if (da.ziel && app.zeigen(da.ziel) !== false) merke({ ziel: '' });   // lädt die Seite dafür neu, kommt der zweite Teil danach
   /* die andere App gleich mit für offline vorbereiten – sonst ginge der erste Wechsel im Keller nicht */
   if ('serviceWorker' in navigator) navigator.serviceWorker.register(APPS[ANDERE].sw, APPS[ANDERE].opt).catch(() => {});
 }
@@ -1654,6 +1801,9 @@ vorortWechsel({
     return n ? `Hier: ${fotosWort(n)} ohne Projekt-Nr. Mit „Ja“ ${n === 1 ? 'kommt es' : 'kommen sie'} ${da ? 'dort dazu' : 'zu diesem Projekt'}.` : '';
   },
   oeffnen(nr){ if (V.fotos.length && !nrOk(V.nr)) nummerSetzen(nr); else projektOeffnen(nr); },
+  standIn: $('sichernBeide'),
+  stand: () => { const l = alleListen().filter(P => P.fotos.length); return { n: l.length, offen: l.filter(ungesichert).map(P => ({ id: P.uid, nr: nrNorm(P.nr), was: fotosWort(P.fotos.length) })) }; },
+  zeigen(id){ const P = alleListen().find(l => l.uid === id); if (P){ if (P.uid !== V.uid) projektWechseln(P); sichernAuf(); } return true; },
 });
 </script>
 </body>
