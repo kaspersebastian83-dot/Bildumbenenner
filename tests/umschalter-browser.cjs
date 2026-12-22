@@ -187,6 +187,10 @@ async function gemeinsam(browser, U) {
   // Neuladen und Umschalten ändern den Stand nicht; eine Eingabe schon
   await p.reload(); await da.asbest(p); assert.deepEqual(await offen('asbest'), []); await zu(p, 'fotos'); await sichernAuf(); assert.equal(await box.textContent(), '✓ Bei Asbest ist alles gesichert.'); await p.keyboard.press('Escape');
   await zu(p, 'asbest'); assert.deepEqual(await offen('asbest'), []); await p.locator('.vz').first().click(); await p.locator('[data-f="raum"]').fill('EG Bad'); await p.locator('[data-f="raum"]').press('Tab'); await p.keyboard.press('Escape'); assert.match(await p.locator('#volkinfo').textContent(), /seitdem geändert – bitte neu sichern/);
+  // auch das Protokoll steht in der ZIP: Tippen und Antippen dort sagen es sofort (Codex asbestkit#35)
+  const info = p.locator('#volkinfo'); await zip('#vosichern'); await info.filter({hasNotText: 'geändert'}).waitFor(); if (!await p.locator('#voprotfelder').isVisible()) await p.locator('#voprotstand').click();
+  await p.locator('#voprotfelder [data-kk="labor"]').fill('Testlabor'); assert.match(await info.textContent(), /seitdem geändert – bitte neu sichern/); await zip('#vosichern'); await info.filter({hasNotText: 'geändert'}).waitFor();
+  await p.locator('#voprotfelder button[data-o]').first().click(); await info.filter({hasText: 'seitdem geändert'}).waitFor();
   // drei weitere Asbest-Listen, eine ohne Nummer: dieses Projekt zuerst, höchstens drei; Tipp öffnet eine abgelegte Liste ohne Rückfrage
   const neuesProjekt = async nr => { if (await p.locator('#voprojekte').evaluate(d => !d.open)) await p.locator('#voprojekte summary').click(); await Promise.all([p.waitForEvent('load'), p.locator('#voneuprojekt').click()]); await da.asbest(p); if (nr) await p.fill('#vonr', nr); };
   const erste = await lid(); await neuesProjekt('99.9002'); await einheit('DG Flur'); const zweite = await lid(); await neuesProjekt(''); await einheit('KG Flur'); await neuesProjekt('99.9003'); await einheit('EG Flur');
