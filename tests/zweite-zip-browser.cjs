@@ -64,6 +64,7 @@ const shot = async (page, name) => { if (SHOTS){ await page.waitForTimeout(250);
   const zip2 = await alsZip();
   await aendern(0, { probe: '' }); await aendern(3, { beschreibung: 'Tür, Zarge', abschnitt: 'Whg. 2' });
   const zip3 = await alsZip();
+  await aendern(1, { probe: '' }); const zip4 = await alsZip(); await aendern(1, { probe: 'P2' });
   await aendern(0, { probe: 'P1' });
 
   // gesicherte Liste gelöscht → im selben Projekt geht es hinter P4 weiter, im anderen bei P1
@@ -88,6 +89,11 @@ const shot = async (page, name) => { if (SHOTS){ await page.waitForTimeout(250);
   ok('Handy zählt nach dem Löschen weiter und meldet schon benutzte Nummern');
   // nie gesichert → im Büro nie angekommen, Nummern sind frei
   await loeschen(); await projekt('99.9002'); await aufnehmen(2); assert.ok((await knoepfe()).includes('P1 (nächste)')); assert.equal(await h.locator('#probeHin').isHidden(), true); await h.locator('#fertig').click();
+  // Fotos nach dem Sichern vom Handy gelöscht: ihre Nummern stehen trotzdem in einer der ZIPs (Codex #116)
+  await loeschen(); await projekt('99.9004'); await foto(1, 'Decke'); await foto(2, 'Wand'); await foto(3, 'Boden'); await alsZip();
+  await h.evaluate(() => { V.fotos.splice(1, 2); sichere(); zeichne(); }); await alsZip(); await loeschen(); await projekt('99.9004'); await aufnehmen(4);
+  assert.ok((await knoepfe()).includes('P4 (nächste)')); assert.match(await h.locator('#probeHin').textContent(), /^P1–P3 /); await h.locator('#fertig').click();
+  ok('auch Nummern gelöschter Fotos aus früheren ZIPs zählen');
   // andere Kürzel und führende Nullen
   const text = await h.evaluate(() => { probenMerken({ nr: '99,9003', gesichert: 'x', fotos: [{ probe: 'P1' }, { probe: 'A01–A03' }, { probe: 'A05' }] }); const alt = V; V = { ...leereListe(), nr: '99.9003' }; const r = [frueherText(fruehereProben()), naechsteProbe(), doppeltFrueher('A4').length, doppeltFrueher('A2, A9').length, doppeltFrueher('B1').length]; V = alt; return r; });
   assert.deepEqual(text, ['P1, A1–A3, A5', 'A06', 0, 1, 0]);
@@ -143,6 +149,7 @@ const shot = async (page, name) => { if (SHOTS){ await page.waitForTimeout(250);
   assert.equal((await bilder())[0].beschreibung, 'Decke, Wasserfleck');
   D = await dialog(zip3);
   assert.deepEqual(D, { knopf: '2 Änderungen übernehmen', l: [[true, 'Probe-Nr.: „P1“ → (leer)'], [true, 'Beschreibung: „Tür“ → „Tür, Zarge“']] });
+  await page.locator('#hzAbbrechen').click(); D = await dialog(zip3);
   await page.locator('#hzAend input').first().uncheck(); assert.equal(await page.locator('#hzLos').textContent(), '1 Änderung übernehmen');
   await los(); await bis(b => b[0].probe === 'P1' && b[3].beschreibung === 'Tür, Zarge' && b[3].abschnitt === 'Whg. 2', 'dritte ZIP');
   D = await dialog(zip3); assert.deepEqual(D.l, [], 'Abgewähltes kommt mit derselben ZIP nicht wieder'); await page.locator('#hzAbbrechen').click();
@@ -155,6 +162,10 @@ const shot = async (page, name) => { if (SHOTS){ await page.waitForTimeout(250);
   await los(); await bis(b => b[1].beschreibung === 'Wand, Putz' && b[1].handy, 'ohne Häkchen bleibt alles');
   D = await dialog(zip3); assert.deepEqual(D.l, []); await page.locator('#hzAbbrechen').click();
   ok('früher eingelesene Fotos: Unterschied zeigen, nichts vorwählen');
+  // am Handy entfernte Probe-Nr. übernommen, danach eine ältere ZIP: sie kommt nicht zurück (Codex #116)
+  D = await dialog(zip4); assert.deepEqual(D.l, [[true, 'Probe-Nr.: „P2“ → (leer)']]); await los(); await bis(b => !b[1].probe, 'Probe entfernt');
+  D = await dialog(zip1); assert.deepEqual(D.l, []); await los(); await page.waitForTimeout(800); assert.ok(!(await bilder())[1].probe, 'ältere ZIP füllt nichts auf');
+  ok('ältere ZIP füllt bewusst geleerte Felder nicht wieder auf');
   assert.deepEqual(errors, []);
   await browser.close(); server.close();
 })().catch(async e => { console.error(e); try{ await browser.close(); }catch{} process.exit(1); });

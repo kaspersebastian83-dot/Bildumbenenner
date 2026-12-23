@@ -761,7 +761,8 @@ function nummerSetzen(nr){   // die offene Liste bekommt diese Nummer; gibt es d
   const ziel = listeZuNr(nr);
   if (!ziel || ziel === V){ uid(); V.nr = nr; delete V.nrFrage; ZIP = null; sichere(); nummernMerken([V]); zeichne(); return; }
   const quelle = V;
-  const neu = Object.assign({}, ziel, { fotos: ziel.fotos.slice(), abschnitt: abVon(quelle) || abVon(ziel) });
+  const neu = Object.assign({}, ziel, { fotos: ziel.fotos.slice(), abschnitt: abVon(quelle) || abVon(ziel) }), zip = [...new Set([...probenInZip(ziel), ...probenInZip(quelle)])];
+  if (zip.length) neu.probenZip = zip;
   quelle.fotos.forEach(f => neu.fotos.push(Object.assign({}, f, { k: fKey(f, quelle), nr: ++neu.zaehler })));
   if (!schreibe(neu)) return;   // Meldung steht schon da, beide Listen bleiben, wie sie sind
   nummernMerken([neu]);
@@ -1062,10 +1063,15 @@ function fruehereProben(nr = V.nr){
   const k = nrNorm(nr); if (!nrOk(k)) return null;
   const e = frueherLesen()[k]; return e && e.reihen && Object.keys(e.reihen).length ? e : null;
 }
+/** Probe-Nummern aller bisherigen ZIPs dieser Liste, auch von inzwischen gelöschten oder umbenannten Fotos (Codex #116): „probenZip“ sammelt sie, „gesichert“ ist der Stand der letzten ZIP */
+function probenInZip(P){
+  let l = []; try{ l = JSON.parse(P.gesichert)[1].map(f => f[3]); }catch(e){}
+  return [...new Set([...(P.probenZip || []), ...l])].filter(Boolean);
+}
 /** Beim Löschen einer Liste, die schon einmal als ZIP gesichert war (eine nie gesicherte ist im Büro nicht angekommen: ihre Nummern sind frei) */
 function probenMerken(P){
-  const k = nrNorm(P.nr); if (!nrOk(k) || !P.gesichert) return;
-  const l = P.fotos.flatMap(f => probenAus(f.probe)); if (!l.length) return;
+  const k = nrNorm(P.nr); if (!nrOk(k) || !(P.gesichert || P.probenZip)) return;
+  const l = [...probenInZip(P), ...P.fotos.map(f => f.probe)].flatMap(probenAus); if (!l.length) return;
   const alle = frueherLesen(), reihen = { ...(alle[k] && alle[k].reihen) }, z = l[l.length - 1];
   for (const p of l) reihen[p.vor] = [...(reihen[p.vor] || []), [p.a, p.b]];
   for (const vor of Object.keys(reihen)) reihen[vor] = reihen[vor].sort((x, y) => x[0] - y[0]).reduce((m, x) => { const e = m[m.length - 1]; if (e && x[0] <= e[1] + 1) e[1] = Math.max(e[1], x[1]); else m.push([...x]); return m; }, []);
@@ -1659,7 +1665,7 @@ function zipVorbereiten(){
 function sichernZu(){ dabeiAlle = false; $('sichern').hidden = true; document.body.style.overflow = ''; zeichne(); }
 $('zipAuf').onclick = sichernAuf;
 $('sichernZu').onclick = sichernZu;
-function gesichert(z){ z.liste.gesichert = z.stand; sichere(z.liste); zeichne(); if (window.vorortStand) window.vorortStand.zeichnen(true); }   // die Liste, aus der die ZIP entstand
+function gesichert(z){ const alt = probenInZip(z.liste); if (alt.length) z.liste.probenZip = alt; z.liste.gesichert = z.stand; sichere(z.liste); zeichne(); if (window.vorortStand) window.vorortStand.zeichnen(true); }   // die Liste, aus der die ZIP entstand
 function herunterladen(file){
   const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; document.body.append(a); a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);

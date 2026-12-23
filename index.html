@@ -651,7 +651,7 @@ body{font-family:var(--sp-font);background:var(--sp-bg);color:var(--sp-text)}
 const APP_NAME = 'FotoKit';   // display name (technical names – web address, _Bildumbenenner.json, storage keys – stay „Bildumbenenner“)
 const APP_VERSION = '2.18.0';
 // Generated from this HTML's bytes with the build value normalized; no project format change.
-const APP_BUILD = 'sha256:adfa3d395adcce5c1021f16cd93d020675284eaad5665a81b809bff3f55d5fc0';
+const APP_BUILD = 'sha256:37e4b63e2ca4fdb2b33ceefad6c2a3c64270c2a8f247f90fce210b1663834736';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
   ['2.18.0', '23.12.2026', 'Zweite ZIP vom selben Ortstermin: Wurde am Handy nach dem ersten Einlesen noch eine Beschreibung, Probe-Nr. oder ein Abschnitt geändert, zeigt „Fotos vom Handy einlesen“ den alten und den neuen Text zum Ankreuzen. Berichtigungen im Büro bleiben; wurde an beiden Stellen geändert, ist nichts vorgewählt. Handy-App „FotoKit Vor Ort“ (1.9.0): Ist die Fotoliste schon gelöscht und kommt zum selben Projekt noch etwas dazu, zählen die Probe-Nummern auf diesem Handy hinter den alten weiter. Wird eine schon benutzte Nummer eingetragen, sagt es die App.'],
@@ -6317,13 +6317,15 @@ async function handyEinlesen(plan){
       if (!alt || String(alt.stand || '') < stand) merken.set(it, neu);   // auch bei gleichem Text: sonst böte eine ältere ZIP danach ihren Stand an
     }
     const lk = plan.quelle === 'asbestkit' ? akVonName(f.original) : null, text = lk && lk.komma || f.text, probe = plan.quelle === 'asbestkit' ? (lk ? lk.probe : '') : f.probe;
-    if (text && !it.desc.trim()){ it.desc = text; nDesc++; }
-    if (probe && !it.probe.trim()){ it.probe = probe; nProbe++; }
-    if (f.abschnitt && !it.sec.trim()){ it.sec = f.abschnitt; nSec++; }   // jedes Foto fest: so bleibt er auch nach dem Umsortieren
+    const m = markRoh(it), h = f.schonDa && plan.quelle === 'vorort' ? handyRoh(it) : null;
+    if (!h || String(h.stand || '') <= stand){   // eine ältere ZIP füllt nichts auf: Das Feld kann mit einer neueren bewusst geleert worden sein (Codex #116)
+      if (text && !it.desc.trim()){ it.desc = text; nDesc++; }
+      if (probe && !it.probe.trim()){ it.probe = probe; nProbe++; }
+      if (f.abschnitt && !it.sec.trim()){ it.sec = f.abschnitt; nSec++; }   // jedes Foto fest: so bleibt er auch nach dem Umsortieren
+    }
     if (plan.quelle === 'asbestkit' && !it.probe.trim() && !(f.ohneStufe && !lk)) akOhne++;
     /* Markierung (2.12.0): wird nur am Handy gesetzt, darum gilt die jüngere ZIP – auch wenn dort alle weggenommen wurden. „Ausgeblendet“ bleibt.
        Der Zeitstempel wird immer gemerkt, auch bei leerer oder gleicher Markierung – sonst käme eine ältere ZIP danach wieder durch (Codex #104). */
-    const m = markRoh(it);
     if (f.mark && (!m || String(m.stand || '') < stand)){ const neu = !same(markFormen(it), f.mark); markSetzen(it, { ...(m || {}), formen: f.mark, stand }); if (neu && f.mark.length) nMark++; }
   }
   if (merken.size){ const ie = projGet('imageExtensions', {}); for (const [it, h] of merken) ie[it.name] = { ...(ie[it.name] || {}), handy: { ...(handyRoh(it) || {}), ...h } }; projSet('imageExtensions', ie); }
