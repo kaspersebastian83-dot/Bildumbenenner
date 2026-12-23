@@ -162,7 +162,7 @@ const PROJ = '26.0177 Bad Teststadt';
 
   // 3) PDF zweimal → zweiter Name mit „(2)“, nichts überschrieben
   const heute = await page.evaluate(() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; });
-  const soll = `Bilddokumentation_26.0177_Bad Teststadt_${heute}`;
+  const soll = `Bilddokumentation_26.0177_${heute}`;
   const pdfs = () => page.evaluate(async proj => {
     const f = await (await (await (await navigator.storage.getDirectory()).getDirectoryHandle('Archiv')).getDirectoryHandle(proj)).getDirectoryHandle('Fotos');
     const out = []; for await (const [n, h] of f.entries()) if (/\.pdf$/.test(n)) out.push([n, (await h.getFile()).size]); return out.sort();

@@ -2,11 +2,17 @@
 
 Projektfotos beschreiben, sortieren und umbenennen – und daraus eine Bilddokumentation als PDF (oder ein ZIP für eine KI) erstellen.
 
-**App öffnen:** https://kaspersebastian83-dot.github.io/Bildumbenenner/ · aktuelle Version **2.18.0** (Änderungen in der App unter der Versionsnummer) · Schritt für Schritt im [Handbuch](https://kaspersebastian83-dot.github.io/aidkit/#app-fotokit)
+**App öffnen:** https://kaspersebastian83-dot.github.io/Bildumbenenner/ · aktuelle Version **2.19.0** (Änderungen in der App unter der Versionsnummer) · Schritt für Schritt im [Handbuch](https://kaspersebastian83-dot.github.io/aidkit/#app-fotokit)
 
 Schritt ② der Büro-App-Suite **Spektron** (Projektzentrale, LabelKit, FotoKit, PlanKit, BelegKit, SpesenKit; Übersicht im [README der Projektzentrale](https://github.com/kaspersebastian83-dot/Projektzentrale#readme)).
 
 Die Webadresse, die Projektdatei `_Bildumbenenner.json` und die gespeicherten Einstellungen behalten den alten Namen – so funktionieren bestehende Projekte, Lesezeichen und installierte Apps weiter. Die aktuelle Version steht oben links in der blauen Kopfzeile (Klick darauf: Änderungen, Problem melden). Daneben öffnet „? Kurzanleitung“ (oder F1) die Kurzanleitung – auch zum Ausdrucken.
+
+## Neu in 2.19.0 · 23.12.2026 – kürzerer Dateiname der Bilddokumentation
+
+- **PDF und ZIP:** `Bilddokumentation_<Projektnummer>_<JJJJ-MM-TT>` statt bisher mit dem Rest des Ordnernamens (Ort, Adresse) dazwischen. Ohne Projektnummer im Ordnernamen steht dort weiter der Ordnername. Datum wie bisher: Erstelldatum, bei mehreren Ortsterminen das Datum des Termins; „ - alle Termine“, „(2)“ und „_Teil_1_von_2“ unverändert.
+- **„Bilddokumentation“ bleibt vorn:** Daran erkennen BerichtKit (`anlagen.js`), Projektzentrale und BüroKit die PDF. Dort ist nichts zu ändern; ältere PDFs mit langem Namen werden weiter gefunden und nicht umbenannt.
+- Tests: `tests/sortierung-export-browser.cjs`, `tests/ortstermine-browser.cjs` (mit BerichtKits `anlagen.js`).
 
 ## Neu in 2.18.0 · 23.12.2026 – zweite ZIP vom selben Ortstermin
 
