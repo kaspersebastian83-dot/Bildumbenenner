@@ -649,11 +649,12 @@ body{font-family:var(--sp-font);background:var(--sp-bg);color:var(--sp-text)}
 
 /* ---------- version ---------- */
 const APP_NAME = 'FotoKit';   // display name (technical names – web address, _Bildumbenenner.json, storage keys – stay „Bildumbenenner“)
-const APP_VERSION = '2.18.0';
+const APP_VERSION = '2.19.0';
 // Generated from this HTML's bytes with the build value normalized; no project format change.
-const APP_BUILD = 'sha256:37e4b63e2ca4fdb2b33ceefad6c2a3c64270c2a8f247f90fce210b1663834736';
-const APP_DATE = '2026-12-22';
+const APP_BUILD = 'sha256:677577a7e5282eb3e54f3d0ff382aaca8047350402aa8047962e3e28a781bcdd';
+const APP_DATE = '2026-12-23';
 const CHANGELOG = [
+  ['2.19.0', '23.12.2026', 'Kürzerer Dateiname: Die Bilddokumentation heißt jetzt nur noch „Bilddokumentation_26.0123_2026-12-23.pdf“ – ohne den Rest des Ordnernamens (Ort, Adresse). So steht sie auch kürzer unter „Anlagen“ im Bericht. Bei mehreren Ortsterminen nennt der Name weiter das Datum des Termins. Das ZIP für die KI heißt entsprechend. Schon erstellte PDFs behalten ihren Namen und werden weiter gefunden.'],
   ['2.18.0', '23.12.2026', 'Zweite ZIP vom selben Ortstermin: Wurde am Handy nach dem ersten Einlesen noch eine Beschreibung, Probe-Nr. oder ein Abschnitt geändert, zeigt „Fotos vom Handy einlesen“ den alten und den neuen Text zum Ankreuzen. Berichtigungen im Büro bleiben; wurde an beiden Stellen geändert, ist nichts vorgewählt. Handy-App „FotoKit Vor Ort“ (1.9.0): Ist die Fotoliste schon gelöscht und kommt zum selben Projekt noch etwas dazu, zählen die Probe-Nummern auf diesem Handy hinter den alten weiter. Wird eine schon benutzte Nummer eingetragen, sagt es die App.'],
   ['2.17.1', '22.12.2026', 'Handy-App „FotoKit Vor Ort“ (1.8.1): Geht die Fotoliste auf dem Handy verloren und sind die Fotos noch da, holt die App sie wieder – jetzt immer unter der zuletzt berichtigten Projekt-Nr. Bisher konnten sie unter der alten Nummer landen. Tragen die Fotos verschiedene Nummern und ist die Berichtigung nicht mehr gespeichert, fragt die App, welche stimmt.'],
   ['2.17.0', '22.12.2026', 'Handy-App „FotoKit Vor Ort“ (1.8.0): Eigene Wörter bei „Was ist zu sehen?“ – was ihr oft braucht (z. B. „Kabeltrasse“), legt jeder selbst als Knopf an, gültig für alle Projekte auf dem Handy. „Wörter teilen“ schickt die Liste an Kollegen, „Wörter einfügen“ holt sie. Beim Sichern steht jetzt, ob in AsbestKit noch etwas ungesichert ist; ein Tipp führt hin (AsbestKit ab 1.28.0 umgekehrt genauso). Die beiden ZIPs bleiben getrennt.'],
@@ -4518,14 +4519,16 @@ function fillTemplate(m){
 function zipSelection(onlyDesc){
   return S.view.filter(it => !it.discard && (!onlyDesc || it.nr != null));
 }
-/* export names: „Bilddokumentation_26.0123_Aachen_2026-10-19.pdf“ – number and place from the project folder,
-   otherwise the Projektnummer from the project data, otherwise the folder name; then the creation date */
+/* export names: „Bilddokumentation_26.0123_2026-10-19.pdf“ – number from the project folder (without number: its name),
+   otherwise the Projektnummer from the project data, otherwise the folder name; then the creation date.
+   2.19.0 (Dr. S, 23.12.2026): ohne den Rest des Ordnernamens (Ort, Adresse) – der Name steht so im Anlagenverzeichnis des Berichts.
+   „Bilddokumentation_“ vorn bleibt: daran erkennen BerichtKit, Projektzentrale und BüroKit die PDF (auch die älteren, langen Namen). */
 const winName = s => (s || '').replace(/[<>:"\/\\|?*\x00-\x1F]/g, '-').replace(/\s+/g, ' ').trim().replace(/^[.~]+|[. ]+$/g, '');
 /* 2.7.0 (O4): PDF zu einem Termin (meta.terminWahl, nur bei mehreren Terminen) mit dem Termindatum, „Alle Termine“ mit dem
    Erstelldatum und „ - alle Termine“; ohne Wahl (ein Termin, ZIP) wie bisher das Erstelldatum. */
 function docBaseName(m){
   const generic = !S.dir || /^(fotos|bilder)$/i.test(S.dir.name);
-  const parts = S.proj ? [S.proj.nr || S.proj.name, S.proj.ort]
+  const parts = S.proj ? [S.proj.nr || S.proj.name]
               : [(m.proj || '').trim() || (generic ? '' : S.dir.name)];
   const t = m && m.terminWahl && m.terminWahl !== 'alle' && mehrereTermine() ? terminNach(m.terminWahl) : null;
   // Review #95 (P2): Termin 1 mit dem Datum aus dem Dialog (m.ort, wie das Deckblatt) – PJ.data kennt ein eben geändertes Datum erst,
@@ -6967,7 +6970,7 @@ const HELP_HTML = `
   <li><b>Foto groß ansehen:</b> Knopf <b>⛶</b> unten rechts auf der Kachel (oder Doppelklick, Taste <kbd>V</kbd>) öffnet das Foto im <b>Vollbild</b> in voller Auflösung. Mit ‹ › oder den Pfeiltasten durch die Fotos blättern; ein Klick ins Foto oder das Mausrad zoomt hinein, Ziehen verschiebt den Ausschnitt, „Einpassen“ zeigt wieder das ganze Foto. „Drehen“ und „in der Doku“ unten wirken wie in der Fotokarte. <kbd>Esc</kbd> schließt. Über den Fotos stellt <b>„Kacheln: Klein · Mittel · Groß“</b> die Größe der Kacheln ein (merkt sich der Browser).</li>
   <li><b>Beschreiben:</b> Foto anklicken – rechts erscheint die Fotokarte. „Was ist zu sehen?“ eintippen, <kbd>Enter</kbd> springt zum nächsten Foto. Darunter „Gehört zu Probe“ (z. B. „P1“, mehrere mit Komma; die Liste schlägt die Proben aus LabelKit vor) und „Raum / Abschnitt“ (z. B. „Küche“ – gilt für die folgenden Fotos mit und wird im PDF eine Zwischenüberschrift; im Raster steht je Abschnitt eine Trennzeile). Gelb umrandete Kacheln haben noch keine Beschreibung – unten „n Fotos ohne Beschreibung“ springt zum nächsten. In LabelKit stornierte Proben bietet FotoKit nicht an; ist ein Foto noch so einer Probe zugeordnet, steht ein Hinweis auf der Kachel und in der Karte, und vor PDF und ZIP fragt FotoKit nach – ordne es dann einer anderen Probe zu oder lege es mit „Weg“ beiseite.</li>
   <li><b>Reihenfolge:</b> Die Reihenfolge der Kacheln ist die Reihenfolge im PDF (Bild 1, 2, 3 …). Kachel ziehen oder in der Fotokarte „◂ Früher“ / „Später ▸“. „Mehr …“ › „Sortierung …“ ordnet nach Dateiname, Aufnahmedatum, Abschnitt (Begehung) oder Probe (P1, P2 … – Fotos ohne Probe ans Ende, bei mehreren Proben zählt die erste). Schiefe Fotos mit „↻ Drehen“ (gilt nur für PDF und ZIP).</li>
-  <li><b>Bilddokumentation erstellen →</b> (unten rechts): Im Dialog zuerst das <b>Deckblatt</b> – Anlagen-Nr., Objekt, Schadenereignis, Schadendatum, Ortstermin, Sachverständiger. Was in der Projektzentrale schon eingetragen ist, steht hier bereits; gelb = Pflicht (leere Felder werden im PDF weggelassen). Unter „Einstellungen“: Bildqualität (Standard reicht für Druck und Bildschirm, „E-Mail“ für kleinste Dateien, „Detail“ zum starken Hineinzoomen), Bilder je Seite, max. Dateigröße (Teile ≤ 14 MB), neuer Abschnitt auf neuer Seite, nur Fotos mit Beschreibung. Das PDF liegt danach im Ordner <code>Fotos</code> als <code>Bilddokumentation_26.0123_Köln_2026-10-19.pdf</code> (ältere Dateien werden nie überschrieben). Bei mehreren Ortsterminen fragt der Dialog zuerst „Für welchen Termin?“; der Name trägt dann das Datum des Termins, das Deckblatt Datum und Bezeichnung, und FotoKit merkt sich je Termin eine Bilddokumentation.</li>
+  <li><b>Bilddokumentation erstellen →</b> (unten rechts): Im Dialog zuerst das <b>Deckblatt</b> – Anlagen-Nr., Objekt, Schadenereignis, Schadendatum, Ortstermin, Sachverständiger. Was in der Projektzentrale schon eingetragen ist, steht hier bereits; gelb = Pflicht (leere Felder werden im PDF weggelassen). Unter „Einstellungen“: Bildqualität (Standard reicht für Druck und Bildschirm, „E-Mail“ für kleinste Dateien, „Detail“ zum starken Hineinzoomen), Bilder je Seite, max. Dateigröße (Teile ≤ 14 MB), neuer Abschnitt auf neuer Seite, nur Fotos mit Beschreibung. Das PDF liegt danach im Ordner <code>Fotos</code> als <code>Bilddokumentation_26.0123_2026-10-19.pdf</code> (ältere Dateien werden nie überschrieben). Bei mehreren Ortsterminen fragt der Dialog zuerst „Für welchen Termin?“; der Name trägt dann das Datum des Termins, das Deckblatt Datum und Bezeichnung, und FotoKit merkt sich je Termin eine Bilddokumentation.</li>
 </ol>
 <h4>Unter „Mehr …“ (unten links)</h4>
 <ul>
