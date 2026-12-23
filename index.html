@@ -304,6 +304,19 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-b
 #hzTabelle .hz-leer{color:#8a5a00}
 #hzTabelle .hz-mark{white-space:nowrap;color:#b3170f;font-weight:700}
 #hzTabelle .hz-mark::before{content:"";display:inline-block;width:9px;height:9px;margin:0 4px 0 6px;border:2px solid #e3211b;border-radius:50%;vertical-align:-1px}
+/* 2.18.0: am Handy nachträglich geänderte Angaben */
+.hz-aend{border:1px solid #e2c37a;background:#fff8e6;border-radius:10px;padding:8px 10px;margin:0 0 10px;font-size:13px;line-height:1.45}
+.hz-aend[hidden]{display:none}
+.hz-aend>div{max-height:min(26vh,230px);overflow:auto;margin-top:4px}
+.hz-aend label{display:flex;gap:9px;align-items:flex-start;padding:6px 2px;border-top:1px solid #efdcae;cursor:pointer}
+.hz-aend label>input{margin:2px 0 0;flex:none;width:17px;height:17px}
+.hz-aend label>span{min-width:0;overflow-wrap:anywhere}
+.hz-aend small{color:var(--muted)}
+.hz-aend del{color:var(--muted)}
+.hz-aend input:not(:checked)+span del{color:inherit;font-weight:600;text-decoration:none}
+.hz-aend input:not(:checked)+span b{color:var(--muted);font-weight:400}
+.hz-aend em{display:block;font-style:normal;color:#7a5200;font-size:12px}
+.hz-aend button{font:inherit;font-weight:600;border:0;background:none;color:var(--sp-text,inherit);text-decoration:underline;cursor:pointer;padding:0 0 0 6px}
 /* 2.9.0: Fotos aus AsbestKit */
 #akZeile{padding:8px 16px;border-bottom:1px solid var(--line);font-size:13px;background:color-mix(in srgb,var(--sp-app) 10%,var(--panel));display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 #akZeile[hidden]{display:none}
@@ -579,6 +592,7 @@ body{font-family:var(--sp-font);background:var(--sp-bg);color:var(--sp-text)}
   <h3 id="dlgHandyT">📲 Fotos vom Handy einlesen</h3>
   <p class="m">Aus „FotoKit Vor Ort“ (<a href="vorort.html" target="_blank" rel="noopener">auf dem Handy öffnen</a>) oder aus AsbestKit („Sichern (ZIP)“): Fotos in Originalgröße mit Abschnitt, Raum, Beschreibung und Probe-Nr.</p>
   <div id="hzPruef" class="hz-pruef"></div>
+  <div id="hzAend" class="hz-aend" role="group" aria-labelledby="hzAendT" hidden></div>
   <div class="hz-tab"><table id="hzTabelle"></table></div>
   <div class="btns"><button class="sp-knopf" id="hzAbbrechen">Abbrechen</button><button class="sp-knopf sp-knopf-app" id="hzLos">Einlesen</button></div>
 </dialog>
@@ -635,11 +649,12 @@ body{font-family:var(--sp-font);background:var(--sp-bg);color:var(--sp-text)}
 
 /* ---------- version ---------- */
 const APP_NAME = 'FotoKit';   // display name (technical names – web address, _Bildumbenenner.json, storage keys – stay „Bildumbenenner“)
-const APP_VERSION = '2.17.1';
+const APP_VERSION = '2.18.0';
 // Generated from this HTML's bytes with the build value normalized; no project format change.
-const APP_BUILD = 'sha256:4792c7c25e85f7267fc72c227d44e4a38ea0da875469b637119ef4dce6535f85';
+const APP_BUILD = 'sha256:adfa3d395adcce5c1021f16cd93d020675284eaad5665a81b809bff3f55d5fc0';
 const APP_DATE = '2026-12-22';
 const CHANGELOG = [
+  ['2.18.0', '23.12.2026', 'Zweite ZIP vom selben Ortstermin: Wurde am Handy nach dem ersten Einlesen noch eine Beschreibung, Probe-Nr. oder ein Abschnitt geändert, zeigt „Fotos vom Handy einlesen“ den alten und den neuen Text zum Ankreuzen. Berichtigungen im Büro bleiben; wurde an beiden Stellen geändert, ist nichts vorgewählt. Handy-App „FotoKit Vor Ort“ (1.9.0): Ist die Fotoliste schon gelöscht und kommt zum selben Projekt noch etwas dazu, zählen die Probe-Nummern auf diesem Handy hinter den alten weiter. Wird eine schon benutzte Nummer eingetragen, sagt es die App.'],
   ['2.17.1', '22.12.2026', 'Handy-App „FotoKit Vor Ort“ (1.8.1): Geht die Fotoliste auf dem Handy verloren und sind die Fotos noch da, holt die App sie wieder – jetzt immer unter der zuletzt berichtigten Projekt-Nr. Bisher konnten sie unter der alten Nummer landen. Tragen die Fotos verschiedene Nummern und ist die Berichtigung nicht mehr gespeichert, fragt die App, welche stimmt.'],
   ['2.17.0', '22.12.2026', 'Handy-App „FotoKit Vor Ort“ (1.8.0): Eigene Wörter bei „Was ist zu sehen?“ – was ihr oft braucht (z. B. „Kabeltrasse“), legt jeder selbst als Knopf an, gültig für alle Projekte auf dem Handy. „Wörter teilen“ schickt die Liste an Kollegen, „Wörter einfügen“ holt sie. Beim Sichern steht jetzt, ob in AsbestKit noch etwas ungesichert ist; ein Tipp führt hin (AsbestKit ab 1.28.0 umgekehrt genauso). Die beiden ZIPs bleiben getrennt.'],
   ['2.16.0', '22.12.2026', 'Handy-App „FotoKit Vor Ort“ (1.7.0): Mehrere Fotos auf einmal beschreiben. „☑ Mehrere“ über der Liste antippen, Fotos ankreuzen, dann Raum und Text einmal eingeben. Vorhandene Beschreibungen bleiben, der neue Text kommt dazu; „Rückgängig“ nimmt es zurück. Beim Umschalten zwischen „Fotos“ und „Asbest“ wird außerdem der Raum vorgeschlagen, in dem du gerade warst (AsbestKit ab 1.27.0).'],
@@ -5419,8 +5434,9 @@ async function recoveryFolder(id, handle){
   }); } finally { db.close(); }
 }
 /** imageExtensions ohne Markierung (2.12.0): Aus-/Einblenden ist keine geänderte Bildzuordnung und darf die Wiederaufnahme nicht sperren.
-    Die Markierung selbst ist eine Eingabe wie die Beschreibung und steht einzeln in der Sicherung („mark“, Codex #104). */
-const ohneMark = ie => Object.fromEntries(Object.entries(ie || {}).map(([n, v]) => { if (!v || v.markierung === undefined) return [n, v]; const { markierung, ...rest } = v; return [n, rest]; }).filter(([, v]) => !v || Object.keys(v).length));
+    Die Markierung selbst ist eine Eingabe wie die Beschreibung und steht einzeln in der Sicherung („mark“, Codex #104).
+    „handy“ (2.18.0) ist nur der Vergleichsstand für die nächste ZIP vom Handy, ebenfalls keine Bildzuordnung. */
+const ohneMark = ie => Object.fromEntries(Object.entries(ie || {}).map(([n, v]) => { if (!v || (v.markierung === undefined && v.handy === undefined)) return [n, v]; const { markierung, handy, ...rest } = v; return [n, rest]; }).filter(([, v]) => !v || Object.keys(v).length));
 const nurMark = ie => Object.fromEntries(Object.entries(ie || {}).filter(([, v]) => v && v.markierung).map(([n, v]) => [n, v.markierung]));
 function recoveryState(){
   return {
@@ -6164,7 +6180,49 @@ async function handyPlan(file){
     da.add(nameKey(f.datei));
   }
   if (S.dir !== dir) throw new Error('Während der Prüfung wurde das Projekt gewechselt – bitte die ZIP noch einmal einlesen.');
-  return { file, dir, d, quelle, zipNr, projNr, fotos, fehlt };
+  const plan = { file, dir, d, quelle, zipNr, projNr, fotos, fehlt };
+  plan.aenderungen = handyAenderungen(plan);
+  return plan;
+}
+/* 2.18.0 (Wunsch Dr. S 23.12.2026): zweite ZIP derselben Fotoliste – am Handy nachträglich geänderte Angaben anbieten.
+   Beim Einlesen merkt sich FotoKit je Foto, was das Handy geliefert hat: bilder[„Name“].handy = { stand („erstellt“ der ZIP), text, probe, abschnitt }.
+   So ist beim nächsten Mal klar, wer geändert hat:
+   – nur am Handy: Häkchen ist gesetzt; auch hier in FotoKit: kein Häkchen, bewusst wählen
+   – nur hier in FotoKit: nichts anzeigen, die Berichtigung bleibt
+   – kein gemerkter Stand (vor 2.18.0 eingelesen): Unterschied zeigen, ohne Häkchen
+   Leere Felder füllt das Einlesen wie bisher von selbst. Eine ältere ZIP als die zuletzt eingelesene bietet nichts an. */
+const HANDY_FELDER = [['text', 'Beschreibung', 'desc'], ['probe', 'Probe-Nr.', 'probe'], ['abschnitt', 'Abschnitt', 'sec']];
+const handyGlatt = s => String(s == null ? '' : s).normalize('NFC').replace(/\s+/g, ' ').trim();
+const handyRoh = it => { const e = P.data && P.data.imageExtensions && P.data.imageExtensions[it.name], h = e && e.handy; return h && typeof h === 'object' && !Array.isArray(h) ? h : null; };
+const handyStand = plan => typeof plan.d.erstellt === 'string' ? plan.d.erstellt : '';
+function handyAenderungen(plan){
+  if (plan.quelle !== 'vorort') return [];
+  const out = [], stand = handyStand(plan), nachName = new Map((S.items || []).map(it => [String(it.name).normalize('NFC'), it])), gesehen = new Set();
+  for (const f of plan.fotos){
+    const it = f.schonDa && nachName.get(String(f.vorhanden).normalize('NFC')); if (!it || gesehen.has(it)) continue;
+    gesehen.add(it);
+    const alt = handyRoh(it); if (alt && String(alt.stand || '') >= stand) continue;
+    for (const [feld, was, ziel] of HANDY_FELDER){
+      const neu = handyGlatt(f[feld]), hier = handyGlatt(it[ziel]), vorher = alt ? handyGlatt(alt[feld]) : null;
+      if (neu === hier || !hier || (alt ? neu === vorher : !neu)) continue;
+      const grund = !alt ? 'unbekannt' : hier !== vorher ? 'beide' : '';
+      out.push({ f, name: it.name, feld, was, ziel, hier, neu, grund, an: !grund });
+    }
+  }
+  return out;
+}
+/** Häkchenliste im Dialog; tut(): Knopftext nachführen */
+function handyAendZeigen(plan, tut){
+  const A = $('hzAend'), l = plan.aenderungen; A.hidden = !l.length; A.textContent = ''; if (!l.length) return;
+  const GRUND = { beide: 'Auch hier in FotoKit geändert – bitte wählen.', unbekannt: 'Unklar, wo zuletzt geändert wurde – bitte wählen.' };
+  const wert = s => s ? `„${esc(s)}“` : '(leer)', fotos = new Set(l.map(a => a.name)).size;
+  A.innerHTML = `<b id="hzAendT">Am Handy anders als hier: ${l.length} Angabe${l.length === 1 ? '' : 'n'}${fotos > 1 ? ` bei ${fotos} Fotos` : ''}</b>${l.length > 2 ? '<button type="button" id="hzAlle"></button>' : ''}
+    <br>Mit Häkchen gilt der Text vom Handy, ohne Häkchen bleibt der Text hier.<div>` +
+    l.map((a, i) => `<label><input type="checkbox" data-a="${i}"${a.an ? ' checked' : ''}><span><small>${esc(a.name)}</small><br>${a.was}: <del>${wert(a.hier)}</del> → <b>${wert(a.neu)}</b>${a.grund ? `<em>${GRUND[a.grund]}</em>` : ''}</span></label>`).join('') + '</div>';
+  const alle = $('hzAlle'), nach = () => { if (alle) alle.textContent = l.every(a => a.an) ? 'keine' : 'alle'; tut(); };
+  A.onchange = e => { const a = l[+e.target.dataset.a]; if (a){ a.an = e.target.checked; nach(); } };
+  if (alle) alle.onclick = () => { const an = !l.every(a => a.an); l.forEach(a => { a.an = an; }); A.querySelectorAll('input').forEach(x => { x.checked = an; }); nach(); };
+  nach();
 }
 let HANDY = null;
 const AK_SPAETER = 'sobald LabelKit die Probenahme übernommen hat, bietet FotoKit die Nummern über den Fotos an.';
@@ -6187,11 +6245,15 @@ function handyDialog(plan){
   if (ohneAb) z.push(`<div class="hz-warn">⚠ ${ohneAb} Foto${ohneAb === 1 ? '' : 's'} ohne Abschnitt – in FotoKit ${ohneAb === 1 ? 'gehört es' : 'gehören sie'} dann zum Abschnitt des Fotos davor. Bitte danach bei „Raum / Abschnitt“ prüfen.</div>`);
   const schon = plan.fotos.length - neu.length;
   if (schon) z.push(`<div class="hz-info">${schon === plan.fotos.length && schon > 1 ? 'Alle Fotos sind' : schon + ' Foto' + (schon === 1 ? ' ist' : 's sind')} schon im Projekt – ${schon === 1 ? 'es wird' : 'sie werden'} nicht noch einmal angelegt${schon === plan.fotos.length ? '; leere Beschreibungen werden ergänzt' : ''}${plan.fotos.some(f => f.schonDa && f.mark && f.mark.length) ? ', neue Markierungen übernommen' : ''}.</div>`);
-  z.push(`<div>→ Ziel: Ordner ${ordner.map(o => `<b>Fotos/${esc(o)}</b>`).join(', ')} – die Fotos bleiben dort liegen. ${abschnitte.length ? 'Beschreibung, Abschnitt' : 'Beschreibung'} und Probe-Nr. werden nur in leere Felder eingetragen.</div>`);
+  z.push(`<div>→ Ziel: Ordner ${ordner.map(o => `<b>Fotos/${esc(o)}</b>`).join(', ')} – die Fotos bleiben dort liegen. ${abschnitte.length ? 'Beschreibung, Abschnitt' : 'Beschreibung'} und Probe-Nr. werden nur in leere Felder eingetragen${plan.aenderungen.length ? ', außer bei den Häkchen hier' : ''}.</div>`);
   $('hzPruef').innerHTML = z.join('');
   const zeilen = plan.fotos.map((f, i) => `<tr${f.schonDa ? ' class="hz-da"' : ''}><td><img data-i="${i}" alt="" width="48" height="36"></td><td>${esc(f.datei)}${f.schonDa ? ` <small>(schon da${f.vorhanden && f.vorhanden !== fotoSchluessel(f.ordner, f.datei) ? ': ' + esc(f.vorhanden) : ''})</small>` : ''}</td><td>${f.text ? esc(f.text) : '<span class="hz-leer">ohne Beschreibung</span>'}${f.mark && f.mark.length ? ' <small class="hz-mark">markiert</small>' : ''}</td>${abschnitte.length ? `<td>${f.abschnitt ? esc(f.abschnitt) : '<span class="hz-leer">–</span>'}</td>` : ''}<td>${esc(f.probe)}</td></tr>`);
   $('hzTabelle').innerHTML = `<tr><th></th><th>Datei</th><th>Beschreibung</th>${abschnitte.length ? '<th>Abschnitt</th>' : ''}<th>Probe</th></tr>` + zeilen.join('');
-  $('hzLos').textContent = neu.length ? `${neu.length} Foto${neu.length === 1 ? '' : 's'} einlesen` : 'Beschreibungen ergänzen';
+  const knopf = () => {
+    const n = plan.aenderungen.filter(a => a.an).length, dazu = `${n} Änderung${n === 1 ? '' : 'en'} übernehmen`;
+    $('hzLos').textContent = neu.length ? `${neu.length} Foto${neu.length === 1 ? '' : 's'} einlesen${n ? ', ' + dazu : ''}` : n ? dazu : plan.aenderungen.length ? 'So lassen' : 'Beschreibungen ergänzen';
+  };
+  knopf(); handyAendZeigen(plan, knopf);
   $('dlgHandy').showModal();
   // kleine Vorschau (nur ungepackte Fotos, nacheinander, ohne Prüfung – nur Ansicht)
   (async () => {
@@ -6235,14 +6297,25 @@ async function handyEinlesen(plan){
   if (!ok) return;
   // Beschreibung und Probe nur in leere Felder (wie 2.9.0 AsbestKit)
   let nDesc = 0, nProbe = 0, nSec = 0, nMark = 0, akOhne = 0;
-  if (plan.fotos.some(f => f.abschnitt)) recompute();
+  if (plan.fotos.some(f => f.abschnitt) || plan.aenderungen.some(a => a.ziel === 'sec')) recompute();
   const secVorher = new Map(S.view.map(it => [it, it.secEff]));
-  const stand = typeof plan.d.erstellt === 'string' ? plan.d.erstellt : '';
+  const stand = handyStand(plan);
   const nachName = new Map((S.items || []).map(it => [String(it.name).normalize('NFC'), it])), da = [];
+  /* 2.18.0: angehakte Änderungen vom Handy – nur, wenn hier noch steht, was der Dialog gezeigt hat (ein Kollege kann inzwischen gespeichert haben) */
+  let nAend = 0, nAnders = 0, secNeu = false; const merken = new Map(), anders = new Set();
+  if (!P.readOnly) for (const a of plan.aenderungen){
+    const it = nachName.get(String(a.name).normalize('NFC')); if (!it) continue;
+    if (handyGlatt(it[a.ziel]) !== a.hier){ if (a.an){ nAnders++; anders.add(it); } continue; }
+    if (a.an){ it[a.ziel] = a.neu; nAend++; if (a.ziel === 'sec') secNeu = true; }
+  }
   for (const f of plan.fotos){
     const it = nachName.get((f.vorhanden || fotoSchluessel(f.ordner, f.datei)).normalize('NFC')); if (!it) continue;
     da.push(it);
     if (P.readOnly) continue;
+    if (plan.quelle === 'vorort' && !merken.has(it) && !anders.has(it)){
+      const alt = handyRoh(it), neu = { stand, text: handyGlatt(f.text), probe: handyGlatt(f.probe), abschnitt: handyGlatt(f.abschnitt) };
+      if (!alt || String(alt.stand || '') < stand) merken.set(it, neu);   // auch bei gleichem Text: sonst böte eine ältere ZIP danach ihren Stand an
+    }
     const lk = plan.quelle === 'asbestkit' ? akVonName(f.original) : null, text = lk && lk.komma || f.text, probe = plan.quelle === 'asbestkit' ? (lk ? lk.probe : '') : f.probe;
     if (text && !it.desc.trim()){ it.desc = text; nDesc++; }
     if (probe && !it.probe.trim()){ it.probe = probe; nProbe++; }
@@ -6253,15 +6326,18 @@ async function handyEinlesen(plan){
     const m = markRoh(it);
     if (f.mark && (!m || String(m.stand || '') < stand)){ const neu = !same(markFormen(it), f.mark); markSetzen(it, { ...(m || {}), formen: f.mark, stand }); if (neu && f.mark.length) nMark++; }
   }
-  if (nDesc || nProbe || nSec){ recompute(); saveDrafts(); saveExtra(); const fo = S.view[S.focus]; if (fo){ $('fDesc').value = fo.desc; $('fProbe').value = fo.probe; $('fSec').value = fo.sec; } updatePreviewMeta(); }
+  if (merken.size){ const ie = projGet('imageExtensions', {}); for (const [it, h] of merken) ie[it.name] = { ...(ie[it.name] || {}), handy: { ...(handyRoh(it) || {}), ...h } }; projSet('imageExtensions', ie); }
+  if (nDesc || nProbe || nSec || nAend){ recompute(); saveDrafts(); saveExtra(); const fo = S.view[S.focus]; if (fo){ $('fDesc').value = fo.desc; $('fProbe').value = fo.probe; $('fSec').value = fo.sec; } updatePreviewMeta(); }
   /* Fotos ohne eigenen Abschnitt erben den des Fotos davor (recompute) – sagen, bei welchen sich das durch das Einlesen geändert hat, z. B. AsbestKit-Fotos im selben Ordner */
-  const geerbt = nSec ? S.view.filter(it => it.secInh && it.secEff !== (secVorher.get(it) || '')) : [];
+  const geerbt = nSec || secNeu ? S.view.filter(it => it.secInh && it.secEff !== (secVorher.get(it) || '')) : [];
   const folge = plan.fotos.map(f => f.abschnitt).filter((a, i, l) => a && a !== l[i - 1]), gemischt = nSec && new Set(folge).size < folge.length;
   const ordner = [...new Set(plan.fotos.map(f => f.ordner))].map(o => '„Fotos/' + esc(o) + '“').join(', ');
   const schon = plan.fotos.filter(f => f.schonDa).length;
   const text = (geschrieben ? `✓ ${geschrieben} Foto${geschrieben === 1 ? '' : 's'} vom Handy eingelesen in ${ordner}.` : `Keine neuen Fotos – ${schon === 1 ? 'das Foto war' : 'alle Fotos waren'} schon da.`) +
     (schon && geschrieben ? ` ${schon} ${schon === 1 ? 'war' : 'waren'} schon da.` : '') +
     (nDesc || nProbe || nSec ? ` Eingetragen: ${nDesc} Beschreibung${nDesc === 1 ? '' : 'en'}${nSec ? `, Abschnitt bei ${nSec} Foto${nSec === 1 ? '' : 's'}` : ''}${nProbe ? `, ${nProbe} Probe-Nr.` : ''} (nur leere Felder).` : '') +
+    (nAend ? ` ${nAend} am Handy geänderte Angabe${nAend === 1 ? '' : 'n'} übernommen.` : '') +
+    (nAnders ? ` ⚠ ${nAnders} Angabe${nAnders === 1 ? ' wurde' : 'n wurden'} hier inzwischen geändert und ${nAnders === 1 ? 'bleibt' : 'bleiben'} so – die ZIP bei Bedarf noch einmal einlesen.` : '') +
     (geerbt.length ? ` ⚠ ${geerbt.length} Foto${geerbt.length === 1 ? '' : 's'} ohne eigenen Abschnitt ${geerbt.length === 1 ? 'steht' : 'stehen'} jetzt bei ${[...new Set(geerbt.map(it => it.secEff))].map(a => '„' + esc(a) + '“').join(', ')} – ${geerbt.length === 1 ? 'gehört es' : 'gehören sie'} woanders hin, bei „Raum / Abschnitt“ eintragen.` : '') +
     (gemischt ? ' Fotos eines Abschnitts liegen nicht alle hintereinander – „Mehr …“ › „Sortierung …“ › „Nach Abschnitt“ fasst sie zusammen.' : '') +
     (nMark ? ` ${nMark} Foto${nMark === 1 ? '' : 's'} mit Markierung.` : '') +

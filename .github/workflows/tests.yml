@@ -177,6 +177,8 @@ jobs:
         run: node tests/ci-wiederholen.cjs tests/handy-projekte-browser.cjs ${{ matrix.browser }}
       - name: 2.17.1 – Fotoliste am Handy verloren (berichtigte Projekt-Nr. gilt, bei Widerspruch nachfragen)
         run: node tests/ci-wiederholen.cjs tests/wiederherstellen-browser.cjs ${{ matrix.browser }}
+      - name: 2.18.0 – zweite ZIP vom selben Ortstermin (Änderungen vom Handy wählen, Probe-Nummern zählen nach dem Löschen weiter)
+        run: node tests/ci-wiederholen.cjs tests/zweite-zip-browser.cjs ${{ matrix.browser }}
       - name: 2.12.0 – Markieren im Foto (Handy → ZIP → FotoKit → Bilddokumentation, je Foto ausblendbar, Dateien unverändert)
         run: node tests/ci-wiederholen.cjs tests/markierung-browser.cjs ${{ matrix.browser }}
       - name: 2.13.1 – FotoKit Vor Ort „Alles dabei?“ (Hinweise beim Sichern, Tipp führt zur Stelle, nichts gesperrt)

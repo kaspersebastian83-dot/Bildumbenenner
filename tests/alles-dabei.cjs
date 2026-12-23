@@ -53,4 +53,9 @@ test('Abschnitte (1.5.0): je Wohnung getrennt, Treppenhaus braucht keinen Raum',
   assert.deepEqual(h.map(x => [x.text, x.klein]), [['Treppenhaus: kein Übersichtsfoto', '1 Foto in diesem Abschnitt'], ['1 Foto noch ohne Raum', 'Foto 3'], ['1 Foto noch ohne Abschnitt', 'Foto 4']]);
   assert.deepEqual(texte([foto('EG Flur', 'Übersicht')]), [], 'ohne Abschnitte im Projekt kein Hinweis darauf');
 });
+test('Nummern aus einer gelöschten Liste (1.9.0)', () => {
+  const l = mitProben('P5', 'P2', 'P2', ''), h = roh(c.dabeiPruefen(l, p => p === 'P2')).filter(x => x.art === 'doppelt');
+  assert.equal(h.length, 1); assert.equal(h[0].text, 'P2 gab es hier schon'); assert.match(h[0].klein, /Foto 2, 3$/); assert.equal(h[0].fotos.length, 2);
+  assert.deepEqual(texte(mitProben('P5', 'P6')), [], 'weitergezählt: keine Lücke davor');
+});
 console.log(n + ' Prüfungen bestanden');

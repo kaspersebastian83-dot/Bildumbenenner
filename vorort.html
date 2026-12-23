@@ -342,6 +342,7 @@ textarea.feld{height:52px;min-height:52px;padding:13px 14px;resize:none;line-hei
     <span class="lab">Probe</span>
     <div class="chips" id="proben"></div>
     <input id="fProbe" class="feld" type="text" autocomplete="off" autocapitalize="characters" aria-label="Probe-Nr." placeholder="Probe-Nr., z. B. P3" enterkeyhint="done" hidden>
+    <p class="hin" id="probeHin" role="status" hidden></p>
   </div>
   <div class="blatt-fuss">
     <button type="button" class="sp-knopf" id="fertig">✓ Fertig</button>
@@ -480,6 +481,7 @@ textarea.feld{height:52px;min-height:52px;padding:13px 14px;resize:none;line-hei
       <li id="hilfeSichern">Dort <b>„In OneDrive sichern“</b>: Die ZIP enthält alle Fotos in Originalgröße und die Beschreibungen.</li>
       <li>Am PC in <b>FotoKit</b>: „Mehr …“ › „Fotos vom Handy einlesen …“ und die ZIP wählen.</li>
       <li>Erst wenn die Fotos in FotoKit angekommen sind: <b>Projekt vom Handy löschen</b> (unter „ZIP ↗“).</li>
+      <li><b>Taucht danach noch etwas auf?</b> Ist die Liste noch da, einfach weiter fotografieren oder Texte ändern und noch einmal sichern: Die neue ZIP enthält alles, FotoKit legt nichts doppelt an. Ist sie schon gelöscht, dieselbe Projekt-Nr. neu anfangen: Die Probe-Nummern zählen hinter den alten weiter.</li>
     </ol>
     <p class="hin">Die Fotos liegen bis dahin nur in diesem Browser auf dem Handy – nicht in der Galerie. Browserdaten löschen löscht auch die Fotos. Darum am besten noch am selben Tag sichern.</p>
     <p class="hin"><b>Auf den Startbildschirm legen</b> und immer dort öffnen (iPhone: Teilen › „Zum Home-Bildschirm“, Android: Menü › „App installieren“). Im normalen Safari-Tab kann das iPhone die Fotos löschen, wenn die Seite 7 Tage nicht geöffnet wurde. Fotos aus dem Safari-Tab erscheinen nicht in der App vom Startbildschirm.</p>
@@ -509,8 +511,9 @@ textarea.feld{height:52px;min-height:52px;padding:13px 14px;resize:none;line-hei
      localStorage „fotokit-vorort:<uid>“ = { nr, uid, zaehler, fotos, gesichert }   (je Projekt)
      localStorage „fotokit-vorort“       = { fassung: 2, aktiv: <uid> }              (bis 1.1.0 stand hier die einzige Liste; laden() übernimmt sie)
      nrFrage (ab 1.8.1, nur an wiederhergestellten Listen ohne Nummer) = widersprüchliche Nummern [{ nr, n }], zuletzt benutzte zuerst: Die App fragt, welche stimmt
+   localStorage „fotokit-vorort-proben“ (ab 1.9.0) = benutzte Probe-Nummern gelöschter Listen je Projekt-Nr., siehe probenMerken
    IndexedDB „fotokit-vorort-nummern“ (ab 1.8.1) = { uid, nr }: die Projekt-Nr. jeder Liste ein zweites Mal, für den Fall, dass die Liste verloren geht */
-const VO_VERSION = '1.8.1';
+const VO_VERSION = '1.9.0';
 const SPEICHER = 'fotokit-vorort';
 const GESCHOSSE = ['KG', 'EG', '1. OG', '2. OG', '3. OG', '4. OG', '5. OG', '6. OG', '7. OG', 'DG', 'außen'];
 const RAEUME = ['Flur', 'Treppenhaus', 'Küche', 'Bad', 'Wohnen', 'Schlafen', 'Heizung', 'Technik', 'Dachboden'];
@@ -1043,10 +1046,45 @@ window.addEventListener('storage', e => { if (e.key === WOERTER){ EIGENE = eigen
 /* Probe: „keine“, die nächste Nummer (zählt hinter der höchsten weiter, Kürzel wie bei der letzten Probe), die zuletzt benutzten, sonst frei */
 function naechsteProbe(){
   const alle = V.fotos.map(f => String(f.probe || '').trim()).filter(Boolean);
-  const m = /^(.*?)(\d+)$/.exec(alle[alle.length - 1] || ''), vor = m ? m[1] : 'P', stellen = m ? m[2].length : 1;
-  let max = 0;
+  const m = /^(.*?)(\d+)$/.exec(alle[alle.length - 1] || ''), alt = fruehereProben(), l = !m && alt ? alt.zuletzt : null;
+  const vor = m ? m[1] : l ? l.vor : 'P', stellen = m ? m[2].length : l ? l.stellen : 1;
+  let max = Math.max(0, ...(alt && alt.reihen[vor.trim().toUpperCase()] || []).map(x => x[1]));   // 1.9.0: auch hinter den Nummern einer schon gelöschten Liste weiter
   alle.forEach(p => { const x = /^(.*?)(\d+)$/.exec(p); if (x && x[1] === vor) max = Math.max(max, +x[2]); });
   return vor + String(max + 1).padStart(stellen, '0');
+}
+/* ---------- Probe-Nummern schon gelöschter Listen (1.9.0, Wunsch Dr. S 23.12.2026) ----------
+   Wer nach dem Sichern löscht und zum selben Projekt noch einmal anfängt, bekäme wieder P1 – im Büro gäbe es P1 dann zweimal. Darum merkt sich
+   das Handy beim Löschen je Projekt-Nr. die benutzten Nummern: { nr: { zeit, zuletzt: { vor, stellen }, reihen: { P: [[1, 4]] } } }.
+   Nur Hinweise: Wer dieselbe Probe noch einmal fotografiert, nimmt die Nummer trotzdem. */
+const FRUEHER = 'fotokit-vorort-proben', FRUEHER_MAX = 100;
+function frueherLesen(){ try{ const o = JSON.parse(localStorage.getItem(FRUEHER)); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; }catch(e){ return {}; } }
+function fruehereProben(nr = V.nr){
+  const k = nrNorm(nr); if (!nrOk(k)) return null;
+  const e = frueherLesen()[k]; return e && e.reihen && Object.keys(e.reihen).length ? e : null;
+}
+/** Beim Löschen einer Liste, die schon einmal als ZIP gesichert war (eine nie gesicherte ist im Büro nicht angekommen: ihre Nummern sind frei) */
+function probenMerken(P){
+  const k = nrNorm(P.nr); if (!nrOk(k) || !P.gesichert) return;
+  const l = P.fotos.flatMap(f => probenAus(f.probe)); if (!l.length) return;
+  const alle = frueherLesen(), reihen = { ...(alle[k] && alle[k].reihen) }, z = l[l.length - 1];
+  for (const p of l) reihen[p.vor] = [...(reihen[p.vor] || []), [p.a, p.b]];
+  for (const vor of Object.keys(reihen)) reihen[vor] = reihen[vor].sort((x, y) => x[0] - y[0]).reduce((m, x) => { const e = m[m.length - 1]; if (e && x[0] <= e[1] + 1) e[1] = Math.max(e[1], x[1]); else m.push([...x]); return m; }, []);
+  alle[k] = { zeit: new Date().toISOString(), zuletzt: { vor: z.vor, stellen: z.stellen }, reihen };
+  const behalten = Object.entries(alle).sort((x, y) => String(y[1].zeit).localeCompare(String(x[1].zeit))).slice(0, FRUEHER_MAX);
+  try{ localStorage.setItem(FRUEHER, JSON.stringify(Object.fromEntries(behalten))); }catch(e){}
+}
+/** Nummern eines Probe-Felds, die in der gelöschten Liste schon vorkamen */
+const doppeltFrueher = (probe, alt = fruehereProben()) => alt ? probenAus(probe).filter(p => (alt.reihen[p.vor] || []).some(([a, b]) => p.a <= b && p.b >= a)) : [];
+const frueherText = alt => Object.entries(alt.reihen).flatMap(([vor, l]) => l.map(([a, b]) => vor + a + (b > a ? (b === a + 1 ? ', ' : '–') + vor + b : ''))).join(', ');
+/** nächste freie Nummer einer Reihe, hinter dieser und der gelöschten Liste */
+const freieNummer = (p, alt) => p.vor + String(1 + Math.max(...(alt.reihen[p.vor] || []).map(x => x[1]), ...V.fotos.flatMap(f => probenAus(f.probe)).filter(x => x.vor === p.vor).map(x => x.b))).padStart(p.stellen, '0');
+function probeHinweis(){
+  const f = V.fotos[AKT], H = $('probeHin'), alt = f && fruehereProben(), akt = f ? String(f.probe || '').trim() : ''; H.hidden = true; if (!alt) return;
+  const doppelt = doppeltFrueher(akt, alt)[0], neu = !V.fotos.some(x => String(x.probe || '').trim());
+  if (!doppelt && !neu) return;
+  H.className = 'hin' + (doppelt ? ' gelb' : ''); H.hidden = false;
+  H.textContent = doppelt ? `⚠ ${akt} gab es in diesem Projekt schon (Liste am ${tagKurz(alt.zeit)} gelöscht). Für eine neue Probe bitte ${freieNummer(doppelt, alt)} nehmen. Ist es dieselbe Probe, passt es so.`
+    : `${frueherText(alt)} gab es hier schon (Liste am ${tagKurz(alt.zeit)} gelöscht). Weiter geht es mit ${naechsteProbe()}.`;
 }
 let probeFrei = false;
 function probenZeichnen(){
@@ -1064,6 +1102,7 @@ function probenZeichnen(){
   zuletzt.forEach(p => P.append(chip(p, p === akt, () => setze(p === akt ? '' : p))));
   P.append(chip('andere', probeFrei, () => { probeFrei = !probeFrei; probenZeichnen(); if (probeFrei) $('fProbe').focus(); }));
   $('fProbe').hidden = !probeFrei;
+  probeHinweis();
 }
 function raumZeile(){
   const f = V.fotos[AKT]; if (!f) return;
@@ -1119,7 +1158,7 @@ $('fText').addEventListener('input', () => { const f = V.fotos[AKT]; if (!f) ret
 $('fText').addEventListener('focus', () => { const t = $('fText'); if (t.value.trim() && !/[,;:]\s*$/.test(t.value)){ t.value = t.value.trim() + ', '; try{ t.setSelectionRange(t.value.length, t.value.length); }catch(e){} } });
 $('fText').addEventListener('blur', () => { const f = V.fotos[AKT]; if (f){ $('fText').value = f.beschreibung || ''; textHoehe(); } });
 $('fText').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); e.target.blur(); } });
-$('fProbe').addEventListener('input', () => { const f = V.fotos[AKT]; if (!f) return; f.probe = $('fProbe').value.trim(); sichere(); });
+$('fProbe').addEventListener('input', () => { const f = V.fotos[AKT]; if (!f) return; f.probe = $('fProbe').value.trim(); sichere(); probeHinweis(); });
 $('fProbe').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); e.target.blur(); } });
 /* Tipp auf einen Probe-Chip, solange das Feld „andere“ noch den Fokus hat: Das blur kommt vor dem click. Würden die Chips
    schon dabei neu aufgebaut, wäre der Knopf unter dem Finger weg und der Tipp verloren. Dann erst nach dem click neu zeichnen. */
@@ -1524,8 +1563,9 @@ function probenAus(text){
   return out;
 }
 const AB_ORTE = ['Treppenhaus', 'Keller', 'Außen', 'Dachboden'];   // Abschnitte, die selbst schon ein Ort sind: dort braucht es keinen Raum
-/** → Hinweise in der Reihenfolge der Anzeige: { art, text, klein, fotos (Stellen; das erste wird geöffnet), blaettern, nummer } */
-function dabeiPruefen(fotos){
+/** → Hinweise in der Reihenfolge der Anzeige: { art, text, klein, fotos (Stellen; das erste wird geöffnet), blaettern, nummer }.
+    schonDa(probe): gab es diese Nummer schon in einer gelöschten Liste dieses Projekts? (1.9.0) */
+function dabeiPruefen(fotos, schonDa){
   const out = [], sauber = s => String(s || '').normalize('NFC').replace(/\s+/g, ' ').trim(), wort = n => `${n} Foto${n === 1 ? '' : 's'}`;
   const stellen = l => 'Foto ' + l.slice(0, 6).map(f => fotos.indexOf(f) + 1).join(', ') + (l.length > 6 ? ' …' : '');
   // Lücken in der Reihe der Probe-Nummern, je Kürzel (P, A …) zwischen der kleinsten und der größten
@@ -1542,6 +1582,8 @@ function dabeiPruefen(fotos){
     out.push({ art: 'probe', text: `${eine ? 'Probe' : 'Proben'} ${namen.slice(0, 4).join(', ')}${namen.length > 4 ? ' …' : ''} ${eine ? 'fehlt' : 'fehlen'}`,
       klein: luecken.length === 1 ? `zwischen ${nr(e.von.b, e.von)} und ${nr(e.zu.a, e.zu)}` : `in der Reihe ${nr(l[0].a, l[0])} bis ${nr(bis.b, bis)}`, fotos: [e.von.f], nummer: nr(e.a, e.von) });
   }
+  const doppelt = schonDa ? fotos.filter(f => schonDa(f.probe)) : [], nummern = [...new Set(doppelt.map(f => sauber(f.probe)))];
+  if (doppelt.length) out.push({ art: 'doppelt', text: `${nummern.slice(0, 4).join(', ')}${nummern.length > 4 ? ' …' : ''} gab es hier schon`, klein: `in einer gelöschten Liste dieses Projekts – neue Probe? Dann andere Nummer · ${stellen(doppelt)}`, fotos: doppelt, blaettern: 'Nummer schon benutzt' });
   // Räume ohne Übersichtsfoto, je Abschnitt (Küche in Whg. 1 und in Whg. 2 zählen getrennt)
   const ort = f => { const a = sauber(f.abschnitt); return AB_ORTE.some(o => (a + ' ').toLocaleLowerCase('de').startsWith(o.toLocaleLowerCase('de') + ' ')); };
   const raeume = new Map();
@@ -1569,9 +1611,9 @@ function nachbar(d){
   return V.fotos[AKT + d] ? AKT + d : -1;
 }
 function dabeiZeichnen(){
-  const D = $('dabei'), l = V.fotos.length ? dabeiPruefen(V.fotos) : []; D.textContent = ''; D.hidden = !V.fotos.length;
+  const D = $('dabei'), l = V.fotos.length ? dabeiPruefen(V.fotos, p => doppeltFrueher(p).length > 0) : []; D.textContent = ''; D.hidden = !V.fotos.length;
   D.classList.toggle('gut', !l.length);
-  const t = document.createElement('b'); t.className = 't'; t.textContent = l.length ? 'Alles dabei? Das könnte noch fehlen:' : '✓ Alles dabei'; D.append(t);
+  const t = document.createElement('b'); t.className = 't'; t.textContent = l.length ? l.some(h => h.art === 'doppelt') ? 'Alles dabei? Bitte kurz ansehen:' : 'Alles dabei? Das könnte noch fehlen:' : '✓ Alles dabei'; D.append(t);
   const p = document.createElement('p');
   if (!l.length){ D.append('Jeder Raum hat ein Übersichtsfoto, jedes Foto Raum und Beschreibung, keine Lücke bei den Probe-Nummern.'); return; }
   const knopf = (text, klein, klick) => { const b = document.createElement('button'), s = document.createElement('span'), x = document.createElement('b'); b.type = 'button'; x.textContent = text; s.append(x); if (klein){ const k = document.createElement('small'); k.textContent = klein; s.append(k); } b.append(s); b.onclick = klick; D.append(b); return b; };
@@ -1653,7 +1695,7 @@ $('leeren').onclick = async () => {
   if (!$('leeren').dataset.frage){ leerenFrage(true); return; }
   const P = V;   // nur dieses Projekt; die anderen Listen bleiben
   try{ await tx('readwrite', s => { P.fotos.forEach(f => s.delete(fKey(f, P))); }); await tx('readwrite', s => { uidsVon(P).forEach(uid => s.delete(uid)); }, NUMMERN); }catch(e){}
-  entferne(P.uid);
+  entferne(P.uid); probenMerken(P);
   projektWechseln(leereListe()); sichernZu();
   if (alleListen().length) projektAuf();   // nächstes Projekt bewusst wählen, nicht still in ein anderes rutschen
 };
