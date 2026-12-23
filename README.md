@@ -2,11 +2,17 @@
 
 Projektfotos beschreiben, sortieren und umbenennen – und daraus eine Bilddokumentation als PDF (oder ein ZIP für eine KI) erstellen.
 
-**App öffnen:** https://kaspersebastian83-dot.github.io/Bildumbenenner/ · aktuelle Version **2.17.1** (Änderungen in der App unter der Versionsnummer) · Schritt für Schritt im [Handbuch](https://kaspersebastian83-dot.github.io/aidkit/#app-fotokit)
+**App öffnen:** https://kaspersebastian83-dot.github.io/Bildumbenenner/ · aktuelle Version **2.18.0** (Änderungen in der App unter der Versionsnummer) · Schritt für Schritt im [Handbuch](https://kaspersebastian83-dot.github.io/aidkit/#app-fotokit)
 
 Schritt ② der Büro-App-Suite **Spektron** (Projektzentrale, LabelKit, FotoKit, PlanKit, BelegKit, SpesenKit; Übersicht im [README der Projektzentrale](https://github.com/kaspersebastian83-dot/Projektzentrale#readme)).
 
 Die Webadresse, die Projektdatei `_Bildumbenenner.json` und die gespeicherten Einstellungen behalten den alten Namen – so funktionieren bestehende Projekte, Lesezeichen und installierte Apps weiter. Die aktuelle Version steht oben links in der blauen Kopfzeile (Klick darauf: Änderungen, Problem melden). Daneben öffnet „? Kurzanleitung“ (oder F1) die Kurzanleitung – auch zum Ausdrucken.
+
+## Neu in 2.18.0 · 23.12.2026 – zweite ZIP vom selben Ortstermin
+
+- **FotoKit:** Beim Einlesen einer zweiten ZIP derselben Fotoliste stehen am Handy geänderte Beschreibungen, Probe-Nummern und Abschnitte mit altem und neuem Text zum Ankreuzen im Dialog. Nur am Handy geändert: vorgewählt. Auch in FotoKit geändert: nicht vorgewählt. Nur in FotoKit geändert: bleibt, ohne Rückfrage. Dafür merkt sich FotoKit je Foto den zuletzt gelieferten Stand (`bilder[…].handy` in der Projektdatei); bei früher eingelesenen Fotos fehlt er, dann ist nichts vorgewählt. Eine ältere ZIP bietet nichts an.
+- **FotoKit Vor Ort 1.9.0:** Beim Löschen einer schon gesicherten Liste merkt sich das Handy die benutzten Probe-Nummern je Projekt. Eine neue Liste zum selben Projekt zählt dahinter weiter (z. B. P5 statt P1). Eine schon benutzte Nummer wird beim Foto und unter „Alles dabei?“ gemeldet, bleibt aber erlaubt. Das gilt nur auf demselben Handy und für Listen, die ab dieser Fassung gelöscht werden.
+- Tests: `tests/zweite-zip-browser.cjs`, `tests/alles-dabei.cjs`.
 
 ## Neu in 2.17.1 · 22.12.2026 – Wiederhergestellte Fotos unter der richtigen Projekt-Nr. (FotoKit Vor Ort 1.8.1)
 
