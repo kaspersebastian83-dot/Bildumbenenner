@@ -100,6 +100,8 @@ textarea.feld{height:52px;min-height:52px;padding:13px 14px;resize:none;line-hei
 .gross:disabled{opacity:.5;cursor:not-allowed}
 .vo-kam input,.vo-gal input,.vo-naechstes input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .vo-link2{background:none;border:0;color:#1f6580;text-decoration:underline;font-size:14px;padding:8px 2px;cursor:pointer}
+.vo-wahl{display:block;width:100%;min-height:60px;margin-top:10px;padding:10px 14px;border-radius:14px;border:2px solid var(--sp-app-dunkel);background:#fff;color:var(--sp-app-dunkel);text-align:left;font-size:17px;font-weight:800;cursor:pointer;overflow-wrap:anywhere}
+.vo-wahl[hidden]{display:none}.vo-wahl small{display:block;margin-top:2px;font-size:14px;font-weight:500;color:#33424a}
 .vo-link2.imtext{padding:0;font-size:inherit;font-weight:700}
 /* Schutz vor Fotoverlust: Hinweise über der Liste, „Bereit für offline“ darunter */
 .schutz{background:#fff6d6;border:1.5px solid var(--sp-pille);border-radius:12px;padding:12px 14px;margin:2px 0 10px;line-height:1.45;font-size:15px;color:#4d3a00}
@@ -400,8 +402,9 @@ textarea.feld{height:52px;min-height:52px;padding:13px 14px;resize:none;line-hei
   <span class="lab">Neu</span>
   <div class="chips" id="abNeu"></div>
   <input id="fAb" class="feld" type="text" maxlength="60" autocomplete="off" aria-label="Abschnitt frei eintippen" placeholder="oder eintippen, z. B. Whg. 1 EG links" enterkeyhint="done">
+  <span class="lab" id="abWahl" hidden>Was ist gemeint?</span>
+  <button type="button" class="vo-wahl" id="abUm" hidden></button>
   <button type="button" class="vo-ok" id="abOk">Übernehmen</button>
-  <button type="button" class="vo-link2" id="abUm" hidden></button>
 </section>
 
 <!-- Projekt wählen (Blatt von unten): jedes Projekt hat seine eigene Fotoliste -->
@@ -513,7 +516,7 @@ textarea.feld{height:52px;min-height:52px;padding:13px 14px;resize:none;line-hei
      nrFrage (ab 1.8.1, nur an wiederhergestellten Listen ohne Nummer) = widersprüchliche Nummern [{ nr, n }], zuletzt benutzte zuerst: Die App fragt, welche stimmt
    localStorage „fotokit-vorort-proben“ (ab 1.9.0) = benutzte Probe-Nummern gelöschter Listen je Projekt-Nr., siehe probenMerken
    IndexedDB „fotokit-vorort-nummern“ (ab 1.8.1) = { uid, nr }: die Projekt-Nr. jeder Liste ein zweites Mal, für den Fall, dass die Liste verloren geht */
-const VO_VERSION = '1.9.0';
+const VO_VERSION = '1.9.1';
 const SPEICHER = 'fotokit-vorort';
 const GESCHOSSE = ['KG', 'EG', '1. OG', '2. OG', '3. OG', '4. OG', '5. OG', '6. OG', '7. OG', 'DG', 'außen'];
 const RAEUME = ['Flur', 'Treppenhaus', 'Küche', 'Bad', 'Wohnen', 'Schlafen', 'Heizung', 'Technik', 'Dachboden'];
@@ -1097,7 +1100,7 @@ function probenZeichnen(){
   const f = V.fotos[AKT]; if (!f) return;
   const P = $('proben'); P.textContent = '';
   const akt = String(f.probe || '').trim(), setze = p => { f.probe = p; probeFrei = false; $('fProbe').value = p; sichere(); probenZeichnen(); };
-  P.append(chip('keine', !akt, () => setze('')));
+  P.append(chip('keine', !akt && !probeFrei, () => setze('')));   // nach „andere“ ist nur „andere“ markiert
   // aus „Alles dabei?“: die fehlende Nummer anbieten – nicht auf dem Foto davor, dessen Nummer stimmt ja
   if (PRUEF && PRUEF.nummer && akt !== PRUEF.nummer && f !== PRUEF.fotos[0]) P.append(chip(PRUEF.nummer + ' (fehlt)', false, () => setze(PRUEF.nummer)));
   const zuletzt = [];
@@ -1418,6 +1421,7 @@ $('sText').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventD
 
 /* ---------- Abschnitt, z. B. Wohnung (Wunsch Dr. S 22.12.2026) ----------
    V.abschnitt = der gewählte, gilt für alle folgenden Fotos; jedes Foto trägt seinen eigenen. In FotoKit wird daraus „Raum / Abschnitt“ (it.sec). */
+let AB_WAHL = false;   // true = „Umbenennen“ und „Neuer Abschnitt“ stehen zur Wahl
 let AB_FOTO = null;   // Foto, dessen Abschnitt geändert wird; null = der für die folgenden Fotos
 const abJetzt = () => abVon(AB_FOTO || V), abSauber = t => String(t || '').replace(/\s+/g, ' ').trim();
 function abListe(){   // Abschnitte dieses Projekts, zuletzt benutzte zuerst: { name, n }
@@ -1451,9 +1455,14 @@ function abUmbenennen(name){   // Tippfehler oder Lage ergänzen: alle Fotos die
 }
 function abKnoepfe(){
   const t = abSauber($('fAb').value), jetzt = abJetzt(), da = abListe(), hier = da.find(a => abKey(a.name) === abKey(jetzt));
-  $('abOk').textContent = t ? `„${t}“ übernehmen` : 'Ohne Abschnitt weiter';
   const um = !!hier && hier.n > 0 && !!t && t !== jetzt && !da.some(a => a !== hier && abKey(a.name) === abKey(t));
-  $('abUm').hidden = !um; if (um){ $('abUm').textContent = `Nur umbenennen: „${jetzt}“ heißt jetzt „${t}“ (${fotosWort(hier.n)})`; $('abUm').onclick = () => abUmbenennen(t); }
+  // Umbenennen und neuer Abschnitt stehen gleich groß nebeneinander: Ein Tippfehler soll keinen neuen Abschnitt anlegen, „Whg. 2“ nicht die Fotos aus Whg. 1 umbenennen (Dr. S 24.12.2026)
+  const wahl = (k, titel, klein) => { k.className = 'vo-wahl'; k.textContent = titel; const s = document.createElement('small'); s.textContent = klein; k.append(s); };
+  $('abUm').hidden = $('abWahl').hidden = !um; AB_WAHL = um;
+  if (!um){ $('abOk').className = 'vo-ok'; $('abOk').textContent = t ? `„${t}“ übernehmen` : 'Ohne Abschnitt weiter'; return; }
+  wahl($('abUm'), '✎ Umbenennen', `„${jetzt}“ heißt jetzt „${t}“ (${fotosWort(hier.n)})`); $('abUm').onclick = () => abUmbenennen(t);
+  if (abKey(t) === abKey(jetzt)) wahl($('abOk'), 'So lassen', `Es bleibt bei „${jetzt}“`);
+  else wahl($('abOk'), '＋ Neuer Abschnitt', `„${t}“ ${!AB_FOTO ? 'für die folgenden Fotos' : AB_FOTO === V.fotos[V.fotos.length - 1] && !PRUEF ? 'für dieses und alle folgenden Fotos' : 'nur für dieses Foto'}`);
 }
 function abAuf(foto){
   if (NIMMT_AUF) return;
@@ -1476,7 +1485,7 @@ $('fAbAuf').onclick = () => { if (V.fotos[AKT]) abAuf(V.fotos[AKT]); };
 $('abGrau').onclick = abZu;
 $('abOk').onclick = () => abSetzen($('fAb').value);
 $('fAb').addEventListener('input', abKnoepfe);
-$('fAb').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); abSetzen($('fAb').value); } });
+$('fAb').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); if (AB_WAHL) $('fAb').blur(); else abSetzen($('fAb').value); } });   // bei zwei Möglichkeiten nur die Tastatur zu, wählen mit dem Knopf
 
 /* ---------- ZIP ---------- */
 const z2 = n => String(n).padStart(2, '0');
@@ -1533,7 +1542,7 @@ function austausch(namen){
     fotos: V.fotos.map((f, i) => ({ datei: 'Fotos/' + namen[i], nr: f.nr, abschnitt: abVon(f), raum: f.raum || '', beschreibung: f.beschreibung || '', probe: f.probe || '', aufgenommen: f.aufgenommen, markierung: markiert(f) ? f.markierung : [] })) };
 }
 function listeText(namen){
-  const L = [`FotoKit Vor Ort ${VO_VERSION} – Projekt ${nrNorm(V.nr)} – ${V.fotos.length} Fotos – erstellt ${new Date().toLocaleString('de-DE')}`, ''];
+  const L = [`FotoKit Vor Ort ${VO_VERSION} – Projekt ${nrNorm(V.nr)} – ${fotosWort(V.fotos.length)} – erstellt ${new Date().toLocaleString('de-DE')}`, ''];
   V.fotos.forEach((f, i) => L.push(`${z2(i + 1)}  ${namen[i]}\n    ${abVon(f) ? `[${abVon(f)}] ` : ''}${[f.raum, f.beschreibung].filter(Boolean).join(', ') || '(ohne Beschreibung)'}${f.probe ? '  · Probe ' + f.probe : ''}${markiert(f) ? '  · markiert' : ''}`));
   return L.join('\r\n') + '\r\n';
 }
