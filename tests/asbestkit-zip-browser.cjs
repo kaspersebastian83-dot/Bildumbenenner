@@ -124,7 +124,7 @@ const shot = async (page, name) => { if (SHOTS) { await page.waitForTimeout(300)
   await schreiben(A, ['Fotos'], N('99.9002', 1, '02'), bilder[1]);   // schon einzeln geteilt („Nur Fotos teilen“)
   await oeffnen(A, 2);
   await abgelehnt(sicherung('99.9009'), 'fremd.zip', /Die Fotos gehören zu Projekt 99\.9009, geöffnet ist Projekt 99\.9002/);
-  await abgelehnt(sicherung('99.9002', { ...uebergabe('99.9002'), fassung: 2 }), 'neu.zip', /neueren Fassung von AsbestKit \(Format 2\)/);
+  await abgelehnt(sicherung('99.9002', { ...uebergabe('99.9002'), fassung: 3 }), 'neu.zip', /neueren Fassung von AsbestKit \(Format 3\)/);
   await abgelehnt(baueZip([{ name: '99.9002_AsbestKit_Probenahme.json', daten: JSON.stringify(uebergabe('99.9002')) }]), 'ohne.zip', /In dieser Sicherung aus AsbestKit sind keine Fotos/);
   await abgelehnt(baueZip([{ name: 'irgendwas.txt', daten: 'x' }]), 'andere.zip', /weder aus „FotoKit Vor Ort“ noch aus AsbestKit/);
   assert.deepEqual(Object.keys(await dateien(A, ['Fotos'])).sort(), [N('99.9002', 1, '02'), 'IMG_0001.jpg'].sort(), 'abgelehnt: nichts geschrieben');
@@ -135,7 +135,8 @@ const shot = async (page, name) => { if (SHOTS) { await page.waitForTimeout(300)
   assert.doesNotMatch(await page.locator('#hzPruef').textContent(), /passt zum offenen Projekt/);
   await page.locator('#hzAbbrechen').click();
 
-  await einlesen(sicherung('99.9002'), '99.9002_AsbestKit_Sicherung_2026-12-22_1700.zip');
+  // 2.19.2: Fassung 2 (AsbestKit ab 1.29.0, Nummern der Aufkleber) – für die Fotos gleich
+  await einlesen(sicherung('99.9002', { ...uebergabe('99.9002'), fassung: 2, nummern: [{ einheit: 1, ep: 1, nr: 'A1', geklebt: true }, { einheit: 2, ep: 1, nr: 'A2', geklebt: true }] }), '99.9002_AsbestKit_Sicherung_2026-12-22_1700.zip');
   await page.locator('#dlgHandy').waitFor();
   let t = await page.locator('#hzPruef').textContent();
   assert.match(t, /Sicherung aus AsbestKit/); assert.match(t, /✓ Projekt 99\.9002 passt/); assert.match(t, /✓ 4 Fotos/); assert.match(t, /1 Foto ist schon im Projekt/);
