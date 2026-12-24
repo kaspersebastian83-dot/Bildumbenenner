@@ -513,7 +513,7 @@ textarea.feld{height:52px;min-height:52px;padding:13px 14px;resize:none;line-hei
      nrFrage (ab 1.8.1, nur an wiederhergestellten Listen ohne Nummer) = widersprüchliche Nummern [{ nr, n }], zuletzt benutzte zuerst: Die App fragt, welche stimmt
    localStorage „fotokit-vorort-proben“ (ab 1.9.0) = benutzte Probe-Nummern gelöschter Listen je Projekt-Nr., siehe probenMerken
    IndexedDB „fotokit-vorort-nummern“ (ab 1.8.1) = { uid, nr }: die Projekt-Nr. jeder Liste ein zweites Mal, für den Fall, dass die Liste verloren geht */
-const VO_VERSION = '1.9.0';
+const VO_VERSION = '1.9.1';
 const SPEICHER = 'fotokit-vorort';
 const GESCHOSSE = ['KG', 'EG', '1. OG', '2. OG', '3. OG', '4. OG', '5. OG', '6. OG', '7. OG', 'DG', 'außen'];
 const RAEUME = ['Flur', 'Treppenhaus', 'Küche', 'Bad', 'Wohnen', 'Schlafen', 'Heizung', 'Technik', 'Dachboden'];
@@ -1097,7 +1097,7 @@ function probenZeichnen(){
   const f = V.fotos[AKT]; if (!f) return;
   const P = $('proben'); P.textContent = '';
   const akt = String(f.probe || '').trim(), setze = p => { f.probe = p; probeFrei = false; $('fProbe').value = p; sichere(); probenZeichnen(); };
-  P.append(chip('keine', !akt, () => setze('')));
+  P.append(chip('keine', !akt && !probeFrei, () => setze('')));   // nach „andere“ ist nur „andere“ markiert
   // aus „Alles dabei?“: die fehlende Nummer anbieten – nicht auf dem Foto davor, dessen Nummer stimmt ja
   if (PRUEF && PRUEF.nummer && akt !== PRUEF.nummer && f !== PRUEF.fotos[0]) P.append(chip(PRUEF.nummer + ' (fehlt)', false, () => setze(PRUEF.nummer)));
   const zuletzt = [];
@@ -1533,7 +1533,7 @@ function austausch(namen){
     fotos: V.fotos.map((f, i) => ({ datei: 'Fotos/' + namen[i], nr: f.nr, abschnitt: abVon(f), raum: f.raum || '', beschreibung: f.beschreibung || '', probe: f.probe || '', aufgenommen: f.aufgenommen, markierung: markiert(f) ? f.markierung : [] })) };
 }
 function listeText(namen){
-  const L = [`FotoKit Vor Ort ${VO_VERSION} – Projekt ${nrNorm(V.nr)} – ${V.fotos.length} Fotos – erstellt ${new Date().toLocaleString('de-DE')}`, ''];
+  const L = [`FotoKit Vor Ort ${VO_VERSION} – Projekt ${nrNorm(V.nr)} – ${fotosWort(V.fotos.length)} – erstellt ${new Date().toLocaleString('de-DE')}`, ''];
   V.fotos.forEach((f, i) => L.push(`${z2(i + 1)}  ${namen[i]}\n    ${abVon(f) ? `[${abVon(f)}] ` : ''}${[f.raum, f.beschreibung].filter(Boolean).join(', ') || '(ohne Beschreibung)'}${f.probe ? '  · Probe ' + f.probe : ''}${markiert(f) ? '  · markiert' : ''}`));
   return L.join('\r\n') + '\r\n';
 }
