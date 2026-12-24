@@ -49,7 +49,9 @@ let browser, server;
   assert.deepEqual(await h.evaluate(() => [V.abschnitt, ...V.fotos.map(f => f.abschnitt || '')]), ['Whg. 1 EG links', '', 'Whg. 1 EG links', 'Whg. 1 EG links']);
   // zweite Wohnung: frei eingetippt; nächste freie Nummer vorgeschlagen
   await h.locator('#abAuf').tap(); assert.deepEqual((await h.locator('#abNeu .chip').allTextContents()).slice(0, 3), ['Whg. 2', 'Whg. 3', 'Whg. 4']);
-  await h.locator('#fAb').fill('  Whg. 2   EG rechts '); await h.locator('#fAb').press('Enter'); assert.equal(await text('#abT'), 'Whg. 2 EG rechts');
+  await h.locator('#fAb').fill('  Whg. 2   EG rechts '); await h.locator('#fAb').press('Enter');
+  // 1.9.1: Umbenennen oder neuer Abschnitt? Die Eingabetaste entscheidet das nicht
+  assert.equal(await h.locator('#abBlatt').isVisible(), true); assert.equal(await h.evaluate(() => V.abschnitt), 'Whg. 1 EG links'); assert.match(await text('#abOk'), /Neuer Abschnitt.*„Whg\. 2 EG rechts“ für die folgenden Fotos/s); await h.locator('#abOk').tap(); assert.equal(await text('#abT'), 'Whg. 2 EG rechts');
   await mach('kamera', 'Decke', 'EG Küche'); await mach('naechstes', 'Wand');
   // einzelnes älteres Foto ändern: nur dieses, der gewählte Abschnitt bleibt
   await h.locator('#fertig').tap(); await h.locator('#liste .zeile[data-nr="1"]').tap(); assert.equal(await text('#fAbAuf'), 'Abschnitt wählen'); await h.locator('#fAbAuf').tap();

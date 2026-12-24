@@ -8,9 +8,10 @@ Schritt ② der Büro-App-Suite **Spektron** (Projektzentrale, LabelKit, FotoKit
 
 Die Webadresse, die Projektdatei `_Bildumbenenner.json` und die gespeicherten Einstellungen behalten den alten Namen – so funktionieren bestehende Projekte, Lesezeichen und installierte Apps weiter. Die aktuelle Version steht oben links in der blauen Kopfzeile (Klick darauf: Änderungen, Problem melden). Daneben öffnet „? Kurzanleitung“ (oder F1) die Kurzanleitung – auch zum Ausdrucken.
 
-## Neu in 2.19.1 · 24.12.2026 – kleine Korrekturen am Handy
+## Neu in 2.19.1 · 24.12.2026 – Abschnitt umbenennen und kleine Korrekturen am Handy
 
-- **FotoKit Vor Ort 1.9.1:** Nach einem Tipp auf „andere“ bei der Probe ist nur noch „andere“ markiert, nicht zugleich „keine“. In der `Liste.txt` der ZIP steht bei einem einzelnen Foto „1 Foto“ statt „1 Fotos“.
+- **FotoKit Vor Ort 1.9.1, Abschnitt umbenennen (Wunsch Dr. S):** Wer den Namen eines Abschnitts mit Fotos ändert, sieht „✎ Umbenennen“ und „＋ Neuer Abschnitt“ als zwei gleich große Knöpfe mit einer Zeile, was passiert. Bisher war „Nur umbenennen“ ein kleiner Link. Die Eingabetaste schließt dann nur die Tastatur und legt nichts an.
+- **Kleine Korrekturen:** Nach einem Tipp auf „andere“ bei der Probe ist nur noch „andere“ markiert, nicht zugleich „keine“. In der `Liste.txt` der ZIP steht bei einem einzelnen Foto „1 Foto“ statt „1 Fotos“.
 
 ## Neu in 2.19.0 · 23.12.2026 – kürzerer Dateiname der Bilddokumentation
 
