@@ -649,11 +649,12 @@ body{font-family:var(--sp-font);background:var(--sp-bg);color:var(--sp-text)}
 
 /* ---------- version ---------- */
 const APP_NAME = 'FotoKit';   // display name (technical names – web address, _Bildumbenenner.json, storage keys – stay „Bildumbenenner“)
-const APP_VERSION = '2.19.1';
+const APP_VERSION = '2.19.2';
 // Generated from this HTML's bytes with the build value normalized; no project format change.
-const APP_BUILD = 'sha256:bfcbe4ea3821935c405df74b81cc2d2a7f10c573cf7330a16bae5d44ea229c5c';
+const APP_BUILD = 'sha256:4fa6ea1db1d02d8545b70c67f3235f49b03577dd712acdd5116d4ea1d9bb91f3';
 const APP_DATE = '2026-12-24';
 const CHANGELOG = [
+  ['2.19.2', '24.12.2026', 'Sicherungen aus AsbestKit mit Aufklebern am Beutel (AsbestKit ab 1.29.0) lassen sich einlesen. An den Fotos und ihren Beschreibungen ändert sich nichts.'],
   ['2.19.1', '24.12.2026', 'FotoKit Vor Ort 1.9.1 (Handy): Wird der Name eines Abschnitts geändert, stehen „Umbenennen“ und „Neuer Abschnitt“ jetzt gleich groß zur Wahl. Nach einem Tipp auf „andere“ bei der Probe ist nicht mehr zugleich „keine“ markiert. In der Liste der ZIP steht bei einem einzelnen Foto „1 Foto“.'],
   ['2.19.0', '23.12.2026', 'Kürzerer Dateiname: Die Bilddokumentation heißt jetzt nur noch „Bilddokumentation_26.0123_2026-12-23.pdf“ – ohne den Rest des Ordnernamens (Ort, Adresse). So steht sie auch kürzer unter „Anlagen“ im Bericht. Bei mehreren Ortsterminen nennt der Name weiter das Datum des Termins. Das ZIP für die KI heißt entsprechend. Schon erstellte PDFs behalten ihren Namen und werden weiter gefunden.'],
   ['2.18.0', '23.12.2026', 'Zweite ZIP vom selben Ortstermin: Wurde am Handy nach dem ersten Einlesen noch eine Beschreibung, Probe-Nr. oder ein Abschnitt geändert, zeigt „Fotos vom Handy einlesen“ den alten und den neuen Text zum Ankreuzen. Berichtigungen im Büro bleiben; wurde an beiden Stellen geändert, ist nichts vorgewählt. Handy-App „FotoKit Vor Ort“ (1.9.0): Ist die Fotoliste schon gelöscht und kommt zum selben Projekt noch etwas dazu, zählen die Probe-Nummern auf diesem Handy hinter den alten weiter. Wird eine schon benutzte Nummer eingetragen, sagt es die App.'],
@@ -6053,7 +6054,7 @@ function akUebernehmen(){
    („Raum, Text“) und Probe-Nr. werden eingetragen, aber nur in leere Felder. Ein Foto, das schon gleich groß dort liegt, wird nicht
    noch einmal geschrieben (dieselbe ZIP zweimal). Wird das Format geändert, vorort.html mit anpassen.
    2.13.0 (Wunsch Dr. S 22.12.2026): derselbe Weg nimmt auch die Sicherung aus AsbestKit („Sichern (ZIP)“, <Nr>_AsbestKit_Probenahme.json,
-   Format asbestkit-probenahme Fassung 1, und Fotos/…) – alle Fotos eines Termins liegen danach im selben Ordner (handyAusAsbestKit). */
+   Format asbestkit-probenahme Fassung 1 oder 2 – 2 nur mit Nummern der Aufkleber, für die Fotos gleich –, und Fotos/…) – alle Fotos eines Termins liegen danach im selben Ordner (handyAusAsbestKit). */
 const HANDY_ART = 'fotokit-handy', HANDY_FASSUNG = 1;
 /** ZIP lesen, ohne sie ganz in den Speicher zu holen: Inhaltsverzeichnis am Ende, je Eintrag Lage der Daten. */
 async function zipVerzeichnis(file){
@@ -6118,7 +6119,7 @@ async function handyAusAsbestKit(file, j, eintraege){
   let d;
   try{ d = JSON.parse(await (await zipEintrag(file, j)).text()); }catch(e){ throw new Error(`„${kurz}“ ist nicht lesbar.`); }
   if (!d || d.format !== 'asbestkit-probenahme' || !Array.isArray(d.einheiten)) throw new Error(`„${kurz}“ hat nicht das erwartete Format.`);
-  if (+d.fassung > 1) throw new Error(`Die Sicherung stammt aus einer neueren Fassung von AsbestKit (Format ${d.fassung}). Bitte FotoKit aktualisieren.`);
+  if (+d.fassung > 2) throw new Error(`Die Sicherung stammt aus einer neueren Fassung von AsbestKit (Format ${d.fassung}). Bitte FotoKit aktualisieren.`);
   const K = d.kopf && typeof d.kopf === 'object' ? d.kopf : {}, m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(String(K.datum || '').trim());
   const tag = m ? new Date(+m[3], m[2] - 1, +m[1]) : d.erstellt, einheit = new Map(d.einheiten.filter(e => e && typeof e === 'object').map(e => [String(e.id), e]));
   const roh = eintraege.filter(e => e.name.startsWith(basis + 'Fotos/') && !e.name.endsWith('/')).map(e => {

@@ -7,7 +7,7 @@
    This worker therefore only ever touches caches with its own prefix and only answers requests inside its own scope. */
 const SCOPE = self.registration.scope;
 const PREFIX = 'bildumbenenner:' + SCOPE + ':';
-const CACHE = PREFIX + 'v22';
+const CACHE = PREFIX + 'v23';
 // heic-worker.js + vendor/libheif-bundle.js (2 MB): iPhone-Fotos umwandeln geht auch offline (FotoKit 2.3.0)
 // ortstermine.js (FotoKit 2.7.0): Kopie aus der Projektzentrale – Termin-Kennungen nach derselben Regel
 // vorort.html + vorort.webmanifest (FotoKit 2.11.0): Handy-App „FotoKit Vor Ort“ unter derselben Adresse, eigene Seite (nie als index.html gemerkt)
