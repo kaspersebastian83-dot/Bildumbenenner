@@ -52,6 +52,14 @@ const test = async (title, fn) => { await fn(); n++; console.log('OK Deckblatt: 
     assert.ok(!seite((await pdfOf(m, items(2))).pages[0]).includes('BEARBEITUNG'), 'ohne Namen keine leere Rubrik');
   });
 
+  await test('2.20.0: Doku nur mit Asbest-Fotos heißt auf Deckblatt, Seitenkopf und im PDF-Titel „Bilddokumentation Asbest“', async () => {
+    const m = meta(); m.fotoArt = 'asbest';
+    const r = await build(m, items(3), () => {}), pdf = parse(await r.parts[0].blob.arrayBuffer());   // check() erwartet den Titel ohne Zusatz
+    for (const p of pdf.pages) assert.ok(seite(p).includes('Bilddokumentation Asbest'), seite(p));
+    m.fotoArt = 'normal'; const n = await pdfOf(m, items(3));
+    assert.ok(!n.pages.some(p => seite(p).includes('Asbest')), 'normale Fotos: Titel wie bisher');
+  });
+
   await test('Probenübersicht: Spalte „Abschnitt“ nur, wenn eine Probe einen Abschnitt hat', async () => {
     const ohne = items(3); ohne.forEach((it, i) => { it.secEff = ''; it.probe = 'P' + (i + 1); });
     const s1 = seite(probenSeite(await pdfOf(meta(), ohne)));

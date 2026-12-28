@@ -131,6 +131,45 @@ async function run() {
     assert.equal(c.P.data.extensions.bilddoku.erstellt, new Date(T).toISOString());
   });
 
+  /* 2.20.0: normale Fotos und Asbest-Fotos je in einer eigenen PDF */
+  const N1 = 'Bilddokumentation_99.9001_2026-12-28.pdf', AS1 = 'Bilddokumentation_99.9001_2026-12-28_Asbest.pdf';
+  const teil = (art, inhalt, andere, da = [N1, AS1]) => ({ art, inhalt, andere: { art: art === 'asbest' ? 'normal' : 'asbest', inhalt: andere }, vorhanden: n => da.includes(n) });
+  const aktuell = e => !(e.dokuGeaendert && e.dokuGeaendert > e.bilddoku.erstellt);
+
+  await test('Zwei Dokus (normal, Asbest): die zweite überschreibt die erste nicht, normale Fotos stehen vorn', async () => {
+    const d = disk(), s = session(d); await s.open(); s.edit('a.jpg', 'x'); await tick();
+    s.ctx.bilddokuVermerken([AS1], 'Anlage 3', undefined, teil('asbest', 'A', 'N'));
+    assert.deepEqual(JSON.parse(JSON.stringify(s.P.data.extensions.bilddoku.dateien)), [AS1]);
+    await tick(); s.ctx.bilddokuVermerken([N1], 'Anlage 2', undefined, teil('normal', 'N', 'A'));
+    assert.equal(await s.flushProject(), true);
+    const j = d.json();
+    assert.deepEqual(j.bilddoku.dateien, [N1, AS1]); assert.equal(j.bilddoku.anlage, 'Anlage 2');
+    assert.deepEqual(Object.fromEntries(Object.entries(j.bilddoku.teile).map(([k, v]) => [k, [v.dateien, v.anlage, v.inhalt]])), { normal: [[N1], 'Anlage 2', 'N'], asbest: [[AS1], 'Anlage 3', 'A'] });
+    assert.ok(aktuell(j), 'beide aktuell');
+  });
+
+  await test('Zwei Dokus: nach einer Änderung genügt es, die betroffene neu zu erstellen; ist auch die andere betroffen, bleibt der Vermerk veraltet', async () => {
+    const d = disk(), s = session(d); await s.open();
+    s.ctx.bilddokuVermerken([N1], 'Anlage 2', undefined, teil('normal', 'N', 'A')); await tick();
+    s.ctx.bilddokuVermerken([AS1], 'Anlage 2', undefined, teil('asbest', 'A', 'N')); await tick();
+    s.edit('a.jpg', 'Asbest-Foto geändert'); assert.ok(!aktuell(s.P.data.extensions)); await tick();
+    const AS2 = AS1.replace('.pdf', ' (2).pdf');
+    s.ctx.bilddokuVermerken([AS2], 'Anlage 2', undefined, teil('asbest', 'A2', 'N'));
+    assert.ok(aktuell(s.P.data.extensions), 'normale Fotos unverändert → beide aktuell');
+    assert.deepEqual(JSON.parse(JSON.stringify(s.P.data.extensions.bilddoku.dateien)), [N1, AS2]);
+    await tick(); s.ctx.bilddokuVermerken([AS2], 'Anlage 2', undefined, teil('asbest', 'A2', 'N-anders', [N1, AS2]));
+    assert.ok(!aktuell(s.P.data.extensions), 'normale Fotos geändert → die normale Doku fehlt noch neu');
+  });
+
+  await test('Zwei Dokus: gelöschte PDF fällt aus dem Vermerk; „alle Fotos in einer Doku“ ersetzt beide', async () => {
+    const d = disk(), s = session(d); await s.open();
+    s.ctx.bilddokuVermerken([N1], 'Anlage 2', undefined, teil('normal', 'N', 'A'));
+    s.ctx.bilddokuVermerken([AS1], 'Anlage 2', undefined, teil('asbest', 'A', 'N', [AS1]));
+    assert.deepEqual(JSON.parse(JSON.stringify(s.P.data.extensions.bilddoku.dateien)), [AS1], 'normale PDF liegt nicht mehr im Ordner');
+    s.ctx.bilddokuVermerken(['Alle.pdf'], 'Anlage 2');
+    assert.deepEqual(JSON.parse(JSON.stringify(s.P.data.extensions.bilddoku.dateien)), ['Alle.pdf']); assert.equal(s.P.data.extensions.bilddoku.teile, undefined);
+  });
+
   console.log(`${n} Fälle bestanden.`);
 }
 run().catch(e => { console.error(e); process.exit(1); });

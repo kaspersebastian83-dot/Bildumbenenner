@@ -197,3 +197,5 @@ jobs:
         run: node tests/ci-wiederholen.cjs tests/woerter-browser.cjs ${{ matrix.browser }}
       - name: 2.13.0 – Sicherung aus AsbestKit (ZIP) und „FotoKit Vor Ort“ in einen Ordner, Probe-Nr. aus LabelKit, nichts doppelt
         run: node tests/ci-wiederholen.cjs tests/asbestkit-zip-browser.cjs ${{ matrix.browser }}
+      - name: 2.20.0 – normale Fotos und Asbest-Fotos getrennt (Auswahl, von Hand, zwei PDFs, Vermerk für BerichtKit)
+        run: node tests/ci-wiederholen.cjs tests/asbest-doku-browser.cjs ${{ matrix.browser }}
