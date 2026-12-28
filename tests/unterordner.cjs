@@ -259,6 +259,29 @@ function sitzung(d, pj = ZWEI){
     gleich(s0.P.data.extensions.dokuGeaendertJe, datei2.dokuGeaendertJe); gleich(s0.S.dokuTerminAnders, []);
   });
 
+  await test('2.20.0: getrennte Dokus (normal, Asbest) je Termin – ein Termin stört den anderen nicht', async () => {
+    const d = disk(datei()), s = sitzung(d); await s.open(); s.S.items = ['Bilder A/IMG_0001.jpg'].map(foto);
+    const teil = (art, inhalt, andere) => ({ art, inhalt, andere: { art: art === 'asbest' ? 'normal' : 'asbest', inhalt: andere }, vorhanden: () => true });
+    s.bilddokuVermerken(['T1.pdf'], 'Anlage 2', 't1', teil('normal', 'N1', 'A1')); s.bilddokuVermerken(['T2_Asbest.pdf'], 'Anlage 2', 't2', teil('asbest', 'A2', 'N2'));
+    let e = s.P.data.extensions;
+    gleich(e.bilddokus.t1.dateien, ['T1.pdf']); gleich(e.bilddoku.dateien, ['T2_Asbest.pdf'], 'zuletzt erstellt: Termin 2, ohne die Doku von Termin 1');
+    s.bilddokuVermerken(['T1_Asbest.pdf'], 'Anlage 2', 't1', teil('asbest', 'A1', 'N1')); e = s.P.data.extensions;
+    gleich(e.bilddokus.t1.dateien, ['T1.pdf', 'T1_Asbest.pdf']); gleich(e.bilddoku.dateien, ['T1.pdf', 'T1_Asbest.pdf']); gleich(e.bilddokus.t2.dateien, ['T2_Asbest.pdf']);
+    assert.ok(!(e.dokuGeaendertJe && e.dokuGeaendertJe.t1 > e.bilddokus.t1.erstellt));
+    s.bilddokuVermerken(['T1_Asbest (2).pdf'], 'Anlage 2', 't1', teil('asbest', 'A1b', 'N1b')); e = s.P.data.extensions;
+    assert.ok(e.dokuGeaendertJe.t1 > e.bilddokus.t1.erstellt && e.dokuGeaendert > e.bilddoku.erstellt, 'normale Doku von Termin 1 passt nicht mehr');
+    assert.ok(!(e.dokuGeaendertJe.t2 > e.bilddokus.t2.erstellt), 'Termin 2 unberührt');
+  });
+  await test('2.20.0: im anderen Fenster umgestelltes Asbest-Foto → getrennte Dokus gelten als geändert, eine gemeinsame nicht', async () => {
+    for (const getrennt of [true, false]) {
+      const d = disk(datei()), a = sitzung(d), b = sitzung(d); await a.open(); await b.open();
+      a.projSet('imageExtensions', { ...a.P.data.imageExtensions, 'IMG_0001.jpg': { termin: 't1', asbest: true } }); assert.equal(await a.flushProject(), true); await tick();
+      b.bilddokuVermerken(['T1.pdf'], '', 't1', getrennt ? { art: 'normal', inhalt: 'x', andere: { art: 'asbest', inhalt: 'y' }, vorhanden: () => true } : undefined); assert.equal(await b.flushProject(), true);
+      const j = d.json(); assert.equal(j.bilder['IMG_0001.jpg'].asbest, true);
+      assert.equal(!!(j.dokuGeaendertJe && j.dokuGeaendertJe.t1 > j.bilddokus.t1.erstellt), getrennt);
+    }
+  });
+
   const mitDokus = (zuletzt, termin) => ({ ...datei(), dokuGeaendert: '2026-11-26T09:00:00.000Z',
     dokuGeaendertJe: { t1: '2026-11-26T09:00:00.000Z', t2: '2026-11-26T09:00:00.000Z', t3: '2026-11-26T09:00:00.000Z', alle: '2026-11-26T09:00:00.000Z' },
     ordnerTermine: { 'Fotos B 20.08': { termin: 't2', am: '2026-11-26T08:00:00.000Z', vorschlag: 'datum-im-namen' } },

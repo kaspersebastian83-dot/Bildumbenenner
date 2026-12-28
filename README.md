@@ -2,11 +2,18 @@
 
 Projektfotos beschreiben, sortieren und umbenennen – und daraus eine Bilddokumentation als PDF (oder ein ZIP für eine KI) erstellen.
 
-**App öffnen:** https://kaspersebastian83-dot.github.io/Bildumbenenner/ · aktuelle Version **2.19.2** (Änderungen in der App unter der Versionsnummer) · Schritt für Schritt im [Handbuch](https://kaspersebastian83-dot.github.io/aidkit/#app-fotokit)
+**App öffnen:** https://kaspersebastian83-dot.github.io/Bildumbenenner/ · aktuelle Version **2.20.0** (Änderungen in der App unter der Versionsnummer) · Schritt für Schritt im [Handbuch](https://kaspersebastian83-dot.github.io/aidkit/#app-fotokit)
 
 Schritt ② der Büro-App-Suite **Spektron** (Projektzentrale, LabelKit, FotoKit, PlanKit, BelegKit, SpesenKit; Übersicht im [README der Projektzentrale](https://github.com/kaspersebastian83-dot/Projektzentrale#readme)).
 
 Die Webadresse, die Projektdatei `_Bildumbenenner.json` und die gespeicherten Einstellungen behalten den alten Namen – so funktionieren bestehende Projekte, Lesezeichen und installierte Apps weiter. Die aktuelle Version steht oben links in der blauen Kopfzeile (Klick darauf: Änderungen, Problem melden). Daneben öffnet „? Kurzanleitung“ (oder F1) die Kurzanleitung – auch zum Ausdrucken.
+
+## Neu in 2.20.0 · 28.12.2026 – normale Fotos und Asbest-Fotos getrennt
+
+- **Zwei Bilddokumentationen aus einem Projekt (Wunsch Dr. S):** Auswahl „Alle | Normale Fotos | Asbest-Fotos“ über den Kacheln und „Welche Fotos?“ im Dialog. Jede Doku hat eigene Bildnummern und, wenn gewünscht, eine eigene Anlagen-Nr. Namen: `Bilddokumentation_<Nr>_<JJJJ-MM-TT>.pdf` (normale Fotos, wie bisher) und `…_Asbest.pdf`. „Ohne Asbest“ steht bewusst nirgends – das läse sich wie ein Befund.
+- **Erkennung:** Asbestprobe (A-Nummer bzw. `asbestProben` in LabelKit), Dateiname aus AsbestKit, Ordnername mit „Asbest“. Abweichungen von Hand je Foto oder Ordner stehen als `bilder[<Name>].asbest` (true/false) in der Projektdatei.
+- **Vermerk für BerichtKit:** `bilddoku.dateien` nennt beide PDFs (normale zuerst), `bilddoku.teile.normal/.asbest` jede einzeln mit Fingerabdruck ihres Inhalts. So bleibt die eine aktuell, wenn sich nur Fotos der anderen geändert haben. Beide als eine Anlage liest BerichtKit ab 1.39.0; ältere Fassungen nehmen nur die erste.
+- Tests: `tests/asbest-doku-browser.cjs`, dazu Fälle in `asbest-nummern.cjs`, `bilddoku-stand.cjs`, `bilddoku-deckblatt.cjs`, `unterordner.cjs`.
 
 ## Neu in 2.19.2 · 24.12.2026 – AsbestKit-Sicherung mit Aufklebern
 

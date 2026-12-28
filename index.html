@@ -85,12 +85,14 @@ main#app{flex:1;flex-direction:column;gap:8px;min-height:0;padding:10px 32px 0} 
 .fk-ordner button{height:30px;padding:0 12px;font-size:13px}
 .fk-ordner.offen{background:color-mix(in srgb,var(--warn) 18%,var(--panel));border:2px solid var(--gelb)}
 .fk-ordner .o-frage{font-weight:600}
+.fk-ordner .o-asbest{margin-left:auto;display:flex;align-items:center;gap:6px;cursor:pointer}
+.fk-ordner .o-asbest input,.fk-asbest input{width:18px;height:18px;margin:0;accent-color:var(--sp-app-dunkel)}
 .row.ohne-termin{border:2px dashed var(--gelb);margin:1px}
-#terminWahl{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:0 0 8px;font-size:14px}
-#terminWahl[hidden]{display:none}
-#terminWahl .tw-lbl{color:var(--muted);margin-right:2px}
-#terminWahl button{height:34px;padding:0 12px;font-size:14px}
-#terminWahl button[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:700}
+#terminWahl,#artWahl{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:0 0 8px;font-size:14px}
+#terminWahl[hidden],#artWahl[hidden]{display:none}
+#terminWahl .tw-lbl,#artWahl .tw-lbl{color:var(--muted);margin-right:2px}
+#terminWahl button,#artWahl button{height:34px;padding:0 12px;font-size:14px}
+#terminWahl button[aria-pressed="true"],#artWahl button[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:700}
 #terminZeile{font-size:13px;padding:6px 10px;margin:0 0 8px;border-radius:8px;background:color-mix(in srgb,var(--warn) 18%,var(--panel))}
 #terminZeile[hidden]{display:none}
 /* Foto-Kachel */
@@ -113,6 +115,7 @@ main#app{flex:1;flex-direction:column;gap:8px;min-height:0;padding:10px 32px 0} 
 .tnote[hidden]{display:none}
 .tnote.storno{color:var(--warn)}
 .tnote.conflict{color:var(--err)}
+.tnote.asbest{align-self:flex-start;padding:1px 7px;border-radius:7px;background:var(--panel2);color:var(--text)}   /* 2.20.0 */
 .tnote.termin{color:var(--muted);font-weight:500}   /* 2.7.2 (F8): ruhiger Hinweis, keine Warnung */
 .row.discarded{background:var(--panel2);box-shadow:none}
 .row.discarded .thumb img{filter:grayscale(1);opacity:.4}
@@ -123,7 +126,7 @@ main#app{flex:1;flex-direction:column;gap:8px;min-height:0;padding:10px 32px 0} 
 .row.drop-after{box-shadow:5px 0 0 0 var(--sp-app)}
 /* ---------- Fotokarte rechts ---------- */
 #previewPane{flex:0 0 380px;align-self:flex-start;max-height:100%;overflow:auto;box-sizing:border-box;display:flex;flex-direction:column;gap:10px;padding:16px 18px;background:var(--panel);border-radius:var(--sp-radius);box-shadow:var(--sp-schatten)}
-.pv-img{height:clamp(110px,calc(100vh - 570px),230px);flex:none;display:flex;align-items:center;justify-content:center;border-radius:10px;background:#c9d6df;overflow:hidden;cursor:zoom-in}
+.pv-img{height:clamp(110px,calc(100vh - 600px),230px);flex:none;display:flex;align-items:center;justify-content:center;border-radius:10px;background:#c9d6df;overflow:hidden;cursor:zoom-in}
 .pv-img img{max-width:100%;max-height:100%;object-fit:contain}
 /* 2.12.0: Markierung vom Handy – liegt als Zeichnung über dem Foto (die Datei bleibt unverändert) */
 .pv-img{position:relative}
@@ -144,12 +147,15 @@ svg.mk{position:absolute;left:50%;top:50%;pointer-events:none;overflow:hidden}
 .fk-feld .hilfe{font-size:12.5px;font-weight:400;color:var(--muted)}
 .fk-feld .hilfe.section-status{position:static;width:auto;height:auto;margin:0;overflow:visible;clip:auto;white-space:normal}
 .fk-feld .hilfe.section-status:not(.geerbt){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}   /* sichtbar nur, wenn geerbt */
+.fk-termin-wahl select{margin-left:8px}
 .fk-dlg-lbl{font-size:12px;color:var(--text)}
 .fk-angebot{flex:1 1 100%;display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin-top:4px;padding:10px 14px;background:var(--panel);border:1px solid var(--line2);border-radius:var(--sp-radius-k);font-size:14px}
 .fk-angebot span{flex:1 1 320px}
 .dialog .fk-angebot{align-items:flex-start;flex:0 0 auto;margin:0;font-size:13.5px;font-weight:400}
 .dialog .fk-angebot input{margin-top:3px;width:18px;height:18px}
 .fk-angebot .sp-knopf{height:40px}
+.fk-asbest{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}
+.fk-asbest small{color:var(--muted)}
 .pv-knoepfe{display:flex;gap:8px}
 .pv-knoepfe button{flex:1 1 0;height:46px;font-size:15px}
 .pv-knoepfe.klein button{height:40px;font-size:14px}
@@ -479,6 +485,7 @@ body{font-family:var(--sp-font);background:var(--sp-bg);color:var(--sp-text)}
     <section id="listWrap" aria-label="Fotos">
       <div id="terminWahl" role="group" aria-label="Ortstermin" hidden></div>
       <div id="terminZeile" role="status" hidden></div>
+      <div id="artWahl" role="group" aria-label="Normale Fotos oder Asbest-Fotos" hidden></div>
       <div id="pickBar" hidden role="group" aria-label="Fotos für die Bilddokumentation">
         <span class="cnt" id="pickCount" aria-live="polite"></span>
         <button id="pickAll" title="Alle Fotos in die Doku (Weg aufheben)">Alle</button>
@@ -500,6 +507,7 @@ body{font-family:var(--sp-font);background:var(--sp-bg);color:var(--sp-text)}
           title="Probenahmestelle, z. B. P1 (mehrere mit Komma) – Vorschläge aus LabelKit"></label>
       <div id="fStorno" class="storno" hidden></div>
       <div id="fLkAnders" class="storno" hidden><span id="fLkAndersText"></span> <button type="button" id="bLkStimmt" class="lk-stimmt" title="Das Foto gehört weiter zu dieser Probe – den heutigen LabelKit-Text als Vergleich merken">✓ Zuordnung stimmt</button></div>
+      <label class="fk-asbest" title="Asbest-Fotos bekommen auf Wunsch eine eigene Bilddokumentation (Alt+A)"><input id="fAsbest" type="checkbox"> <span>Asbest-Foto <small id="fAsbestInfo"></small></span></label>
       <label class="fk-feld klein">Raum / Abschnitt
         <input id="fSec" class="sec" type="text" list="secList" autocomplete="off" placeholder="Abschnitt (z. B. Küche)"
           title="Abschnitt – gilt auch für die folgenden Fotos, bis ein neuer gesetzt wird; im PDF eine Zwischenüberschrift">
@@ -649,11 +657,12 @@ body{font-family:var(--sp-font);background:var(--sp-bg);color:var(--sp-text)}
 
 /* ---------- version ---------- */
 const APP_NAME = 'FotoKit';   // display name (technical names – web address, _Bildumbenenner.json, storage keys – stay „Bildumbenenner“)
-const APP_VERSION = '2.19.2';
+const APP_VERSION = '2.20.0';
 // Generated from this HTML's bytes with the build value normalized; no project format change.
-const APP_BUILD = 'sha256:4fa6ea1db1d02d8545b70c67f3235f49b03577dd712acdd5116d4ea1d9bb91f3';
-const APP_DATE = '2026-12-24';
+const APP_BUILD = 'sha256:063a7857a57e6c511aeb85a06c90bd721995a1e747150439be0c1d93e7286972';
+const APP_DATE = '2026-12-28';
 const CHANGELOG = [
+  ['2.20.0', '28.12.2026', 'Zwei Bilddokumentationen aus einem Projekt: Gibt es Asbest-Fotos, steht über den Fotos „Alle | Normale Fotos | Asbest-Fotos“, und beim Erstellen fragt FotoKit „Welche Fotos?“. Jede Doku zählt ihre Bilder selbst ab 1. Die der Asbest-Fotos heißt „Bilddokumentation_26.0123_2026-12-28_Asbest.pdf“, die der normalen Fotos wie bisher. Asbest-Fotos erkennt FotoKit an der Probe (A1 … bzw. Asbestprobe in LabelKit), an Fotos aus AsbestKit und an Ordnern mit „Asbest“ im Namen; alles andere mit dem Haken „Asbest-Foto“ in der Fotokarte oder „Asbest-Fotos“ für einen ganzen Ordner. FotoKit zeigt, welche der beiden Dokus fehlt oder veraltet ist; BerichtKit (ab 1.39.0) nimmt beide in den Bericht. Wer alles in einer Doku möchte, macht es wie bisher.'],
   ['2.19.2', '24.12.2026', 'Sicherungen aus AsbestKit mit Aufklebern am Beutel (AsbestKit ab 1.29.0) lassen sich einlesen. An den Fotos und ihren Beschreibungen ändert sich nichts.'],
   ['2.19.1', '24.12.2026', 'FotoKit Vor Ort 1.9.1 (Handy): Wird der Name eines Abschnitts geändert, stehen „Umbenennen“ und „Neuer Abschnitt“ jetzt gleich groß zur Wahl. Nach einem Tipp auf „andere“ bei der Probe ist nicht mehr zugleich „keine“ markiert. In der Liste der ZIP steht bei einem einzelnen Foto „1 Foto“.'],
   ['2.19.0', '23.12.2026', 'Kürzerer Dateiname: Die Bilddokumentation heißt jetzt nur noch „Bilddokumentation_26.0123_2026-12-23.pdf“ – ohne den Rest des Ordnernamens (Ort, Adresse). So steht sie auch kürzer unter „Anlagen“ im Bericht. Bei mehreren Ortsterminen nennt der Name weiter das Datum des Termins. Das ZIP für die KI heißt entsprechend. Schon erstellte PDFs behalten ihren Namen und werden weiter gefunden.'],
@@ -762,7 +771,7 @@ const $ = id => document.getElementById(id);
 const IMG_EXT = ['jpg','jpeg','png','webp','gif','bmp','tif','tiff','heic','heif'];
 const PREVIEWABLE = ['jpg','jpeg','png','webp','gif','bmp'];
 const S = { dir:null, proj:null, onlyDesc:false, items:[], view:[], otherNames:new Set(), focus:-1, lastRun:null, busy:false, changing:false, pvToken:0, pvUrl:null, pvFuer:null,
-  unlesbar:new Set(), tiefer:[], herkunft:new Map(), ansicht:'alle', dokuTerminAnders:[] };   // 2.7.0: nicht lesbare/tiefere Unterordner, Herkunft (O8), gezeigter Termin
+  unlesbar:new Set(), tiefer:[], herkunft:new Map(), ansicht:'alle', fotoArt:'alle', dokuTerminAnders:[] };   // 2.7.0: nicht lesbare/tiefere Unterordner, Herkunft (O8), gezeigter Termin
 const DISCARD_DIR = '_aussortiert';
 const TMP_PREFIX = 'umb-tmp_';
 
@@ -1015,8 +1024,22 @@ function dokuBestandPruefen(nurJeTermin){
     }
   }
 }
-/** wahl (2.7.0, nur bei mehreren Terminen): Kennung des Termins der Doku oder 'alle' – dann zusätzlich bilddokus[wahl]. */
-function bilddokuVermerken(dateien, anlage, wahl){
+/** 2.20.0: normale Fotos und Asbest-Fotos je in einer eigenen PDF. teil = { art: 'normal' | 'asbest', inhalt: Fingerabdruck dessen, was in
+    dieser PDF steht (artInhalt), andere: { art, inhalt: Fingerabdruck der anderen Fotos jetzt }, vorhanden: Dateiname → liegt im Ordner }.
+    Der Vermerk nennt unter „teile“ beide PDFs einzeln und unter „dateien“ beide zusammen (normale zuerst) – so lesen ihn BerichtKit und die
+    Projektzentrale wie bisher. Gibt zurück, ob die andere PDF nicht mehr zu ihren Fotos passt (dann gilt die Doku weiter als geändert). */
+function teileVermerken(b, alt, teil){
+  if (!teil) return false;
+  const a = alt && alt.teile && alt.teile[teil.andere.art], bleibt = !!a && Array.isArray(a.dateien) && a.dateien.length > 0 && a.dateien.every(teil.vorhanden);
+  const t = { [teil.art]: { dateien: b.dateien, erstellt: b.erstellt, anlage: b.anlage, inhalt: teil.inhalt } };
+  if (bleibt) t[teil.andere.art] = clone(a);
+  const beide = [t.normal, t.asbest].filter(Boolean);
+  b.teile = t; b.dateien = beide.flatMap(x => x.dateien); b.anlage = beide[0].anlage;
+  return bleibt && a.inhalt !== teil.andere.inhalt;
+}
+/** wahl (2.7.0, nur bei mehreren Terminen): Kennung des Termins der Doku oder 'alle' – dann zusätzlich bilddokus[wahl].
+    teil (2.20.0): nur normale oder nur Asbest-Fotos, s. teileVermerken; ohne = alle Fotos in einer Doku. */
+function bilddokuVermerken(dateien, anlage, wahl, teil){
   if (!P.data) return;
   // „erstellt“ immer nach der letzten Änderung, die in diese PDF eingeflossen ist – sonst gälte eine frische PDF als veraltet
   // (z. B. „Doku geändert“ von einem Rechner mit vorgehender Uhr, oder knapp nach einer PDF eines solchen Rechners gesetzt).
@@ -1030,11 +1053,13 @@ function bilddokuVermerken(dateien, anlage, wahl){
   if (!mehrereTermine() && ext.bilddokus && typeof ext.bilddokus === 'object') wahl = 't1';
   if (wahl && (mehrereTermine() || wahl === 't1' && ext.bilddokus && typeof ext.bilddokus === 'object')){
     b.termin = wahl;
-    const t = wahl === 'alle' ? null : terminNach(wahl), je = ext.dokuGeaendertJe || {};
+    const t = wahl === 'alle' ? null : terminNach(wahl), je = ext.dokuGeaendertJe || {}, bisher = ext.bilddokus && typeof ext.bilddokus === 'object' ? ext.bilddokus[wahl] : null;
     neu.bilddokus = { ...(ext.bilddokus && typeof ext.bilddokus === 'object' ? ext.bilddokus : {}), [wahl]: { dateien: [...dateien], erstellt: nachZeit(je[wahl]),
       anlage: b.anlage, version: APP_VERSION, bestand: S.items.filter(it => wahl === 'alle' || terminVon(it) === wahl).map(it => it.name),
       ...(t ? { termin: terminStand(t) } : { termine: termine().map(x => ({ id: x.id, ...terminStand(x) })) }) } };
-  }
+    if (teileVermerken(neu.bilddokus[wahl], bisher, teil)) neu.dokuGeaendertJe = { ...je, [wahl]: nachZeit(neu.bilddokus[wahl].erstellt) };
+    if (teileVermerken(b, bisher, teil)) neu.dokuGeaendert = nachZeit(b.erstellt);
+  } else if (teileVermerken(b, ext.bilddoku, teil)) neu.dokuGeaendert = nachZeit(b.erstellt);
   P.data.extensions = neu;
   dokuTerminPruefen();   // die neue Doku passt zu ihrem Termin – Hinweis dazu entfällt
   scheduleProjSave();
@@ -1094,6 +1119,9 @@ const dokuInhalt = d => kanonisch([markInhalt(d)].concat(DOKU_KINDS.map(k => k =
 const zuordnungInhalt = d => kanonisch([
   Object.fromEntries(Object.entries((d && d.extensions && d.extensions.ordnerTermine && typeof d.extensions.ordnerTermine === 'object' && !Array.isArray(d.extensions.ordnerTermine) ? d.extensions.ordnerTermine : {})).map(([k, v]) => [k, v && typeof v === 'object' ? v.termin : v])),
   Object.fromEntries(Object.entries((d && d.imageExtensions) || {}).filter(([, v]) => v && v.termin !== undefined).map(([n, v]) => [n, v.termin]))]);
+/** 2.20.0: von Hand gesetzte Asbest-Fotos – zählen nur, wenn normale und Asbest-Fotos getrennte PDFs haben */
+const asbestInhalt = d => kanonisch(Object.fromEntries(Object.entries((d && d.imageExtensions) || {}).filter(([, v]) => v && typeof v.asbest === 'boolean').map(([n, v]) => [n, v.asbest])));
+const getrennteDokus = ext => !!ext && [ext.bilddoku, ...Object.values(ext.bilddokus && typeof ext.bilddokus === 'object' ? ext.bilddokus : {})].some(b => b && b.teile);
 const ohneDokuStand = x => { const r = { ...(x || {}) }; for (const k of DOKU_FELDER) delete r[k]; return r; };
 function dokuStandMischen(o, t){
   o = o || {}; t = t || {}; const r = {};
@@ -1382,7 +1410,9 @@ function mergeExternal(theirs){
     if (mehrereTermine()){ const docs = m.extensions.bilddokus || {}, je = { ...(m.extensions.dokuGeaendertJe || {}) };   // 2.7.0: welcher Termin, sagt der Abgleich nicht – alle
       for (const id of [...termine().map(t => t.id), 'alle']) je[id] = nachZeit(docs[id] && docs[id].erstellt); m.extensions.dokuGeaendertJe = je; }
   }
+  const asbestNeu = getrennteDokus(m.extensions) && (asbestInhalt(m) !== asbestInhalt(o) || asbestInhalt(m) !== asbestInhalt(theirs));
   P.data = m;
+  if (asbestNeu) dokuGeaendert();   // 2.20.0: in einem anderen Fenster umgestellte Asbest-Fotos
   S.herkunft = herkunftLesen();
   /* Review #95 (P1): Termin-Zuordnungen (Ordner, je Foto) sind kein „Doku-Inhalt“ oben, bestimmen aber, welche Fotos in die Doku eines
      Termins gehören. Kommen beim Zusammenführen Zuordnungen zusammen, die eine Seite beim Erstellen ihrer PDF nicht kannte (ein Fenster
@@ -2361,14 +2391,77 @@ function gruppenOrdnen(){
 /* Auswahl „Termin 1 · Termin 2 · Alle“ über den Fotos (nur bei mehreren Terminen): zeigt nur die Fotos dieses Termins; Bildnummern,
    Bilddokumentation, ZIP und „Dateien umbenennen“ gelten für das Gezeigte. „Alle“ zeigt auch die Fotos ohne Termin. */
 function ansichtPruefen(){ if (!mehrereTermine() || (S.ansicht !== 'alle' && !terminNach(S.ansicht))) S.ansicht = 'alle'; }
-const sichtbar = it => S.ansicht === 'alle' || terminVon(it) === S.ansicht;
+const imTermin = it => S.ansicht === 'alle' || terminVon(it) === S.ansicht;
+const sichtbar = it => imTermin(it) && (S.fotoArt === 'alle' || fotoArt(it) === S.fotoArt);
 function ansichtSetzen(id){
   if (S.busy || id === S.ansicht || (id !== 'alle' && !terminNach(id))) return;
   if (document.activeElement === $('fDesc') && S.cur) geistVerwerfen(S.cur, $('fDesc'));
-  const f = S.cur; S.ansicht = id;
+  S.ansicht = id; ansichtNeu();
+}
+/** Kacheln nach einer anderen Auswahl neu zeigen; das gewählte Foto bleibt gewählt, wenn es noch zu sehen ist. */
+function ansichtNeu(){
+  const f = S.cur;
   buildRows(); recompute();
   const i = f ? S.view.indexOf(f) : -1;
   if (S.view.length) setFocus(i >= 0 ? i : 0, false); else { S.focus = -1; S.cur = null; karteFuellen(true); }
+}
+/* ---------- 2.20.0: Normale Fotos | Asbest-Fotos (Wunsch Dr. S 28.12.2026) ----------
+   Ein Projekt, zwei Bilddokumentationen. Welches Foto ein Asbest-Foto ist, erkennt asbestAuto (Probe, Name aus AsbestKit, Ordner „Asbest …“);
+   weicht jemand davon ab (Haken „Asbest-Foto“ in der Fotokarte, Haken in der Kopfzeile eines Ordners), steht bilder[Name].asbest = true/false.
+   S.fotoArt filtert die Kacheln wie der Ortstermin: Bildnummern, PDF, ZIP und „Dateien umbenennen“ gelten für das Gezeigte. */
+const ARTEN = { normal: 'Normale Fotos', asbest: 'Asbest-Fotos' };
+const andereArt = art => art === 'asbest' ? 'normal' : 'asbest';
+const asbestHand = it => { const e = P.data && P.data.imageExtensions && P.data.imageExtensions[it.name]; return e && typeof e.asbest === 'boolean' ? e.asbest : null; };
+const fotoArt = it => { const h = asbestHand(it); return (h === null ? asbestAuto(it) : h) ? 'asbest' : 'normal'; };
+const artFotos = art => S.items.filter(it => imTermin(it) && fotoArt(it) === art);
+/** Trennen lohnt nur, wenn es (im gezeigten Termin) beide Arten gibt. */
+const artMoeglich = () => artFotos('asbest').length > 0 && artFotos('normal').length > 0;
+function artPruefen(){ if (S.fotoArt !== 'alle' && !artMoeglich()) S.fotoArt = 'alle'; }
+function artSetzen(art){
+  if (S.busy || art === S.fotoArt || (art !== 'alle' && !artMoeglich())) return;
+  if (document.activeElement === $('fDesc') && S.cur) geistVerwerfen(S.cur, $('fDesc'));
+  S.fotoArt = art; ansichtNeu();
+}
+function artWahlZeigen(){
+  const el = $('artWahl'), an = !!S.dir && (S.fotoArt !== 'alle' || artMoeglich());
+  const html = !an ? '' : '<span class="tw-lbl">Fotos:</span>' + [['alle', 'Alle', 'Alle Fotos – normale und Asbest-Fotos'], ['normal', ARTEN.normal, 'Nur die Fotos ohne Asbest-Fotos – mit eigenen Bildnummern und eigener Bilddokumentation'],
+    ['asbest', ARTEN.asbest, 'Nur die Asbest-Fotos – mit eigenen Bildnummern und eigener Bilddokumentation']]
+    .map(([a, t, title]) => `<button type="button" data-art="${a}" aria-pressed="${S.fotoArt === a}" title="${title}">${t} <small>(${a === 'alle' ? S.items.filter(imTermin).length : artFotos(a).length})</small></button>`).join('');
+  if ((el.dataset.k || '') !== html){ el.dataset.k = html; el.innerHTML = html; }
+  el.hidden = !an;
+}
+$('artWahl').addEventListener('click', e => { const b = e.target.closest('[data-art]'); if (b) artSetzen(b.dataset.art); });
+/** Fotos von Hand zu Asbest-Fotos machen (an) oder zu normalen. Gemerkt wird nur, was von der Erkennung abweicht. */
+function asbestSetzen(items, an){
+  if (P.readOnly || !P.data || S.busy) return;
+  const ie = projGet('imageExtensions', {}), anders = items.filter(it => (fotoArt(it) === 'asbest') !== an); if (!anders.length) return;
+  for (const it of anders){
+    const { asbest, ...rest } = ie[it.name] || {};
+    if (asbestAuto(it) !== an) rest.asbest = an;
+    if (Object.keys(rest).length) ie[it.name] = rest; else delete ie[it.name];
+  }
+  projSet('imageExtensions', ie);
+  if (getrennteDokus(P.data.extensions)) dokuGeaendert(anders.map(terminVon));   // eine Doku mit allen Fotos bleibt, wie sie ist
+  if (S.fotoArt === 'alle') recompute(); else ansichtNeu();
+}
+/** Fingerabdruck dessen, was in der PDF dieser Fotos steht – daran erkennt FotoKit, welche der beiden Dokus neu erstellt werden muss. */
+function artInhalt(art){
+  const m = projGet('meta', {}), fotos = artFotos(art).filter(it => !it.discard).map(it => [it.name, it.desc.trim(), it.probe.trim(), it.secEff || '', rotOf(it), markZeigen(it)]);
+  const text = JSON.stringify([fotos, ['proj', 'objekt', 'ereignis', 'sdatum', 'ort'].map(k => String(m[k] || '').trim()), mehrereTermine() ? termine().filter(t => S.ansicht === 'alle' || t.id === S.ansicht).map(terminStand) : null]);
+  let a = 0x811c9dc5, b = 5381;
+  for (let i = 0; i < text.length; i++){ const c = text.charCodeAt(i); a = Math.imul(a ^ c, 0x01000193); b = Math.imul(b, 33) ^ c; }
+  return (a >>> 0).toString(16).padStart(8, '0') + (b >>> 0).toString(16).padStart(8, '0');
+}
+const pdfDa = n => S.otherNames.has(String(n).toLowerCase());
+/** Vermerk der getrennten Dokus für den gezeigten Termin (null = keine oder eine Doku mit allen Fotos) */
+function artVermerk(){
+  const e = P.data && P.data.extensions || {}, b = mehrereTermine() ? e.bilddokus && e.bilddokus[S.ansicht] : e.bilddoku;
+  return b && b.teile && typeof b.teile === 'object' ? b.teile : null;
+}
+/** 'fehlt' | 'veraltet' | 'aktuell' */
+function artStand(art){
+  const t = (artVermerk() || {})[art];
+  return !t || !Array.isArray(t.dateien) || !t.dateien.length || !t.dateien.every(pdfDa) ? 'fehlt' : t.inhalt === artInhalt(art) ? 'aktuell' : 'veraltet';
 }
 function terminWahlZeigen(){
   const el = $('terminWahl'), z = $('terminZeile');
@@ -2412,11 +2505,13 @@ function ordnerKopf(g){
   const n = g.items.length, name = gruppeName(g.id), art = g.id[0];
   const titel = art === 'h' ? `übernommen aus „${esc(name)}“` : art === 'u' ? 'übernommen, Herkunft unbekannt' : esc(name);
   let html = `<span class="o-name">${titel}</span> <span class="o-zahl">· ${n} ${n === 1 ? 'Foto' : 'Fotos'}</span>`;
-  if (!mehrereTermine()) return { html, offen: false };
+  const nAsbest = g.items.filter(it => fotoArt(it) === 'asbest').length;   // 2.20.0: ganzer Ordner auf einmal
+  const haken = S.fotoArt !== 'alle' ? '' : ` <label class="o-asbest" title="Alle Fotos dieses Ordners als Asbest-Fotos – einzelne lassen sich in der Fotokarte umstellen"><input type="checkbox" data-asbest="${esc(g.id)}"${nAsbest === n ? ' checked' : nAsbest ? ' data-teils="1"' : ''}${P.readOnly ? ' disabled' : ''}> Asbest-Fotos${nAsbest && nAsbest < n ? ` <small>(${nAsbest} von ${n})</small>` : ''}</label>`;
+  if (!mehrereTermine()) return { html: html + haken, offen: false };
   const ids = new Set(g.items.map(terminVon)), ro = P.readOnly ? ' disabled' : '';
   const wahl = (gewaehlt, leer) => `<select data-gruppe="${esc(g.id)}" aria-label="Ortstermin für ${esc(name)}"${ro}>${leer ? `<option value="">${esc(leer)}</option>` : ''}` +
     termine().map(t => `<option value="${esc(t.id)}"${t.id === gewaehlt ? ' selected' : ''}>${esc(terminText(t))}</option>`).join('') + '</select>';
-  if (!ids.has(null)){ const id = ids.size === 1 ? [...ids][0] : ''; return { html: html + ` · Termin: ${wahl(id, id ? '' : 'verschiedene …')}`, offen: false }; }
+  if (!ids.has(null)){ const id = ids.size === 1 ? [...ids][0] : ''; return { html: html + ` · Termin: ${wahl(id, id ? '' : 'verschiedene …')}` + haken, offen: false }; }
   const v = gruppenVorschlag(g.id, g.items), passt = v && termine().find(t => t.datum === v.datum);
   const quelle = !v ? '' : v.quelle === 'datum-im-namen' ? 'Datum im Ordnernamen' : v.unsicher ? 'Dateidatum der Fotos – unsicher' : 'Aufnahmedatum der Fotos';
   const kannAnlegen = !P.readOnly && !!S.proj && !!PJ.data && !!OT && !S.ortGewechselt;
@@ -2447,7 +2542,7 @@ function ordnerKopf(g){
   }
   else if (v) frage = `Neuer Ortstermin am ${esc(deDate(v.datum))}? <small>(${quelle} – passt zu keinem Termin des Projekts)</small> <button type="button" data-anlegen="${esc(g.id)}" data-datum="${esc(v.datum)}" data-quelle="${esc(v.quelle)}"${anlegenAus}>Anlegen</button>`;
   else frage = 'Zu welchem Ortstermin?';
-  return { html: html + ` <span class="o-frage">– ${frage}</span> ${wahl('', 'anderer …')}`, offen: true };
+  return { html: html + ` <span class="o-frage">– ${frage}</span> ${wahl('', 'anderer …')}` + haken, offen: true };
 }
 let ordnerSig = null;
 function ordnerZeichnen(){
@@ -2465,6 +2560,7 @@ function ordnerZeichnen(){
     const d = document.createElement('div');
     d.className = 'fk-ordner' + (k.offen ? ' offen' : ''); d.setAttribute('role', 'group'); d.setAttribute('aria-label', 'Ordner ' + gruppeName(g.id));
     d.innerHTML = k.html;
+    d.querySelectorAll('[data-teils]').forEach(c => { c.indeterminate = true; });
     const vor = g.erstes.el.previousElementSibling;
     (vor && vor.classList.contains('fk-abschnitt') ? vor : g.erstes.el).before(d);
   }
@@ -2475,6 +2571,7 @@ $('list').addEventListener('click', e => {
   if (b.dataset.ja) gruppeZuordnen(b.dataset.ja, b.dataset.termin, b.dataset.quelle || 'hand');
   else if (b.dataset.anlegen) terminAnlegen(b.dataset.anlegen, b.dataset.datum, b.dataset.quelle || 'hand');
 });
+$('list').addEventListener('change', e => { const c = e.target.closest('.fk-ordner [data-asbest]'); if (c) asbestSetzen(S.items.filter(it => imTermin(it) && gruppeVon(it) === c.dataset.asbest), c.checked); });
 $('list').addEventListener('change', e => { const s = e.target.closest('.fk-ordner select'); if (s && s.value) gruppeZuordnen(s.dataset.gruppe, s.value, 'hand'); });
 /** Zuordnung einer Gruppe zu einem Termin – nur nach Klick. Unterordner und „direkt“: ordnerTermine; Herkunft (Bestand): je Foto. */
 function gruppeZuordnen(gid, id, vorschlag){
@@ -2885,7 +2982,7 @@ async function openDir(dir, proj = null){
     // its images and UI have been accepted. A rollback discards that work.
     P.loading = true;
     try{
-      S.dir = dir; S.proj = proj; S.lastRun = null; S.ansicht = 'alle';
+      S.dir = dir; S.proj = proj; S.lastRun = null; S.ansicht = 'alle'; S.fotoArt = 'alle';
       S.data = await spektronOrteSetzen(dir, proj);   // Ordner der FotoKit-Datei (_Bildumbenenner.json, _FotoKit_Fassungen)
       let note = await loadProject(S.data);
       const umbNote = await umbenennenPruefen().catch(e => '⚠ Ein unterbrochenes Umbenennen konnte nicht geprüft werden: ' + esc(e.message));   // vor dem Einlesen: Fotos zurück unter ihre Namen
@@ -3014,7 +3111,7 @@ function groupBySection(){
   const grp = new Map();
   for (const it of act){
     if (it.sec.trim()) cur = it.sec.trim();
-    else if (cur){ it.sec = cur; filled++; }
+    else if (S.fotoArt === 'alle' ? cur : cur = it.secEff){ it.sec = cur; filled++; }   // nur normale/nur Asbest-Fotos gezeigt: geerbt wird auch von ausgeblendeten (recompute)
     const k = cur.toLocaleLowerCase('de');
     if (!first.has(k)) first.set(k, first.size);
     grp.set(it, first.get(k));
@@ -3076,7 +3173,7 @@ const io = new IntersectionObserver(entries => {
    Weg-Fotos bleiben an ihrem Platz (abgeblendet) – beim schnellen Abhaken springt nichts; Bildnummern zählen sie nicht mit. */
 function buildRows(){
   const list = $('list'); list.innerHTML = '';
-  ansichtPruefen(); gruppenOrdnen();   // 2.7.0: Kacheln je Ordner zusammen; nur die Fotos des gewählten Termins
+  ansichtPruefen(); artPruefen(); gruppenOrdnen();   // 2.7.0: Kacheln je Ordner zusammen; nur die Fotos des gewählten Termins
   S.view = S.items.filter(sichtbar);
   abschnittSig = null; ordnerSig = null;
   S.view.forEach(it => {
@@ -3084,7 +3181,7 @@ function buildRows(){
       const r = document.createElement('div');
       r.className = 'row'; r.tabIndex = -1; r.setAttribute('role', 'listitem');
       r.innerHTML = `<div class="thumb">…</div><label class="pick" title="Haken = kommt in die Bilddokumentation · ohne Haken = Weg (nichts wird gelöscht)"><input type="checkbox" checked><span>in der Doku</span></label><span class="bildnr"></span>
-        <div class="tinfo"><span class="tdesc"></span><span class="tsub"></span><span class="tnote storno" hidden></span><span class="tnote termin" hidden></span><span class="tnote conflict" hidden></span></div>`;
+        <div class="tinfo"><span class="tdesc"></span><span class="tsub"></span><span class="tnote storno" hidden></span><span class="tnote termin" hidden></span><span class="tnote asbest" hidden>Asbest-Foto</span><span class="tnote conflict" hidden></span></div>`;
       it.el = r; r._item = it;
       const thumb = r.querySelector('.thumb'); thumb._item = it;
       r.title = 'Klick: beschreiben · Ziehen: Reihenfolge ändern · Doppelklick oder ⛶: Vollbild';
@@ -3373,7 +3470,7 @@ function recompute(){
   heicKarte();   // iPhone-Fotos im Ordner? (2.3.0)
   // sections: an image without its own section inherits the one above it (2.7.0: nur innerhalb desselben Ordners)
   let cur = '', gr = null; const secs = new Set();
-  S.view.forEach(it => {
+  (S.fotoArt === 'alle' ? S.view : S.items.filter(imTermin)).forEach(it => {   // 2.20.0: auch über gerade ausgeblendete normale/Asbest-Fotos hinweg
     const g = it.ordner || '';
     if (g !== gr){ gr = g; cur = ''; }
     if (!it.discard && it.sec.trim()){ cur = it.sec.trim(); secs.add(cur); }
@@ -3420,7 +3517,7 @@ function recompute(){
     kachelZeigen(it, sp);
   });
   abschnitteZeichnen(secs.size > 0);
-  ordnerZeichnen(); terminWahlZeigen();   // 2.7.0: Kopfzeile je Ordner, Auswahl des Termins
+  ordnerZeichnen(); terminWahlZeigen(); artWahlZeigen();   // 2.7.0: Kopfzeile je Ordner, Auswahl des Termins
   nrZeileZeigen();   // Audit 2026-11 A4
   lkAndersZeileZeigen(); ohneFotoZeigen(); akZeileZeigen();   // Audit 2026-11 Lauf 5: E2, A18; 2.9.0 AsbestKit
   const ohne = S.view.filter(it => !it.discard && !it.desc.trim()).length, drin = S.view.length - discarded;
@@ -3468,6 +3565,7 @@ function kachelZeigen(it, sp){
   if (so.textContent !== soT){ so.textContent = soT; so.hidden = !soT; }
   const tn = el.querySelector('.tnote.termin'), tnT = terminHinweis(it);
   if (tn.textContent !== tnT){ tn.textContent = tnT; tn.hidden = !tnT; }
+  el.querySelector('.tnote.asbest').hidden = it.discard || fotoArt(it) !== 'asbest';   // 2.20.0
   const co = el.querySelector('.tnote.conflict'), coT = it.conflict && !it.discard ? '⚠ Dateiname doppelt' : '';
   if (co.textContent !== coT){ co.textContent = coT; co.hidden = !coT; co.title = it.final; }
 }
@@ -3556,6 +3654,9 @@ function karteFuellen(neu){
   const la = $('fLkAnders'), laT = it && !soT ? lkAndersHinweis(lkAnders(it)) : '';   // E2
   if (la.firstChild.textContent !== laT){ la.firstChild.textContent = laT; la.hidden = !laT; }
   $('bLkStimmt').disabled = P.readOnly;
+  const asb = !!it && fotoArt(it) === 'asbest', hand = it ? asbestHand(it) : null;   // 2.20.0
+  $('fAsbest').checked = asb; $('fAsbest').disabled = !it || P.readOnly;
+  $('fAsbestInfo').textContent = asb && hand === null ? '– automatisch erkannt' : hand !== null ? '– von Hand' : '';
 }
 async function loadPreview(it){
   const tok = ++S.pvToken;
@@ -3608,6 +3709,7 @@ function updatePreviewMeta(){
 }
 $('pvDiscard').onclick = () => { const it = S.view[S.focus]; if (it) toggleDiscard(it); };
 $('pvRotR').onclick = () => rotate(S.view[S.focus], 90);
+$('fAsbest').addEventListener('change', () => { const it = S.view[S.focus]; if (it) asbestSetzen([it], $('fAsbest').checked); });
 $('pvMark').onclick = () => markUmschalten(S.view[S.focus]);
 $('pvEarlier').onclick = () => move(S.view[S.focus], -1);
 $('pvLater').onclick = () => move(S.view[S.focus], 1);
@@ -3871,6 +3973,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'ArrowLeft' || e.key === 'ArrowRight'){ e.preventDefault(); move(it, e.key === 'ArrowLeft' ? -1 : 1); }
   else if (e.code === 'KeyX'){ e.preventDefault(); toggleDiscard(it); }
   else if (e.code === 'KeyR'){ e.preventDefault(); rotate(it, e.shiftKey ? -90 : 90); }
+  else if (e.code === 'KeyA'){ e.preventDefault(); asbestSetzen([it], fotoArt(it) !== 'asbest'); }
 });
 /* „Pfeiltasten = nächstes“: auch ohne Textfeld (z. B. nach „Weg“ oder „Drehen“) */
 document.addEventListener('keydown', e => {
@@ -4500,7 +4603,9 @@ function loadMeta(){
   return m;
 }
 function saveMeta(m){
-  const { sv, template, img, pdf, onlyDesc, terminWahl, ortText, ortLabel, ...project } = m;   // 2.7.0: Termin-Wahl gilt nur für diese PDF
+  const { sv, template, img, pdf, onlyDesc, terminWahl, ortText, ortLabel, fotoArt, anlageNormal, ...project } = m;   // 2.7.0: Termin-Wahl gilt nur für diese PDF
+  // 2.20.0: eigene Anlagen-Nr. der Asbest-Doku – nur gemerkt, wenn sie von der normalen abweicht (sonst gälte jede Doku schon durch das Ansehen als geändert)
+  if (fotoArt === 'asbest'){ project.anlageAsbest = m.anlage && m.anlage !== anlageNormal ? m.anlage : undefined; project.anlage = anlageNormal; }
   S.onlyDesc = !!onlyDesc;
   if (img) store.set('bu-zipimg', img);
   if (pdf) store.set('bu-pdf', pdf);
@@ -4527,7 +4632,8 @@ function zipSelection(onlyDesc){
    „Bilddokumentation_“ vorn bleibt: daran erkennen BerichtKit, Projektzentrale und BüroKit die PDF (auch die älteren, langen Namen). */
 const winName = s => (s || '').replace(/[<>:"\/\\|?*\x00-\x1F]/g, '-').replace(/\s+/g, ' ').trim().replace(/^[.~]+|[. ]+$/g, '');
 /* 2.7.0 (O4): PDF zu einem Termin (meta.terminWahl, nur bei mehreren Terminen) mit dem Termindatum, „Alle Termine“ mit dem
-   Erstelldatum und „ - alle Termine“; ohne Wahl (ein Termin, ZIP) wie bisher das Erstelldatum. */
+   Erstelldatum und „ - alle Termine“; ohne Wahl (ein Termin, ZIP) wie bisher das Erstelldatum. 2.20.0: nur die Asbest-Fotos mit „_Asbest“;
+   die Doku der normalen Fotos behält den bisherigen Namen (kein „ohne Asbest“ – das läse sich wie ein Befund). */
 function docBaseName(m){
   const generic = !S.dir || /^(fotos|bilder)$/i.test(S.dir.name);
   const parts = S.proj ? [S.proj.nr || S.proj.name]
@@ -4537,7 +4643,7 @@ function docBaseName(m){
   // wenn „_Projekt.json“ (verzögert) geschrieben ist; Deckblatt und Dateiname dürfen nicht auseinanderlaufen. Termin ≥ 2: Projektdaten.
   const td = t ? (t.id === 't1' && typeof m.ort === 'string' ? m.ort.trim() : t.datum) : '';
   const datum = t && OT && OT.gueltig(td) ? td : fmtISO(new Date());
-  return ['Bilddokumentation', ...parts.map(winName), datum].filter(Boolean).join('_') + (m && m.terminWahl === 'alle' && mehrereTermine() ? ' - alle Termine' : '');
+  return ['Bilddokumentation', ...parts.map(winName), datum, m && m.fotoArt === 'asbest' ? 'Asbest' : ''].filter(Boolean).join('_') + (m && m.terminWahl === 'alle' && mehrereTermine() ? ' - alle Termine' : '');
 }
 /* never overwrite an earlier export: „…_2026-10-19.pdf“ exists → „…_2026-10-19 (2).pdf“ (all parts of a split PDF get the same suffix) */
 async function freeBase(dir, base, namesOf){
@@ -4635,9 +4741,17 @@ function openMetaDialog(mode){
   // 2.7.0: bei mehreren Terminen zuerst „Für welchen Termin?“ (vorgewählt: der gezeigte) – die Wahl zeigt die Fotos dieses Termins
   const mitTermin = forPdf && mehrereTermine();
   const terminWahlHtml = mitTermin ? `<label class="wide fk-termin-wahl"><span>Für welchen Termin?</span><select id="pTermin">${termine().map(t => `<option value="${esc(t.id)}">${esc(terminText(t))}</option>`).join('')}<option value="alle">Alle Termine</option></select></label><div class="m" id="pTerminInfo"></div>` : '';
+  /* 2.20.0: getrennt gibt es die Dokus nur, wenn (im gewählten Termin) normale und Asbest-Fotos da sind. War zuletzt getrennt und ist nichts
+     ausgewählt, schlägt der Dialog die Doku vor, die fehlt oder nicht mehr stimmt. */
+  if (forPdf){
+    if (S.fotoArt === 'alle' && artMoeglich() && artVermerk()){ const offen = ['normal', 'asbest'].find(a => artStand(a) !== 'aktuell'); if (offen) artSetzen(offen); }
+    else if (S.items.some(it => sichtbar(it) !== S.view.includes(it))) ansichtNeu();   // Probe-Nr. nachgetragen, LabelKit später gelesen …: Auswahl auffrischen
+  } else if (forZip) artSetzen('alle');   // die ZIP enthält immer alle Fotos
+  const artWahlHtml = forPdf ? '<label class="wide fk-termin-wahl" id="pArtBox"><span>Welche Fotos?</span><select id="pArt"></select></label><div class="m" id="pArtInfo"></div>' : '';
   showDialog(`<h3>${forZip ? 'ZIP für Bilddokumentation exportieren' : forPdf ? 'Bilddokumentation erstellen' : 'Projektdaten'}</h3>
     <div class="body">
       ${terminWahlHtml}
+      ${artWahlHtml}
       ${forPdf ? '<div class="lbl fk-dlg-lbl">Deckblatt <span id="pPflicht"></span></div>' : ''}
       <div class="form">${forPdf ? fields + pjInfo : pjInfo + fields}</div>
       ${forPdf && angebot ? `<label class="chk fk-angebot" id="pRenameBox"><input type="checkbox" id="pRename"><span><b>Vorher die Fotos im Ordner passend benennen?</b> <span id="pRenameBsp">Dann heißt z. B. Bild ${angebot.docNr} im Explorer <code>${esc(angebot.final)}</code></span> – so findet man einzelne Fotos schnell wieder, etwa um eines direkt in den Bericht einzufügen. Rückgängig ist möglich. Wird nur dieses eine Mal angeboten; später unter „Mehr …“ › „Dateien umbenennen“.</span></label>` : ''}
@@ -4702,7 +4816,23 @@ function openMetaDialog(mode){
   /* Review #95 (P2): alles, was von der gezeigten Auswahl abhängt – aktive Fotos, mit Beschreibung, Sperre von „nur Fotos mit
      Beschreibung“, Beispiel im Umbenennen-Angebot, Ortstermin-Feld und Hinweis auf Fotos ohne Termin –, an einer Stelle aus S.view.
      Läuft beim Öffnen und bei jedem Wechsel von „Für welchen Termin?“; Zusammenfassung, Dateiname und Deckblatt rechnet update() danach. */
+  /* 2.20.0 „Welche Fotos?“: Auswahl und Stand der beiden Dokus; die Asbest-Doku hat ihre eigene Anlagen-Nr. (vorbelegt wie die normale) */
+  let anlN = m.anlage, anlA = (m.anlageAsbest || '').trim() || null, artGezeigt = null;
+  const anlageLesen = () => { const v = $('m_anlage').value.trim(); if (artGezeigt === 'asbest') anlA = v && v !== anlN ? v : null; else if (artGezeigt !== null) anlN = v; };
+  const artFeld = () => {
+    if (!forPdf) return;
+    const an = artMoeglich(), n = a => artFotos(a).filter(it => !it.discard).length;
+    $('pArtBox').hidden = $('pArtInfo').hidden = !an;
+    $('pArt').innerHTML = [['alle', `Alle Fotos in einer Doku (${n('normal') + n('asbest')})`], ['normal', `Nur normale Fotos (${n('normal')})`], ['asbest', `Nur Asbest-Fotos (${n('asbest')})`]].map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
+    $('pArt').value = S.fotoArt;
+    const text = { aktuell: '✓ aktuell', veraltet: '<span class="warn">veraltet – bitte neu erstellen</span>', fehlt: 'fehlt noch' };
+    $('pArtInfo').innerHTML = !an ? '' : S.fotoArt === 'alle' ? (artVermerk() ? '<span class="warn">Ersetzt für BerichtKit die beiden getrennten Bilddokumentationen.</span>' : 'Für zwei getrennte Bilddokumentationen hier „Nur normale Fotos“ und danach „Nur Asbest-Fotos“ wählen.')
+      : `Zwei getrennte Bilddokumentationen, BerichtKit nimmt beide. ${ARTEN.normal}: ${text[artStand('normal')]} · ${ARTEN.asbest}: ${text[artStand('asbest')]}`;
+    anlageLesen(); artGezeigt = S.fotoArt;
+    $('m_anlage').value = artGezeigt === 'asbest' ? anlA || anlN : anlN;
+  };
   const auswahlRechnen = () => {
+    artFeld();
     if (mitTermin && $('pTermin').value !== S.ansicht) $('pTermin').value = S.ansicht;   // Ansicht nicht umgeschaltet → Wahl zeigt, was die PDF nimmt
     active = S.view.filter(it => !it.discard);
     withDesc = active.filter(it => it.nr != null).length;
@@ -4718,6 +4848,7 @@ function openMetaDialog(mode){
     $('pTermin').addEventListener('change', () => { ansichtSetzen($('pTermin').value); auswahlRechnen(); update(); });
     $('m_ort').addEventListener('input', () => { if (wahlJetzt() === 't1'){ ortT1 = $('m_ort').value.trim(); terminInfo(); } });
   }
+  if (forPdf) $('pArt').addEventListener('change', () => { artSetzen($('pArt').value); auswahlRechnen(); update(); });
   auswahlRechnen();
   const read = () => {
     const r = { template: forPdf ? m.template : ($('m_template').value.trim() ? $('m_template').value : DEFAULT_TEMPLATE),
@@ -4726,6 +4857,7 @@ function openMetaDialog(mode){
                 img: forZip ? { shrink: $('zShrink').checked, edge: +$('zEdge').value, q: +$('zQ').value, record: forZip ? $('zRecord').checked : io0.record } : io0,
                 pdf: forPdf ? { perPage: +$('pPer').value, maxMB: Math.min(200, Math.max(1, +$('pMax').value || 14)), secPage: $('pSecPage').checked, dpi: +$('pDpi').value } : po0 };
     for (const [key] of META_FIELDS) r[key] = $('m_' + key + '_nb')?.getAttribute('aria-pressed') === 'true' ? UNBEKANNT : $('m_' + key).value.trim();
+    if (forPdf){ anlageLesen(); r.fotoArt = S.fotoArt; r.anlageNormal = anlN; }
     if (mitTermin){
       const w = wahlJetzt(), t = terminNach(w);
       r.ort = ortT1;   // nie das Datum von Termin ≥ 2 nach „ortstermin“ schreiben
@@ -4774,7 +4906,7 @@ function openMetaDialog(mode){
     $('zInfo').innerHTML = html;
     if (!forPdf && !$('m_preview').hidden) $('m_preview').textContent = buildTxt(r, items, new Date()).replace(/^﻿/, '');
   };
-  $('dialog').querySelectorAll('input,textarea,select').forEach(el => { if (el.id !== 'pTermin') el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', update); });   // pTermin: oben, erst auswahlRechnen()
+  $('dialog').querySelectorAll('input,textarea,select').forEach(el => { if (el.id !== 'pTermin' && el.id !== 'pArt') el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', update); });   // pTermin, pArt: oben, erst auswahlRechnen()
   for (const key of META_UNBEKANNT) $('m_' + key + '_nb').onclick = () => { const an = $('m_' + key + '_nb').getAttribute('aria-pressed') !== 'true'; nbSetzen(key, an); update(); if (!an) $('m_' + key).focus(); };
   if (!forPdf){
     $('m_tplReset').onclick = () => { $('m_template').value = DEFAULT_TEMPLATE; update(); };
@@ -5139,7 +5271,8 @@ async function buildAnnex(meta, items, progress){
   items.forEach(it => it.probe.split(/[,;\/]+/).map(x => x.trim()).filter(Boolean).forEach(p => probeRows.push({ p, n: it.docNr, sec: it.secEff || '', desc: it.desc.trim() })));
   probeRows.sort((a, b) => a.p.localeCompare(b.p, 'de', { numeric: true }) || a.n - b.n);
 
-  const headL = meta.anlage ? `${meta.anlage} – Bilddokumentation` : 'Bilddokumentation';
+  const titel = meta.fotoArt === 'asbest' ? 'Bilddokumentation Asbest' : 'Bilddokumentation';   // 2.20.0
+  const headL = meta.anlage ? `${meta.anlage} – ${titel}` : titel;
   const headR = meta.proj ? `Projekt ${meta.proj}` : '';
   const dateLine = it => {
     if (!it.date) return '';
@@ -5155,7 +5288,7 @@ async function buildAnnex(meta, items, progress){
       if(first){
         y=PDF_TOP-48;
         pg.label(PDF_M,y,meta.anlage||'Anlage',8.5,PDF_CD.blue,1.4);y-=40;
-        pg.text(PDF_M,y,'Bilddokumentation','B',31,PDF_CD.ink);y-=12;
+        pg.text(PDF_M,y,titel,'B',31,PDF_CD.ink);y-=12;
         pg.rect(PDF_M,y-4,36,2.4,null,PDF_CD.accent);y-=30;
       }else{
         y=PDF_TOP-30;pg.label(PDF_M,y,'Projektinformationen – Fortsetzung',8,PDF_CD.blue,1.1);y-=30;
@@ -5317,7 +5450,7 @@ async function buildAnnex(meta, items, progress){
     pg.brand(PDF_M,PDF_H-66,31);
     pg.text(PDF_M+42,PDF_H-46,PDF_FIRMA.name,'B',10,PDF_CD.ink);
     pg.text(PDF_M+42,PDF_H-58.5,PDF_FIRMA.adresse,'R',7.6,PDF_CD.muted);
-    pg.textRight(PDF_W-PDF_M,PDF_H-46,'Bilddokumentation','B',9.5,PDF_CD.blue);
+    pg.textRight(PDF_W-PDF_M,PDF_H-46,titel,'B',9.5,PDF_CD.blue);
     const rechts=[meta.anlage,meta.proj?`Projekt ${meta.proj}`:''].filter(Boolean).join(' · ');
     if(rechts)pg.textRight(PDF_W-PDF_M,PDF_H-58.5,short(rechts,'R',7.6,230),'R',7.6,PDF_CD.muted);
     pg.line(PDF_M,PDF_H-75,PDF_W-PDF_M,PDF_H-75,0.5,PDF_CD.rule);
@@ -5335,7 +5468,7 @@ async function buildAnnex(meta, items, progress){
     decorate(pages,pi,N);
     const[a,b]=partRange(plan[pi]);
     const blob=writePdf(pages,enc,{date:now,author:meta.sv,
-      title:`Bilddokumentation${meta.anlage?' – '+meta.anlage:''}${meta.proj?' – '+meta.proj:''}${N>1?` (Teil ${pi+1} von ${N})`:''}`,subject:meta.objekt||''});
+      title:`${titel}${meta.anlage?' – '+meta.anlage:''}${meta.proj?' – '+meta.proj:''}${N>1?` (Teil ${pi+1} von ${N})`:''}`,subject:meta.objekt||''});
     return{blob,pages:pages.length,from:a,to:b,name:pdfPartName(pdfBaseName(meta),pi+1,N)};
   };
 
@@ -5378,8 +5511,11 @@ async function buildAnnex(meta, items, progress){
 async function doPdf(meta){
   // 2.7.0: die PDF nimmt die Fotos des im Dialog gewählten Termins – zeigt die Liste (warum auch immer) einen anderen, erst umschalten
   if (meta.terminWahl && meta.terminWahl !== S.ansicht && (meta.terminWahl === 'alle' || terminNach(meta.terminWahl))){ S.ansicht = meta.terminWahl; buildRows(); recompute(); }
+  if (meta.fotoArt && meta.fotoArt !== S.fotoArt){ S.fotoArt = meta.fotoArt; buildRows(); recompute(); }   // 2.20.0 ebenso
+  if (meta.fotoArt) meta.fotoArt = S.fotoArt;   // Titel und Dateiname immer passend zu den gezeigten Fotos
   const items = zipSelection(meta.onlyDesc);
   if (!items.length) return;
+  const art = S.fotoArt, andere = andereArt(art), teil = art === 'alle' ? null : { art, inhalt: artInhalt(art), andere: { art: andere, inhalt: artInhalt(andere) }, vorhanden: pdfDa };
   S.busy = true; recompute();
   showDialog(`<h3>Erstelle PDF …</h3><progress id="prog" max="1" value="0"></progress><div class="m" id="zStep"></div>`);
   try{
@@ -5396,14 +5532,17 @@ async function doPdf(meta){
       if (sz !== p.blob.size) throw new Error(`„${p.name}“ unvollständig gespeichert (${sz} statt ${p.blob.size} Bytes).`);
       S.otherNames.add(p.name.toLowerCase());
     }
-    bilddokuVermerken(res.parts.map(p => p.name), meta.anlage, meta.terminWahl);   // für BerichtKit: welche PDF, wann, mit welcher Anlagen-Nr. (2.7.0: je Termin)
+    bilddokuVermerken(res.parts.map(p => p.name), meta.anlage, meta.terminWahl, teil);   // für BerichtKit: welche PDF, wann, mit welcher Anlagen-Nr. (2.7.0: je Termin)
     closeDialog(); S.busy = false; recompute();
     S.lastPdf = res.parts;
+    const offen = teil && artStand(andere) !== 'aktuell' ? artStand(andere) : '';   // 2.20.0: gleich weiter zur anderen Doku
     const list = res.parts.map((p, k) => `<button class="pdfOpen" data-k="${k}" title="Im Browser öffnen">„${esc(p.name)}“</button> ${(p.blob.size / 1e6).toFixed(1).replace('.', ',')} MB, ${p.pages} S.`).join(' · ');
     banner(res.failed.length ? 'err' : 'ok', `✓ PDF erstellt (${res.parts.length} Datei${res.parts.length > 1 ? 'en' : ''}, je max. ${String(meta.pdf.maxMB).replace('.', ',')} MB) in „${esc(folderLabel())}“: ${list}` +
       (res.failed.length ? ` <b>· ${res.failed.length} Bild(er) nicht lesbar (Platzhalter eingefügt): ${res.failed.map(it => esc(it.name)).join(', ')}</b>` : '') +
+      (offen ? ` <button id="bAndereDoku" class="primary">${offen === 'veraltet' ? 'Auch neu erstellen' : 'Jetzt'}: ${ARTEN[andere]} →</button>` : teil ? ' Beide Bilddokumentationen sind aktuell, BerichtKit nimmt beide.' : '') +
       ` <span class="fk-nachreichen">Fotos nachreichen? Einfach in den Ordner „Fotos“ legen – FotoKit meldet sie beim Zurückkommen. Danach die Bilddokumentation neu erstellen: Alles Eingetragene bleibt, die neue PDF gilt für BerichtKit.</span>` +
       `<span class="spacer"></span>${runButtonsHtml()}`);
+    if ($('bAndereDoku')) $('bAndereDoku').onclick = () => { artSetzen(andere); $('btnPdf').click(); };
     document.querySelectorAll('.pdfOpen').forEach(b => b.onclick = () => window.open(URL.createObjectURL(S.lastPdf[+b.dataset.k].blob), '_blank'));
     wireRunButtons();
   }catch(e){
@@ -5441,7 +5580,8 @@ async function recoveryFolder(id, handle){
 /** imageExtensions ohne Markierung (2.12.0): Aus-/Einblenden ist keine geänderte Bildzuordnung und darf die Wiederaufnahme nicht sperren.
     Die Markierung selbst ist eine Eingabe wie die Beschreibung und steht einzeln in der Sicherung („mark“, Codex #104).
     „handy“ (2.18.0) ist nur der Vergleichsstand für die nächste ZIP vom Handy, ebenfalls keine Bildzuordnung. */
-const ohneMark = ie => Object.fromEntries(Object.entries(ie || {}).map(([n, v]) => { if (!v || (v.markierung === undefined && v.handy === undefined)) return [n, v]; const { markierung, handy, ...rest } = v; return [n, rest]; }).filter(([, v]) => !v || Object.keys(v).length));
+const ohneMark = ie => Object.fromEntries(Object.entries(ie || {}).map(([n, v]) => { if (!v || (v.markierung === undefined && v.handy === undefined && v.asbest === undefined)) return [n, v]; const { markierung, handy, asbest, ...rest } = v; return [n, rest]; }).filter(([, v]) => !v || Object.keys(v).length));
+const nurAsbest = ie => Object.fromEntries(Object.entries(ie || {}).filter(([, v]) => v && typeof v.asbest === 'boolean').map(([n, v]) => [n, v.asbest]));   // 2.20.0, Eingabe wie die Markierung
 const nurMark = ie => Object.fromEntries(Object.entries(ie || {}).filter(([, v]) => v && v.markierung).map(([n, v]) => [n, v.markierung]));
 function recoveryState(){
   return {
@@ -5449,7 +5589,7 @@ function recoveryState(){
     extra:Object.fromEntries(S.items.map(it => [it.name, extraVon(it)]).filter(([, e]) => e)),
     discard:S.items.filter(it => it.discard).map(it => it.name), rot:clone(ROT),
     order:S.items.map(it => it.name), settings:pickNaming(cfg), meta:clone(P.data?.meta || {}),
-    identities:clone({orig:P.data?.orig || {},hash:P.data?.hash || {},imageExtensions:ohneMark(P.data?.imageExtensions)}), mark:clone(nurMark(P.data?.imageExtensions)),
+    identities:clone({orig:P.data?.orig || {},hash:P.data?.hash || {},imageExtensions:ohneMark(P.data?.imageExtensions)}), mark:clone(nurMark(P.data?.imageExtensions)), asbest:nurAsbest(P.data?.imageExtensions),
     dialog:Object.fromEntries([...document.querySelectorAll('#dialog input[id^="m_"], #dialog textarea[id^="m_"]')].filter(el => !el.readOnly).map(el => [el.id, el.value]))
   };
 }
@@ -5532,7 +5672,7 @@ function openRecovery(){
         if (JSON.stringify(S.proj ? await readPJ(S.proj.pjDir || S.proj.dir) : null) !== record.shared) throw Error('Konflikt: Gemeinsame Projektdaten wurden geändert. Keine Übernahme.');
         if (session !== P.session || dir !== S.dir) throw Error('Projekt wurde gewechselt.');
         const state = record.state, object = v => v !== null && typeof v === 'object' && !Array.isArray(v);
-        if (!object(state.drafts) || Object.values(state.drafts).some(v => typeof v !== 'string') || !object(state.extra) || Object.values(state.extra).some(v => !object(v) || typeof v.sec !== 'string' || typeof v.probe !== 'string' || (v.lk !== undefined && !lkGueltig(v.lk))) || !object(state.rot) || Object.values(state.rot).some(v => ![0,90,180,270].includes(v)) || !object(state.settings) || !object(state.meta) || !object(state.dialog) || Object.values(state.dialog).some(v => typeof v !== 'string') || !Array.isArray(state.discard) || state.discard.some(v => typeof v !== 'string') || (state.mark !== undefined && (!object(state.mark) || Object.values(state.mark).some(v => !object(v) || !Array.isArray(v.formen))))) throw Error('Beschädigte Sitzungseingaben. Keine Übernahme.');
+        if (!object(state.drafts) || Object.values(state.drafts).some(v => typeof v !== 'string') || !object(state.extra) || Object.values(state.extra).some(v => !object(v) || typeof v.sec !== 'string' || typeof v.probe !== 'string' || (v.lk !== undefined && !lkGueltig(v.lk))) || !object(state.rot) || Object.values(state.rot).some(v => ![0,90,180,270].includes(v)) || !object(state.settings) || !object(state.meta) || !object(state.dialog) || Object.values(state.dialog).some(v => typeof v !== 'string') || !Array.isArray(state.discard) || state.discard.some(v => typeof v !== 'string') || (state.mark !== undefined && (!object(state.mark) || Object.values(state.mark).some(v => !object(v) || !Array.isArray(v.formen)))) || (state.asbest !== undefined && (!object(state.asbest) || Object.values(state.asbest).some(v => typeof v !== 'boolean')))) throw Error('Beschädigte Sitzungseingaben. Keine Übernahme.');
         if (!Array.isArray(state.order) || state.order.length !== S.items.length || new Set(state.order).size !== S.items.length || S.items.some(it => !state.order.includes(it.name))) throw Error('Bildbestand stimmt nicht überein.');
         if (!same(state.identities, {orig:P.data.orig || {},hash:P.data.hash || {},imageExtensions:ohneMark(P.data.imageExtensions)})) throw Error('Bildzuordnungen wurden geändert. Vollständige N2-Fassungen prüfen; keine Übernahme.');
         // Only editable fields are replayed; raw project JSON and original images are never replaced.
@@ -5546,6 +5686,14 @@ function openRecovery(){
             if (m) ie[it.name] = { ...rest, markierung: { ...m, formen: markSauber(m.formen) } };
             else if (Object.keys(rest).length) ie[it.name] = rest;
             else delete ie[it.name];
+          }
+          projSet('imageExtensions', ie);
+        }
+        if (state.asbest){   // fehlt in Sicherungen vor 2.20.0
+          const ie = projGet('imageExtensions', {});
+          for (const it of S.items){
+            const { asbest, ...rest } = ie[it.name] || {}; if (Object.hasOwn(state.asbest, it.name)) rest.asbest = state.asbest[it.name];
+            if (Object.keys(rest).length) ie[it.name] = rest; else delete ie[it.name];
           }
           projSet('imageExtensions', ie);
         }
@@ -5855,7 +6003,7 @@ async function lkWahl(dir, nr){
 function lkZeileZeigen(text){ const el = $('lkZeile'); if (!el) return; el.textContent = text || ''; el.hidden = !text; }
 async function loadBohrkernZuordnung(){
   const hatteHinweise = LK.storniert.size > 0 || !!LK.datei;   // Storno-, „nicht in LabelKit“- und Nummern-Hinweise des vorigen Projekts
-  BK.map = new Map(); BK.datei = ''; LK.proben = new Map(); LK.storniert = new Set(); LK.datei = ''; LK.nummern = new Set(); LK.fest = false; LK.aktiv = new Set(); LK.rueckstell = new Set(); LK.datum = new Map(); LK.ak = new Map(); LK.asbestA = false;
+  BK.map = new Map(); BK.datei = ''; LK.proben = new Map(); LK.storniert = new Set(); LK.datei = ''; LK.nummern = new Set(); LK.fest = false; LK.aktiv = new Set(); LK.rueckstell = new Set(); LK.datum = new Map(); LK.ak = new Map(); LK.asbestA = false; LK.asbest = new Set();
   // Ohne Projekt (direkt geöffneter Fotoordner): Hinweise aus dem vorigen Projekt gleich wegnehmen
   const proj = S.proj; if (!proj){ if (hatteHinweise) recompute(); return; }
   try{ await lkLesen(proj); } finally { if (S.proj === proj) recompute(); }   // Storno-Hinweise in den Zeilen auffrischen
@@ -5883,7 +6031,7 @@ async function lkLesen(proj){
     BK.map = bohrkernNummern(daten); BK.datei = w.datei.name;
     LK.storniert = new Set(); LK.proben = labelkitProben(daten, LK.storniert); LK.datei = w.datei.name;
     lkMerkenImSpeicher();   // E2
-  }catch(e){ if (S.proj === proj){ BK.map = new Map(); BK.datei = ''; LK.proben = new Map(); LK.storniert = new Set(); LK.datei = ''; LK.nummern = new Set(); LK.fest = false; LK.aktiv = new Set(); LK.rueckstell = new Set(); LK.datum = new Map(); LK.ak = new Map(); LK.asbestA = false; } }
+  }catch(e){ if (S.proj === proj){ BK.map = new Map(); BK.datei = ''; LK.proben = new Map(); LK.storniert = new Set(); LK.datei = ''; LK.nummern = new Set(); LK.fest = false; LK.aktiv = new Set(); LK.rueckstell = new Set(); LK.datum = new Map(); LK.ak = new Map(); LK.asbestA = false; LK.asbest = new Set(); } }
   finally{ if (S.proj === proj) lkZeileZeigen(zeile); }
 }
 /* ---------- Beschreibung schneller: Vorschläge ----------
@@ -5897,9 +6045,9 @@ async function lkLesen(proj){
       gezählt – ihre Nummer bleibt aber vergeben (zählt bei der fortlaufenden Nummerierung mit). Ist ein Foto noch so einer
       Probe zugeordnet (oder wird die Nummer von Hand eingetippt), zeigt die Zeile einen Hinweis; FotoKit ändert, benennt
       und verschiebt dabei nichts. Storno aufgehoben → die Probe wird beim nächsten Lesen der LabelKit-Datei wieder angeboten. */
-const LK = { proben: new Map(), storniert: new Set(), datei: '', nummern: new Set(), fest: false, aktiv: new Set(), rueckstell: new Set(), datum: new Map(), ak: new Map(), asbestA: false };   // asbestA: 2.10.0 eigene Asbest-Nummern A1, A2 … (LabelKit 5.12.0, asbestNummern "A")   // ak: 2.9.0 „Kennung|Einheit“ → Asbestproben aus AsbestKit   // datum: 2.7.2 (F8) P-Nummer → Probenahmedatum
+const LK = { proben: new Map(), storniert: new Set(), datei: '', nummern: new Set(), fest: false, aktiv: new Set(), rueckstell: new Set(), datum: new Map(), ak: new Map(), asbestA: false, asbest: new Set() };   // asbest: 2.20.0 alle Asbestproben (P- oder A-Nummer, auch stornierte)   // asbestA: 2.10.0 eigene Asbest-Nummern A1, A2 … (LabelKit 5.12.0, asbestNummern "A")   // ak: 2.9.0 „Kennung|Einheit“ → Asbestproben aus AsbestKit   // datum: 2.7.2 (F8) P-Nummer → Probenahmedatum
 function labelkitProben(daten, storniert){
-  const out = new Map(), aktiv = new Set(); LK.nummern = new Set(); LK.fest = false; LK.rueckstell = new Set(); LK.datum = new Map(); LK.ak = new Map(); LK.asbestA = false; if (!daten || typeof daten !== 'object') return out;
+  const out = new Map(), aktiv = new Set(); LK.nummern = new Set(); LK.fest = false; LK.rueckstell = new Set(); LK.datum = new Map(); LK.ak = new Map(); LK.asbestA = false; LK.asbest = new Set(); if (!daten || typeof daten !== 'object') return out;
   const t = v => String(v == null ? '' : v).replace(/\s+/g, ' ').trim();
   let nr = Number.isSafeInteger(+daten.probenStartNr) && +daten.probenStartNr > 0 ? +daten.probenStartNr : 1, aNr = 1;
   LK.asbestA = daten.asbestNummern === 'A';   // 2.10.0: Asbest im eigenen Kreis A1, A2 … (zählt den P-Kreis nicht weiter)
@@ -5908,6 +6056,7 @@ function labelkitProben(daten, storniert){
       const kA = LK.asbestA && liste === 'asbestProben', v = kA ? 'A' : 'P';
       if (!p || typeof p !== 'object'){ if (kA) aNr++; else nr++; continue; }
       const n = Number.isSafeInteger(+p._nr) && +p._nr > 0 ? +p._nr : (kA ? aNr : nr); if (kA) aNr = n + 1; else nr = n + 1;
+      if (liste === 'asbestProben') LK.asbest.add(v + n);
       LK.nummern.add(v + n); if (p.nrFest || p.storniert) LK.fest = true;   // Audit 2026-11 A4: vergebene Nummern, Nummern schon fest?
       if (p.storniert){ if (storniert) storniert.add(v + n); continue; }   // Nummer bleibt vergeben, Probe wird nicht angeboten
       aktiv.add(v + n);
@@ -6019,6 +6168,13 @@ function ohneFotoProben(){
    FotoKit schlägt daraus Beschreibung (Raum, Bauteil – ohne „(Mischprobe 1/3)“) und Probe-Nr. (alle nicht stornierten Mischproben der Einheit) vor.
    Übernommen wird nur mit Klick und nur in leere Felder – wie überall in FotoKit ändert nichts eine Zuordnung von selbst. */
 const AK_FOTO = /_AsbestKit_([a-z0-9]{5})_E(\d+)_Foto_\d+(?:_\d+)?\.[a-z0-9]+$/i;   // „_2“: beim Einlesen gab es den Namen schon (handyPlan, Codex #105)
+/** 2.20.0: erkennt Asbest-Fotos – Name aus AsbestKit (auch der vor dem Umbenennen), Ordner „Asbest …“ oder eine Asbestprobe. Ohne LabelKit-Datei
+    gilt jede A-Nummer als Asbestprobe; kennt LabelKit keine A-Nummern, ist „A1“ ein Bohrkern. Von Hand abweichend: asbestHand. */
+function asbestAuto(it){
+  if (AK_FOTO.test(String(it.name || '').normalize('NFC')) || AK_FOTO.test(String(it.orig || '').normalize('NFC')) || /asbest/i.test(it.ordner || '')) return true;
+  if (!String(it.probe || '').trim()) return false;
+  return fotoProben(it.probe, BK.map).some(p => LK.asbest.has(p) || (!LK.datei && /^A\d+$/.test(p)));
+}
 const akVorschlag = it => it && !it.discard ? akVonName(it.name) : null;
 function akVonName(name){
   if (!LK.datei || !LK.ak || !LK.ak.size) return null;
@@ -6295,6 +6451,7 @@ async function handyEinlesen(plan){
     finally{ S.busy = false; }
     // neu einlesen wie „Fotos neu einlesen“ – auch nach einem Fehler, damit die schon geschriebenen Fotos in der Liste stehen
     const note = await loadProject(S.data || S.dir);
+    S.fotoArt = 'alle';   // 2.20.0: neue Fotos nie hinter der Auswahl „Normale Fotos | Asbest-Fotos“ verstecken
     await loadPJ(); await loadItems(); await recoveryOpened();
     const lk = loadBohrkernZuordnung(); if (plan.quelle === 'asbestkit') await lk;   // 2.13.0: Probe-Nr. aus der eben gelesenen LabelKit-Datei, nie aus einem älteren Stand
     hinweis = note || '';
@@ -6968,6 +7125,7 @@ const HELP_HTML = `
   <li><b>Fotos aus AsbestKit:</b> In AsbestKit „Vor Ort“ mit „Sichern (ZIP)“ speichern und die ZIP am PC genauso über <b>„Fotos vom Handy einlesen …“</b> wählen. Die Fotos kommen in denselben Ordner <code>Fotos/Handy TT.MM.JJJJ</code> wie die Fotos aus „FotoKit Vor Ort“; Raum und Bauteil werden zur Beschreibung. Hat LabelKit die Probenahme schon übernommen, steht auch die Probe-Nr. dabei – sonst bietet FotoKit sie später über den Fotos an.</li>
   <li><b>Markierung vom Handy:</b> Wurde in der Handy-App eine Stelle markiert (roter Kreis, Pfeil oder Oval), steht die Markierung auch in FotoKit auf dem Foto und kommt mit in die Bilddokumentation. Soll sie nicht hinein: Foto anklicken und in der Fotokarte (oder im Vollbild) <b>„Markierung“</b> ausschalten – jederzeit wieder einschaltbar. Die Fotodatei selbst bleibt unverändert.</li>
   <li><b>Mehrere Ortstermine:</b> Ist in der Projektzentrale ein weiterer Ortstermin eingetragen, fragt FotoKit je Ordner einmal, zu welchem Termin er gehört – mit einem Vorschlag aus dem Datum im Ordnernamen (sonst dem Aufnahmedatum): „Ja“ oder „anderer …“. Liegt ein Termin höchstens ${TERMIN_NAH_TAGE} Tage vor oder nach diesem Datum, fragt FotoKit zuerst, ob die Fotos zu ihm gehören („Ja, Termin 2“); erst „Neuen Termin … anlegen“ legt einen neuen an. Passt das Datum zu gar keinem Termin, legt „Anlegen“ ihn in den Projektdaten an. Bis dahin sind die Fotos gelb gestrichelt. Gehört ein Foto zu einem anderen Termin als seine Probe, steht ein kleiner Hinweis auf der Kachel. Über den Fotos „Termin 1 · Termin 2 · Alle“ – die Bilddokumentation entsteht für den gewählten Termin (oder alle) und trägt dessen Datum.</li>
+  <li><b>Normale Fotos und Asbest-Fotos getrennt:</b> Sind Asbest-Fotos dabei, steht über den Kacheln „Alle | Normale Fotos | Asbest-Fotos“. FotoKit erkennt sie an der Asbestprobe (z. B. „A1“), an Fotos aus AsbestKit und an Ordnern mit „Asbest“ im Namen. Andere Fotos: anklicken und in der Fotokarte <b>„Asbest-Foto“</b> anhaken (<kbd>Alt+A</kbd>), oder den Haken „Asbest-Fotos“ in der Zeile über einem Ordner setzen. Beim Erstellen der Bilddokumentation unter „Welche Fotos?“ erst „Nur normale Fotos“, danach „Nur Asbest-Fotos“ wählen – das ergibt zwei PDFs mit eigenen Bildnummern, die zweite endet auf <code>_Asbest</code>. Der Dialog sagt, welche fehlt oder veraltet ist. BerichtKit nimmt beide.</li>
   <li><b>Welche Fotos gehören in die Doku?</b> Jede Kachel hat oben links den Haken „in der Doku“. Ohne Haken ist das Foto <b>Weg</b> (abgeblendet, bleibt an seinem Platz, bekommt keine Bildnummer) – dasselbe wie der Knopf „Weg“ in der Fotokarte. Sollen nur wenige Fotos in die Doku: über den Kacheln „Keine“, dann die gewünschten anhaken. „Alle“, „Keine“ und „Umkehren“ lassen sich rückgängig machen. Nichts wird gelöscht.</li>
   <li><b>Foto groß ansehen:</b> Knopf <b>⛶</b> unten rechts auf der Kachel (oder Doppelklick, Taste <kbd>V</kbd>) öffnet das Foto im <b>Vollbild</b> in voller Auflösung. Mit ‹ › oder den Pfeiltasten durch die Fotos blättern; ein Klick ins Foto oder das Mausrad zoomt hinein, Ziehen verschiebt den Ausschnitt, „Einpassen“ zeigt wieder das ganze Foto. „Drehen“ und „in der Doku“ unten wirken wie in der Fotokarte. <kbd>Esc</kbd> schließt. Über den Fotos stellt <b>„Kacheln: Klein · Mittel · Groß“</b> die Größe der Kacheln ein (merkt sich der Browser).</li>
   <li><b>Beschreiben:</b> Foto anklicken – rechts erscheint die Fotokarte. „Was ist zu sehen?“ eintippen, <kbd>Enter</kbd> springt zum nächsten Foto. Darunter „Gehört zu Probe“ (z. B. „P1“, mehrere mit Komma; die Liste schlägt die Proben aus LabelKit vor) und „Raum / Abschnitt“ (z. B. „Küche“ – gilt für die folgenden Fotos mit und wird im PDF eine Zwischenüberschrift; im Raster steht je Abschnitt eine Trennzeile). Gelb umrandete Kacheln haben noch keine Beschreibung – unten „n Fotos ohne Beschreibung“ springt zum nächsten. In LabelKit stornierte Proben bietet FotoKit nicht an; ist ein Foto noch so einer Probe zugeordnet, steht ein Hinweis auf der Kachel und in der Karte, und vor PDF und ZIP fragt FotoKit nach – ordne es dann einer anderen Probe zu oder lege es mit „Weg“ beiseite.</li>
@@ -6993,6 +7151,7 @@ const HELP_HTML = `
   <tr><td><kbd>P7</kbd> + <kbd>Enter</kbd></td><td>Beschreibung aus LabelKit (Raum, Beaufschlagung, Oberflächenart) – „P7“ kommt ins Feld „Gehört zu Probe“</td></tr>
   <tr><td><kbd>Strg+D</kbd></td><td>Angabe vom vorigen Foto übernehmen: Beschreibung, Abschnitt oder Probe – je nach Feld</td></tr>
   <tr><td><kbd>Alt+X</kbd></td><td>Weg / zurückholen</td></tr>
+  <tr><td><kbd>Alt+A</kbd></td><td>Asbest-Foto an / aus</td></tr>
   <tr><td><kbd>Alt+←</kbd> / <kbd>Alt+→</kbd></td><td>Foto eine Stelle früher / später</td></tr>
   <tr><td><kbd>Alt+R</kbd> / <kbd>Alt+Shift+R</kbd></td><td>rechts / links drehen</td></tr>
   <tr><td><kbd>V</kbd>, ⛶ auf der Kachel, Doppelklick oder Klick auf das Foto in der Fotokarte</td><td>Vollbild: <kbd>←</kbd> <kbd>→</kbd> blättern, Klick ins Foto / Mausrad / <kbd>+</kbd> <kbd>−</kbd> zoomen, Ziehen verschiebt, <kbd>0</kbd> einpassen, <kbd>1</kbd> 100 %, <kbd>R</kbd> drehen, <kbd>Esc</kbd> schließt</td></tr>
@@ -7134,6 +7293,7 @@ function ordnerNeuEinlesen(neu){
     S.lastRun = null; hideBanner();
     const note = await loadProject(S.data || S.dir);      // picks up changes a coworker saved meanwhile
     await loadPJ();
+    if (Array.isArray(neu) && neu.length) S.fotoArt = 'alle';   // 2.20.0: neue Fotos zeigen
     await loadItems();
     await recoveryOpened(); // N3 recovery hook
     loadBohrkernZuordnung();   // LabelKit-Datei neu lesen (Storno gesetzt/aufgehoben) – im Hintergrund wie beim Öffnen
