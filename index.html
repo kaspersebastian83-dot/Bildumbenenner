@@ -277,8 +277,10 @@ label.pflicht-offen>input,label.pflicht-offen>select,label.pflicht-offen>textare
 .example{font-family:var(--mono);font-size:12px;color:var(--accent);background:var(--focus);border:1px solid var(--line);padding:3px 9px;border-radius:6px}
 .more-dot{display:inline-block;margin-left:6px;min-width:15px;padding:0 4px;border-radius:8px;background:var(--err);color:#fff;font:700 10px/15px var(--sans);text-align:center}
 .more-dot[hidden]{display:none}
-.savestate{font-size:11.5px;color:var(--muted);min-width:0;flex:0 1 auto;max-width:38ch;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.savestate[role=alert]{color:var(--err);font-weight:600;white-space:normal;max-width:70ch}
+/* 2.23.0: feste Ausgangsbreite statt Textbreite – sonst entschied der Speicherstand (kurzer oder langer Text), ob die Fußzeile in eine
+   zweite Zeile umbricht, und sie sprang bei jedem Speichern. Den freien Platz bekommt die Meldung zuerst (bis 38ch). Fehler wie bisher. */
+.savestate{font-size:11.5px;color:var(--muted);min-width:0;flex:1000 1 14ch;max-width:38ch;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.savestate[role=alert]{color:var(--err);font-weight:600;white-space:normal;max-width:70ch;flex:0 1 auto}
 .sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .imgopts{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px}
 .imgopts select{padding:3px 6px}
@@ -712,7 +714,7 @@ body{font-family:var(--sp-font);background:var(--sp-bg);color:var(--sp-text)}
 const APP_NAME = 'FotoKit';   // display name (technical names – web address, _Bildumbenenner.json, storage keys – stay „Bildumbenenner“)
 const APP_VERSION = '2.23.0';
 // Generated from this HTML's bytes with the build value normalized; no project format change.
-const APP_BUILD = 'sha256:2bb6dafad4d3bb740dded59631691729aed8112177c2192e65915e0c748acbdf';
+const APP_BUILD = 'sha256:fc2844075575a8ffcf1dbdb225c0a393d3f5cab9f9b31016d8fbb1806fb5a44d';
 const APP_DATE = '2026-12-29';
 const CHANGELOG = [
   ['2.23.0', '29.12.2026', 'Kürzere Bilddokumentation (Wunsch Dr. S): Unten neben „Bilddokumentation erstellen“ steht jetzt, wie viele Bildseiten die Auswahl ergibt („112 in der Doku auf 56 Bildseiten“); die Kopfzeile je Ordner nennt, wie viele seiner Fotos in der Doku sind. Neuer Knopf „Nur das Wesentliche“ über den Fotos: Er lässt Übersichtsfotos (Beschreibung nennt „Übersicht“ oder „Gesamtansicht“), Fotos mit Probe und Fotos mit Markierung vom Handy in der Doku und setzt alle anderen auf „Weg“. Danach das Besondere wieder anhaken. Das ist ein Vorschlag: „Rückgängig“ stellt den Stand davor wieder her, gelöscht wird nichts, Asbest-Fotos bleiben, wie sie sind. Erkennt FotoKit bei keinem Foto einen Grund, ändert der Knopf nichts. Im Vollbild schaltet die Leertaste „in der Doku“ / Weg – so geht man viele Fotos schnell durch: Pfeiltaste, Leertaste, Pfeiltaste. Der Satz „Haken = kommt in die Bilddokumentation“ über den Fotos entfällt (steht am Haken jeder Kachel). Behoben: Im Vollbild stand der Haken „Markierung“ bei jedem Foto, auch ohne Markierung. An Projektdatei und PDF ändert sich nichts.'],

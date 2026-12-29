@@ -100,6 +100,21 @@ const SHOTS = process.env.SHOTS;
   // ---------- A: Bildseiten unten neben der Hauptaktion, Zahl je Ordner ----------
   assert.match(await stats(), /10 in der Doku auf 5 Bildseiten/);
   assert.deepEqual(await ordner(), ['direkt in „Fotos“ · 8 Fotos', 'Bilder Kollege · 2 Fotos'], 'alle in der Doku: Kopfzeile wie bisher');
+  // Die Fußzeile springt nicht, wenn nur der Speicherstand wechselt (kurzer ↔ langer Text) – mit dem längeren Text „auf … Bildseiten“
+  // brach sie sonst je nach Speicherstand in eine zweite Zeile um, und ein Klick auf „Mehr …“ traf den Knopf nicht mehr.
+  // Jede Fensterbreite, weil die Schrift auf jedem Rechner anders läuft (Segoe UI, DejaVu Sans …).
+  const springt = [];
+  for (let w = 900; w <= 1500; w += 20){
+    await page.setViewportSize({ width: w, height: 900 });
+    if (await page.evaluate(() => {
+      const s = document.getElementById('recoveryStatus'), alt = s.textContent, hoch = () => document.getElementById('foot').getBoundingClientRect().height;
+      s.textContent = 'Projekt gespeichert'; const kurz = hoch();
+      s.textContent = 'Eingaben gesichert – Speichern ins Projekt läuft noch …'; const lang = hoch();
+      s.textContent = alt; return kurz !== lang;
+    })) springt.push(w);
+  }
+  assert.deepEqual(springt, [], 'Fußzeile gleich hoch, egal was der Speicherstand meldet');
+  await page.setViewportSize({ width: 1300, height: 900 });
   await ui.inDoku(page, 3, false);
   assert.match(await stats(), /9 in der Doku auf 5 Bildseiten · 1 weg/, '9 Bilder brauchen noch 5 Seiten');
   await ui.inDoku(page, 9, false);
