@@ -712,11 +712,12 @@ body{font-family:var(--sp-font);background:var(--sp-bg);color:var(--sp-text)}
 
 /* ---------- version ---------- */
 const APP_NAME = 'FotoKit';   // display name (technical names – web address, _Bildumbenenner.json, storage keys – stay „Bildumbenenner“)
-const APP_VERSION = '2.23.0';
+const APP_VERSION = '2.23.1';
 // Generated from this HTML's bytes with the build value normalized; no project format change.
-const APP_BUILD = 'sha256:fc2844075575a8ffcf1dbdb225c0a393d3f5cab9f9b31016d8fbb1806fb5a44d';
+const APP_BUILD = 'sha256:83d55edbb88b3b62728d0e7f95dbdc67b730108276b56ede5d1ee9b3de2aaaa4';
 const APP_DATE = '2026-12-29';
 const CHANGELOG = [
+  ['2.23.1', '29.12.2026', 'Fehlersuche in FotoKit. Behoben: Nach „Keine“, „Nur das Wesentliche“ oder „Weg“ verloren Fotos, die ihren Abschnitt nur geerbt hatten, diesen Abschnitt; wieder angehakt standen sie „ohne Abschnitt“ ganz vorn, auch nach „Rückgängig“. Jetzt behält jedes Foto seinen Abschnitt und seinen Platz. „Sortierung › Nach Abschnitt“ trägt Fotos ohne Abschnitt aus einem anderen Ordner nicht mehr in den letzten Abschnitt davor ein und zählt „ohne Abschnitt“ nicht mehr mit; „Rückgängig“ danach lässt Abschnitte stehen, die inzwischen neu eingetragen wurden. Fotos einer Kamera ohne gestellte Uhr bekamen das Datum 30.11.1899; jetzt gilt das Datum im Dateinamen, sonst das der Datei. In der Ergebnistabelle ohne Bewertung stand die Erklärung zu „BG“ zweimal. Bricht das Speichern der Bilddokumentation oder das Einlesen vom Handy ab (Laufwerk voll oder getrennt), bleibt keine leere Datei mehr zurück. An der Projektdatei ändert sich nichts.'],
   ['2.23.0', '29.12.2026', 'Kürzere Bilddokumentation (Wunsch Dr. S): Unten neben „Bilddokumentation erstellen“ steht jetzt, wie viele Bildseiten die Auswahl ergibt („112 in der Doku auf 56 Bildseiten“); die Kopfzeile je Ordner nennt, wie viele seiner Fotos in der Doku sind. Neuer Knopf „Nur das Wesentliche“ über den Fotos: Er lässt Übersichtsfotos (Beschreibung nennt „Übersicht“ oder „Gesamtansicht“), Fotos mit Probe und Fotos mit Markierung vom Handy in der Doku und setzt alle anderen auf „Weg“. Danach das Besondere wieder anhaken. Das ist ein Vorschlag: „Rückgängig“ stellt den Stand davor wieder her, gelöscht wird nichts, Asbest-Fotos bleiben, wie sie sind. Erkennt FotoKit bei keinem Foto einen Grund, ändert der Knopf nichts. Im Vollbild schaltet die Leertaste „in der Doku“ / Weg – so geht man viele Fotos schnell durch: Pfeiltaste, Leertaste, Pfeiltaste. Der Satz „Haken = kommt in die Bilddokumentation“ über den Fotos entfällt (steht am Haken jeder Kachel). Behoben: Im Vollbild stand der Haken „Markierung“ bei jedem Foto, auch ohne Markierung. An Projektdatei und PDF ändert sich nichts.'],
   ['2.22.0', '29.12.2026', 'Abschnitte links und mehrere Fotos auf einmal (Rückmeldung VD): „Abschnitte“ über den Fotos zeigt links eine Leiste. Dort Abschnitte wie „1. OG, Wohnung links“ vorab anlegen, dann Fotos hineinziehen. Mehrere Fotos auswählen mit Strg + Klick, Umschalt + Klick (von … bis) oder dem Kreis unten links auf der Kachel; gezogen werden alle zusammen, ohne Ziehen geht es über „In Abschnitt …“. Abschnitte lassen sich in der Leiste umbenennen, leere entfernen, das Verschieben rückgängig machen. Die Fotodateien bleiben im Ordner, wo sie sind; in der Bilddokumentation steht je Abschnitt wie bisher eine Zwischenüberschrift. Behoben: Wurde das erste Foto eines Abschnitts weggezogen, verschoben oder auf „Weg“ gestellt, rutschten die übrigen Fotos ohne Hinweis in den Abschnitt davor. Sie bleiben jetzt, wo sie waren, auch beim Sortieren.'],
   ['2.21.0', '29.12.2026', '„Anlagenname“ statt „Anlagen-Nr.“: Der Bericht nennt im Anlagenverzeichnis nur noch den Dateinamen, darum steht auf der Bilddokumentation jetzt auch der Name statt „Anlage 2“ – auf dem Deckblatt und oben auf jeder Seite. Das Feld ist mit dem Dateinamen vorausgefüllt (z. B. „Bilddokumentation_26.0123_2026-12-29“, bei Asbest-Fotos mit „_Asbest“) und keine Pflichtangabe mehr. Wer es ändert, ändert Dateiname und Aufdruck zusammen, nur für diese eine PDF. Der Name muss mit „Bilddokumentation“ anfangen, sonst fände BerichtKit die PDF nicht; FotoKit sagt es dann. Schon erstellte PDFs bleiben gültig, eine früher eingetragene Nummer wird nicht mehr verwendet. Die Anweisung in der ZIP für die KI nennt ebenfalls den neuen Namen.'],
@@ -1875,7 +1876,7 @@ function parseTiff(v, t){
   }
   if (!dt && ifd0[0x0132]) dt = str(ifd0[0x0132]);
   const m = dt && dt.match(/(\d{4}):(\d{2}):(\d{2}) (\d{2}):(\d{2}):(\d{2})/);
-  return m ? new Date(+m[1], m[2]-1, +m[3], +m[4], +m[5], +m[6]) : null;
+  return m && +m[1] && +m[2] && +m[3] ? new Date(+m[1], m[2]-1, +m[3], +m[4], +m[5], +m[6]) : null;   // „0000:00:00 …“ (Uhr der Kamera nie gestellt) ist kein Datum
 }
 function dateFromName(n){
   const m = n.match(/(20\d{2})[-_]?(\d{2})[-_]?(\d{2})/);
@@ -3168,23 +3169,23 @@ function applySort(items = S.items){
 }
 /* group by section in the order the sections first appear (= the walk through the site); within a section the
    order stays. Images that only inherited their section get it written in, so they keep it after the move.
-   Discarded images are left alone. Image numbers follow automatically (recompute). Returns the undo data. */
+   Discarded images keep their place. Image numbers follow automatically (recompute). Returns the undo data. */
 function groupBySection(){
   const undo = { order: S.items.map(it => it.name), sec: new Map(S.items.map(it => [it.name, it.sec])) };
   const act = S.view.filter(it => !it.discard), gone = S.view.filter(it => it.discard);
-  const first = new Map(); let cur = '', filled = 0;
+  const first = new Map(); let filled = 0;
   const grp = new Map();
   for (const it of act){
-    if (it.sec.trim()) cur = it.sec.trim();
-    else if (S.fotoArt === 'alle' ? cur : cur = it.secEff){ it.sec = cur; filled++; }   // nur normale/nur Asbest-Fotos gezeigt: geerbt wird auch von ausgeblendeten (recompute)
-    const k = cur.toLocaleLowerCase('de');
-    if (!first.has(k)) first.set(k, first.size);
-    grp.set(it, first.get(k));
+    // geerbt wird wie in recompute: nur im selben Ordner, auch von gerade ausgeblendeten Fotos. Ohne Abschnitt: vorn, sonst erbte das Foto den davor
+    if (!it.sec.trim() && it.secEff){ it.sec = it.secEff; filled++; }
+    const k = it.sec.trim().toLocaleLowerCase('de');
+    if (k && !first.has(k)) first.set(k, first.size);
+    grp.set(it, k ? first.get(k) : -1);
   }
+  for (const it of gone) if (!it.sec.trim()) it.sec = it.secDort;   // 2.23.1: wieder angehakt gehört es noch in seinen Abschnitt
   act.sort((a, b) => grp.get(a) - grp.get(b));          // stable: order within a section is kept
   // Weg-Fotos bleiben an ihren Plätzen (2.0) – nur die Fotos in der Doku werden in die freien Plätze sortiert
   let k = 0; ansichtEinsetzen(S.view.map(it => it.discard ? it : act[k++]));
-  void gone;
   return { undo, sections: first.size, filled };
 }
 /* 2.4.0: nach Probe – einmalig wie „nach Abschnitt“: Fotos nach ihrer (ersten) Probe, P2 vor P10 (Bohrkern-IDs über die
@@ -3208,7 +3209,7 @@ function undoProbe(undo){
   banner('ok', '↺ Sortierung nach Probe rückgängig gemacht.');
 }
 function undoGroup(undo){
-  for (const it of S.items) if (undo.sec.has(it.name)) it.sec = undo.sec.get(it.name);
+  for (const it of S.items) if (undo.sec.has(it.name) && it.sec === undo.nach.get(it.name)) it.sec = undo.sec.get(it.name);   // danach Eingetragenes bleibt
   const pos = new Map(undo.order.map((n, i) => [n, i]));
   S.items.sort((a, b) => (pos.has(a.name) ? pos.get(a.name) : Infinity) - (pos.has(b.name) ? pos.get(b.name) : Infinity));
   saveExtra(); buildRows(); recompute(); saveOrder(); if (S.items.length) setFocus(0, false);
@@ -3382,16 +3383,18 @@ function updatePickBar(){
 }
 function sammel(fn, was, zusatz = ''){
   if (S.busy) return 0;
-  const vorher = S.view.map(it => [it, it.discard]);
+  const vorher = S.view.map(it => [it, it.discard]), sec = new Map(S.items.map(it => [it, it.sec]));
   let n = 0;
   abschnitteHalten(() => { for (const it of S.view){ const w = !!fn(it); if (it.discard !== w){ it.discard = w; zeigeWeg(it); n++; } } if (n){ saveDiscards(); recompute(); } });
   if (!n) return 0;
   updatePickBar();
-  const drin = S.view.filter(x => !x.discard).length;
+  const drin = S.view.filter(x => !x.discard).length, nach = new Map(S.items.map(it => [it, it.sec]));
   banner('ok', `${was}: In der Doku jetzt ${drin} von ${S.view.length} Fotos. ${zusatz}Nichts wird gelöscht. <span class="spacer"></span><button id="bPickUndo">Rückgängig</button>`);
   $('bPickUndo').onclick = () => {
-    abschnitteHalten(() => { for (const [it, d] of vorher) if (S.items.includes(it) && it.discard !== d){ it.discard = d; zeigeWeg(it); } saveDiscards(); recompute(); });
-    updatePickBar(); hideBanner();
+    abschnitteHalten(() => { for (const [it, d] of vorher) if (S.items.includes(it) && it.discard !== d){ it.discard = d; zeigeWeg(it); }
+      for (const it of S.items) if (sec.has(it) && it.sec === nach.get(it)) it.sec = sec.get(it);   // nur das hier fest Eingetragene
+      saveDiscards(); recompute(); });
+    saveExtra(); updatePickBar(); hideBanner();
   };
   return n;
 }
@@ -3485,7 +3488,7 @@ function dropOn(target, after){
     S.items = S.items.filter(x => !alle.includes(x));
     S.items.splice(S.items.indexOf(target) + (after ? 1 : 0), 0, ...alle);
     vonHandSortiert();
-  }, new Map(alle.filter(x => !x.discard).map(x => [x, abschnittBei(target, x)]).filter(([, a]) => a !== null)));
+  }, new Map(alle.filter(x => !x.discard).map(x => [x, abschnittBei(target, x)]).filter(([, a]) => a !== null)), null, alle);
   wahlLeeren();
   setFocus(S.view.indexOf(it), false);
   abVerschobenMelden(alle, undo);
@@ -3525,7 +3528,7 @@ function move(it, dir){
     S.items.splice(S.items.indexOf(it), 1);
     S.items.splice(S.items.indexOf(v[j]) + (dir > 0 ? 1 : 0), 0, it);
     vonHandSortiert();
-  }, ab === null ? null : new Map([[it, ab]]));
+  }, ab === null ? null : new Map([[it, ab]]), null, [it]);
   setFocus(S.view.indexOf(it), false);
 }
 
@@ -3616,10 +3619,12 @@ function abListe(){
 const abStand = () => new Map(abReihe().filter(it => !it.discard).map(it => [it, it.secEff]));
 /** fn ändert Reihenfolge oder „Weg“ und zeichnet neu – danach steht jedes Foto noch in seinem Abschnitt (neu: Fotos, die einen anderen
     bekommen). Bis 2.21.0 rutschten Fotos, die ihren Abschnitt nur geerbt hatten, still in den Abschnitt davor, sobald das erste Foto
-    wegkam. Fest eingetragen wird nur, wo es nötig ist. */
-function abschnitteHalten(fn, neu, vorher){
+    wegkam. Fest eingetragen wird nur, wo es nötig ist.
+    2.23.1: Das gilt auch für Weg-Fotos – sonst fehlte nach „Keine“ jedem wieder angehakten Foto der geerbte Abschnitt.
+    selbst: vom Benutzer verschobene Fotos; ein Weg-Foto darunter gehört danach dorthin, wo es liegt. */
+function abschnitteHalten(fn, neu, vorher, selbst = []){
   if ($('bAbUndo')) hideBanner();   // Reihenfolge oder „Weg“ ändert sich – das alte „Rückgängig“ passt nicht mehr
-  const soll = vorher || abStand(); let fest = false;
+  const soll = vorher || abStand(), dort = new Map(abReihe().map(it => [it, it.secDort])); let fest = false;
   for (const [it, a] of neu || []) soll.set(it, a);
   fn();
   for (let mal = 0; mal < 5; mal++){
@@ -3640,6 +3645,8 @@ function abschnitteHalten(fn, neu, vorher){
     }
     vonHandSortiert();
   }
+  const weg = abReihe().filter(it => it.discard && !it.sec.trim() && dort.get(it) && it.secDort !== dort.get(it) && !selbst.includes(it));
+  if (weg.length){ for (const it of weg) it.sec = dort.get(it); fest = true; recompute(); }
   if (fest){ saveExtra(); if (S.view[S.focus]) karteFuellen(true); }
 }
 /* Rückgängig: Reihenfolge und Abschnitte von vorher – nur, was das Verschieben selbst geändert hat; danach Eingetragenes bleibt (Review #122) */
@@ -3823,6 +3830,7 @@ function recompute(){
     if (g !== gr){ gr = g; cur = ''; }
     if (!it.discard && it.sec.trim()){ cur = it.sec.trim(); secs.add(cur); }
     it.secEff = it.discard ? it.sec.trim() : cur;
+    it.secDort = it.sec.trim() || cur;   // Weg-Foto: der Abschnitt, in dem es steht (abschnitteHalten)
     it.secInh = !it.sec.trim() && !it.discard && !!cur;   // nur geerbt (Fotokarte zeigt „↳ Küche“)
   });
   // „Gehört zu Probe“: Vorschläge aus LabelKit (stornierte Proben stehen dort nicht drin)
@@ -5936,7 +5944,8 @@ async function doPdf(meta){
     for (const p of res.parts){
       try{ await S.dir.getFileHandle(p.name); throw new Error(`„${p.name}“ gibt es schon – wird nicht überschrieben.`); }catch(e){ if (e.name !== 'NotFoundError') throw e; }
       const fh = await S.dir.getFileHandle(p.name, { create: true });
-      const w = await fh.createWritable(); await w.write(p.blob); await w.close();
+      let w = null; try{ w = await fh.createWritable(); await w.write(p.blob); await w.close(); }
+      catch(e){ try{ await w.abort(); }catch(e2){} await leereWeg(S.dir, p.name); throw e; }
       const sz = (await fh.getFile()).size;
       if (sz !== p.blob.size) throw new Error(`„${p.name}“ unvollständig gespeichert (${sz} statt ${p.blob.size} Bytes).`);
       S.otherNames.add(p.name.toLowerCase());
@@ -6838,6 +6847,8 @@ function handyWaehlen(){
   if (!S.dir || P.readOnly) return;
   const inp = $('handyZipIn'); inp.value = ''; inp.click();
 }
+/** Schreiben abgebrochen (Laufwerk voll, getrennt …): die gerade angelegte, noch leere Datei wieder entfernen – nie eine mit Inhalt */
+async function leereWeg(dir, name){ try{ if (!(await (await dir.getFileHandle(name)).getFile()).size) await dir.removeEntry(name); }catch(e){} }
 async function handyEinlesen(plan){
   if (!S.dir || P.readOnly) return;
   if (plan.dir !== S.dir){ banner('err', 'Das Projekt wurde gewechselt, seit die ZIP geprüft wurde – bitte die ZIP noch einmal einlesen.'); return; }
@@ -6853,7 +6864,7 @@ async function handyEinlesen(plan){
         let h = handles.get(f.ordner); if (!h){ h = await dir.getDirectoryHandle(f.ordner, { create: true }); handles.set(f.ordner, h); }
         const b = await zipEintrag(plan.file, f.e);
         const fh = await h.getFileHandle(f.datei, { create: true }), w = await fh.createWritable();
-        try{ await w.write(b); await w.close(); }catch(e){ try{ await w.abort(); }catch(e2){} throw e; }
+        try{ await w.write(b); await w.close(); }catch(e){ try{ await w.abort(); }catch(e2){} await leereWeg(h, f.datei); throw e; }
         geschrieben++;
       }
     }catch(e){ fehler = e && e.message ? e.message : String(e); }
@@ -7207,7 +7218,7 @@ function labTables(rep, o){
       if (o.cFoto) cells.push(ph || '–');
       return { cells, strong: !!(scale && cat && scale.cats.length > 1 && cat === scale.cats[scale.cats.length - 1].name) };
     });
-    if (o.cRating && !scale) warn.push(`Für ${shortParam(p1)} in ${g.unit || '(ohne Einheit)'} ist noch keine Bewertungsskala angelegt – Spalte „Bewertung“ entfällt.`);
+    if (o.cRating && !scale && g.proben.some(pr => line(pr, p1))) warn.push(`Für ${shortParam(p1)} in ${g.unit || '(ohne Einheit)'} ist noch keine Bewertungsskala angelegt – Spalte „Bewertung“ entfällt.`);
     const counts = {};
     if (scale) g.proben.forEach(pr => { const l1 = line(pr, p1), c = l1 ? rate(scale, labNum(l1.result)) : ''; if (c) counts[c] = (counts[c] || 0) + 1; });
     const summary = scale ? `${g.proben.length} Probe${g.proben.length === 1 ? '' : 'n'}: ` + scale.cats.filter(c => counts[c.name]).map(c => {
@@ -7220,7 +7231,7 @@ function labTables(rep, o){
   const foot = [];
   if (o.mode !== 'einzel') foot.push('BG = Bestimmungsgrenze des jeweiligen Laborwerts, soweit im Prüfbericht angegeben. „<“ / „unter BG“ = unterhalb der Bestimmungsgrenze.');
   if (o.mode !== 'einzel' && o.cRating && tables.some(t => t.scale)) foot.push('Werte unterhalb der BG, n.n. (nicht nachgewiesen) und n.b. (nicht bestimmt) erhalten keine Bewertung (–).');
-  else foot.push('BG = Bestimmungsgrenze.');
+  if (o.mode === 'einzel') foot.push('BG = Bestimmungsgrenze.');
   if (rep.berichte && rep.berichte.length > 1) foot.push(`Prüfberichte ${rep.labor ? rep.labor + ' ' : ''}${rep.berichte.map(b => b.bericht + (b.datum ? ' vom ' + b.datum : '') + (b.vorlaeufig ? ' (vorläufig)' : '')).join(', ')}.`);
   else foot.push(`Prüfbericht ${rep.labor ? rep.labor + ' ' : ''}${rep.bericht}${rep.datum ? ' vom ' + rep.datum : ''}${rep.vorlaeufig ? ' (vorläufig)' : ''}.`);
   const usedScales = [...new Set(tables.filter(t => t.scale && o.cRating).map(t => t.scale.name).filter(Boolean))];
@@ -7727,6 +7738,7 @@ $('sort').onchange = () => {
     recompute();
     const r = groupBySection();
     cfg.sort = 'manual'; $('sort').value = 'manual'; store.set('bu-settings', cfg);
+    r.undo.nach = new Map(S.items.map(it => [it.name, it.sec]));
     saveExtra(); buildRows(); recompute(); saveOrder(); if (S.items.length) setFocus(0, false);
     banner('ok', `Nach Abschnitt sortiert: ${r.sections} Abschnitt${r.sections === 1 ? '' : 'e'} in der Reihenfolge der Begehung, Bildnummern angepasst.` +
       (r.filled ? ` ${r.filled} Bild(er) hatten den Abschnitt nur geerbt – er ist jetzt fest eingetragen.` : '') +
