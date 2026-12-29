@@ -2,11 +2,20 @@
 
 Projektfotos beschreiben, sortieren und umbenennen – und daraus eine Bilddokumentation als PDF (oder ein ZIP für eine KI) erstellen.
 
-**App öffnen:** https://kaspersebastian83-dot.github.io/Bildumbenenner/ · aktuelle Version **2.23.0** (Änderungen in der App unter der Versionsnummer) · Schritt für Schritt im [Handbuch](https://kaspersebastian83-dot.github.io/aidkit/#app-fotokit)
+**App öffnen:** https://kaspersebastian83-dot.github.io/Bildumbenenner/ · aktuelle Version **2.23.1** (Änderungen in der App unter der Versionsnummer) · Schritt für Schritt im [Handbuch](https://kaspersebastian83-dot.github.io/aidkit/#app-fotokit)
 
 Schritt ② der Büro-App-Suite **Spektron** (Projektzentrale, LabelKit, FotoKit, PlanKit, BelegKit, SpesenKit; Übersicht im [README der Projektzentrale](https://github.com/kaspersebastian83-dot/Projektzentrale#readme)).
 
 Die Webadresse, die Projektdatei `_Bildumbenenner.json` und die gespeicherten Einstellungen behalten den alten Namen – so funktionieren bestehende Projekte, Lesezeichen und installierte Apps weiter. Die aktuelle Version steht oben links in der blauen Kopfzeile (Klick darauf: Änderungen, Problem melden). Daneben öffnet „? Kurzanleitung“ (oder F1) die Kurzanleitung – auch zum Ausdrucken.
+
+## Neu in 2.23.1 · 29.12.2026 – Fehlersuche
+
+- **Behoben – Abschnitt nach „Weg“:** Fotos, die ihren Abschnitt nur geerbt hatten, verloren ihn nach „Keine“, „Nur das Wesentliche“ oder „Weg“ und standen wieder angehakt „ohne Abschnitt“ vorn, auch nach „Rückgängig“. `abschnitteHalten` trägt ihn jetzt auch bei Weg-Fotos fest ein, wo es nötig ist.
+- **Behoben – „Nach Abschnitt“ sortieren:** Geerbt wird nur noch im selben Ordner. „ohne Abschnitt“ zählt nicht als Abschnitt. „Rückgängig“ überschreibt danach eingetragene Abschnitte nicht mehr.
+- **Behoben – Aufnahmedatum:** Kamera ohne gestellte Uhr (EXIF `0000:00:00`) ergab 30.11.1899; jetzt gilt das Datum im Dateinamen, sonst das der Datei.
+- **Behoben – Ergebnistabelle ohne Bewertung:** Die Erklärung zu „BG“ stand zweimal darunter.
+- **Behoben – abgebrochenes Speichern:** Bilddokumentation und „Fotos vom Handy einlesen“ hinterlassen keine leere Datei mehr.
+- **Unverändert:** Projektdatei und Aufbau der PDF.
 
 ## Neu in 2.23.0 · 29.12.2026 – kürzere Bilddokumentation
 

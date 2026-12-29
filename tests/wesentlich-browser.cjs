@@ -204,6 +204,29 @@ const SHOTS = process.env.SHOTS;
   await page.keyboard.press('Escape');
   assert.equal(await muster(), '++-++++---');
 
+  // ---------- 2.23.1: Weg-Fotos behalten den geerbten Abschnitt; „Nach Abschnitt“ erbt nicht über die Ordnergrenze ----------
+  const kopf = () => page.$$eval('#list > *', es => es.filter(e => e.classList.contains('fk-abschnitt')).map(e => e.innerText.replace(/\s+/g, ' ').trim()));
+  const sec = async i => { await ui.foto(page, i); return page.locator('#fSec').inputValue(); };
+  await page.click('#pickAll');
+  for (const [i, t] of [[0, 'Küche'], [4, 'Bad']]){ const f = ui.feld(page, 'sec', i); await f.fill(t); await f.press('Tab'); }
+  const abschnitte = await kopf(), reihe = await page.$$eval('#list .row', es => es.map(e => e.getAttribute('aria-label')));
+  assert.equal(abschnitte.length, 3, abschnitte.join(' | '));   // Küche, Bad, im Unterordner „ohne Abschnitt“
+  await page.click('#pickNone');
+  await ui.inDoku(page, 1, true); await ui.inDoku(page, 5, true);
+  assert.deepEqual((await kopf()).map(t => t.split(' ')[0]), ['Küche', 'Bad'], 'Foto 2 und 6 stehen weiter in ihrem Abschnitt');
+  await page.click('#pickAll');
+  assert.deepEqual(await kopf(), abschnitte, 'alle wieder an: Abschnitte wie zuvor');
+  assert.deepEqual(await page.$$eval('#list .row', es => es.map(e => e.getAttribute('aria-label'))), reihe, 'Reihenfolge wie zuvor');
+  await page.click('#pickNone'); await page.click('#bPickUndo');
+  assert.deepEqual(await kopf(), abschnitte, 'Rückgängig: Abschnitte wie zuvor');
+  await ui.sortieren(page, 'section');
+  await page.waitForFunction(() => /Nach Abschnitt sortiert/.test(document.getElementById('banner').textContent));
+  assert.match(await banner(), /: 2 Abschnitte/, '„ohne Abschnitt“ zählt nicht');
+  assert.equal(await sec(8), '', 'Foto im Unterordner bleibt ohne Abschnitt');
+  { const f = ui.feld(page, 'sec', 9); await f.fill('Flur'); await f.press('Tab'); }
+  await page.click('#bUndoSec');
+  assert.equal(await sec(9), 'Flur', 'danach Eingetragenes übersteht „Rückgängig“');
+
   assert.deepEqual(errors, []);
   await browser.close(); server.close();
   console.log(`OK (${name})`);
