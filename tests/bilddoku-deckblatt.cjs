@@ -8,10 +8,10 @@ const { parse, check, meta, items, html, start, end } = require('./pdf-layout.cj
 
 // wie pdf-layout.cjs, aber mit dem echten deDate aus index.html (dort gilt „unbekannt“ → „nicht bekannt“)
 const deDateSrc = /const deDate = iso => \{.*\};/.exec(html)[0];
-function harness(){
+function harness(renderJpeg){
   const c = { Blob, TextEncoder, Uint8Array, atob, APP_NAME: 'FotoKit', APP_VERSION: 'test', store: { get: () => ({}) }, docBaseName: () => 'Muster',
     fmtDate: () => '22.10.2026', fmtTime: () => '09:30', canRotate: () => true, rotOf: () => 0, markZeigen: () => [],
-    renderJpeg: async f => ({ data: Buffer.from([255, 216, 255, 217]), w: 1200, h: 800 }) };
+    renderJpeg: renderJpeg || (async () => ({ data: Buffer.from([255, 216, 255, 217]), w: 1200, h: 800 })) };
   vm.runInNewContext(deDateSrc + '\nthis.deDate=deDate;\n' + html.slice(start, end) + '\nthis.build=buildAnnex;', c);
   return c.build;
 }
@@ -83,10 +83,39 @@ const test = async (title, fn) => { await fn(); n++; console.log('OK Deckblatt: 
     assert.match(ops, /174\.69 [\d.]+ Td \(Wort/, 'Beschreibung rückt in die dritte Spalte');
   });
 
+  await test('2.21.0: Deckblatt und Seitenkopf nennen den Dateinamen (Anlagenname), keine Anlagen-Nummer', async () => {
+    const m = meta(); m.anlage = 'Bilddokumentation_26.0101_2026-10-22';
+    let pdf = await pdfOf(m, items(3));
+    for (const p of pdf.pages) assert.ok(p.text.includes(m.anlage), 'Seitenkopf: ' + seite(p));
+    let d = seite(pdf.pages[0]); assert.ok(d.includes('ANLAGENNAME') && pdf.pages[0].text.filter(t => t === m.anlage).length === 2, d); assert.ok(!/Anlage \d/i.test(d), d);
+    delete m.anlage; assert.ok((await pdfOf(m, items(2))).pages[0].text.includes('Muster'), 'ohne Eintrag: Vorschlag');
+    // Name, unter dem wirklich gespeichert wird („(2)“), und ein langer Name in einer Zeile über die ganze Breite
+    m.anlage = 'Bilddokumentation_26.0101_2026-10-22_Asbest_Heizungskeller - alle Termine';
+    const r = await build(m, items(2), () => {}, async n => { assert.equal(n, 1); return m.anlage + ' (2)'; });
+    assert.equal(r.parts[0].name, m.anlage + ' (2).pdf');
+    pdf = parse(await r.parts[0].blob.arrayBuffer()); assert.ok(pdf.pages[0].text.includes(m.anlage + ' (2)'), 'nicht umbrochen');
+  });
+
+  await test('2.21.0: geteilte PDF – jeder Teil nennt seinen eigenen Dateinamen', async () => {
+    const c = { data: Buffer.alloc(240000), w: 800, h: 600 }, m = meta(); m.pdf.maxMB = 1; m.anlage = 'Bilddokumentation_26.0101_2026-10-22';
+    const r = await harness(async () => c)(m, items(8), () => {}); assert.ok(r.parts.length > 1);
+    for (const t of r.parts){ const n = t.name.replace('.pdf', ''); assert.match(n, /_Teil_\d_von_\d$/); for (const p of parse(await t.blob.arrayBuffer()).pages) assert.ok(p.text.includes(n), n); }
+  });
+
+  await test('2.21.0: Anlagenname, den BerichtKit nicht fände, wird gemeldet', async () => {
+    const c = { S: { proj: { nr: '99.9001' } } };
+    vm.runInNewContext(/function anlagennameFehler\(name\)\{[\s\S]*?\n\}/.exec(html)[0] + '\nthis.f=anlagennameFehler;', c);
+    for (const n of ['Bilddokumentation_99.9001_2026-12-29', 'Bilddokumentation_99.9001_2026-12-29_Keller', 'Bilddokumentation Keller', 'Bilddokumentation']) assert.equal(c.f(n), '', n);
+    assert.match(c.f('Fotos Keller 99.9001'), /anfangen/); assert.match(c.f('Bilddokumentationen'), /anfangen/);
+    assert.match(c.f('Bilddokumentation_99.9002_2026-12-29'), /99\.9002.*99\.9001/); assert.match(c.f('Bilddokumentation 29.12.2026'), /Projektnummer/);
+    assert.match(c.f('Bilddokumentation_99.9001_Teil_1_von_2'), /Teil/);
+  });
+
   // KI-Anweisung im ZIP (DEFAULT_TEMPLATE)
   await test('KI-Anweisung: Untersuchungsbericht, „Bearbeitung“, fehlende/unbekannte Angaben weglassen', async () => {
     const tpl = /const DEFAULT_TEMPLATE = `([\s\S]*?)`;/.exec(html)[1];
-    assert.ok(tpl.includes('{Anlage} zum Untersuchungsbericht {Projektnummer}'));
+    assert.ok(tpl.includes('dem Untersuchungsbericht {Projektnummer} als Anlage beigefügt'));
+    assert.ok(tpl.includes('Dateiname ohne Aufteilung: {Anlagenname}.pdf') && tpl.includes('{Anlagenname}_Teil_1_von_N.pdf')); assert.ok(!tpl.includes('{Anlage}'), 'keine Anlagen-Nr.');
     assert.ok(!tpl.includes('Gutachten'));
     assert.ok(tpl.includes('Bearbeitung = {Sachverständiger}'));
     assert.ok(tpl.includes('"nicht bekannt" sind, weglassen'));
