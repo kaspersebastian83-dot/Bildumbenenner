@@ -127,14 +127,17 @@ let browser, server;
       const beforeMove = await metadata();
       // „Später ▸“ in der Fotokarte (früher ▼): Foto 1 rückt eine Stelle nach hinten und bleibt gewählt (Fokus auf dem Knopf)
       await ui.foto(page, 0); await page.locator('#pvLater').click(); await focused(1, 0, false);
-      assert.equal(await secStatus(0), 'Abschnitt: nicht zugeordnet');
+      // 2.22.0: das Foto, das „Bad“ nur geerbt hatte, bleibt in „Bad“ (fest eingetragen) – bis 2.21.0 stand es danach ohne Abschnitt da
+      assert.equal(await secStatus(0), 'Abschnitt: Bad · eingetragen');
       assert.equal(await secStatus(2), 'Abschnitt: Bad · vom vorherigen Foto übernommen');
-      assert.deepEqual(await metadata(), beforeMove, 'Manuelles Verschieben verändert keine eingetragenen Räume/Proben');
+      const erbe = await rows.nth(0).getAttribute('aria-label'), afterMove = { ...beforeMove, [erbe]: { ...beforeMove[erbe], sec: 'Bad' } };
+      assert.equal(beforeMove[erbe].sec, '');
+      assert.deepEqual(await metadata(), afterMove, 'Manuelles Verschieben verändert sonst keine eingetragenen Räume/Proben');
       // zurück mit Alt+← aus der Beschreibung (früher ▲) – der Fokus bleibt im Feld
       await ui.feld(page, 'desc', 1).click(); await page.keyboard.press('Alt+ArrowLeft'); await focused(0);
       assert.equal(await page.locator('#sort').inputValue(), 'manual');
       await ui.sortieren(page, 'name'); assert.equal(await page.locator('#sort').inputValue(), 'name');
-      assert.deepEqual(await metadata(), beforeMove);
+      assert.deepEqual(await metadata(), afterMove);
 
       if (count === 5) {
         // Wait for the nearby thumbnails before controlling only subsequent reads.
@@ -199,7 +202,7 @@ let browser, server;
       assert.equal(saved.format, 1); assert.equal(saved.bilder[filename(0)].beschreibung, 'Weiter während Autosave');
       assert.equal(saved.bilder[filename(1)].beschreibung, 'Letzte Eingabe vor Projektwechsel');
       for (let i = 2; i < count; i++) assert.equal(saved.bilder[filename(i)].beschreibung, `Serie ${i + 1}`);
-      assert.equal(saved.bilder[filename(0)].abschnitt, 'Bad'); assert.ok(!saved.bilder[filename(1)].abschnitt);
+      assert.equal(saved.bilder[filename(0)].abschnitt, 'Bad'); assert.equal(saved.bilder[filename(1)].abschnitt, 'Bad');
       assert.equal(saved.bilder[filename(1)].probe, 'P1');
       await open('A');
       await ui.feld(page, 'desc', count - 1).fill('Klickwechsel ohne Enter'); await ui.foto(page, 0);

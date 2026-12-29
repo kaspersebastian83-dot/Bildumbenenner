@@ -201,3 +201,5 @@ jobs:
         run: node tests/ci-wiederholen.cjs tests/asbest-doku-browser.cjs ${{ matrix.browser }}
       - name: 2.21.0 – Anlagenname statt Anlagen-Nr. (Vorschlag, alte Projekte, Sperre, Name in der PDF, ZIP)
         run: node tests/ci-wiederholen.cjs tests/anlagenname-browser.cjs ${{ matrix.browser }}
+      - name: 2.22.0 – Leiste „Abschnitte“, mehrere Fotos auswählen und hineinziehen
+        run: node tests/ci-wiederholen.cjs tests/abschnitte-leiste-browser.cjs ${{ matrix.browser }}

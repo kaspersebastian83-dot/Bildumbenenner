@@ -2,11 +2,19 @@
 
 Projektfotos beschreiben, sortieren und umbenennen – und daraus eine Bilddokumentation als PDF (oder ein ZIP für eine KI) erstellen.
 
-**App öffnen:** https://kaspersebastian83-dot.github.io/Bildumbenenner/ · aktuelle Version **2.21.0** (Änderungen in der App unter der Versionsnummer) · Schritt für Schritt im [Handbuch](https://kaspersebastian83-dot.github.io/aidkit/#app-fotokit)
+**App öffnen:** https://kaspersebastian83-dot.github.io/Bildumbenenner/ · aktuelle Version **2.22.0** (Änderungen in der App unter der Versionsnummer) · Schritt für Schritt im [Handbuch](https://kaspersebastian83-dot.github.io/aidkit/#app-fotokit)
 
 Schritt ② der Büro-App-Suite **Spektron** (Projektzentrale, LabelKit, FotoKit, PlanKit, BelegKit, SpesenKit; Übersicht im [README der Projektzentrale](https://github.com/kaspersebastian83-dot/Projektzentrale#readme)).
 
 Die Webadresse, die Projektdatei `_Bildumbenenner.json` und die gespeicherten Einstellungen behalten den alten Namen – so funktionieren bestehende Projekte, Lesezeichen und installierte Apps weiter. Die aktuelle Version steht oben links in der blauen Kopfzeile (Klick darauf: Änderungen, Problem melden). Daneben öffnet „? Kurzanleitung“ (oder F1) die Kurzanleitung – auch zum Ausdrucken.
+
+## Neu in 2.22.0 · 29.12.2026 – Abschnitte links, mehrere Fotos hineinziehen
+
+- **Leiste „Abschnitte“ (Rückmeldung VD, Entscheidung Dr. S):** Abschnitte wie „1. OG, Wohnung links“ vorab anlegen, umbenennen, leere entfernen. Fotos auf die Leiste, auf „＋ Neuer Abschnitt“ oder auf eine Zwischenzeile im Raster ziehen. Die Leiste ist offen, sobald das Projekt Abschnitte hat; unter 1000 px Breite erst auf Klick.
+- **Mehrere Fotos auswählen:** Strg + Klick, Umschalt + Klick, der Kreis auf der Kachel, Strg + A. Gezogen werden alle ausgewählten; ohne Ziehen geht „In Abschnitt …“. Danach „Rückgängig“.
+- **Behoben:** Kam das erste Foto eines Abschnitts weg (Ziehen, „Weg“, Früher/Später, Sortieren), rutschten die Fotos, die den Abschnitt nur geerbt hatten, in den davor. FotoKit trägt ihn dann jetzt fest ein. Fotos ohne Abschnitt bleiben in ihrem Ordner vorn.
+- **Projektdatei:** Der Abschnitt steht weiter je Foto in `bilder[<Name>].abschnitt`. Neu ist nur die Liste `abschnitte` (von Hand angelegte Namen, damit auch leere stehen bleiben); ältere Fassungen lassen sie stehen, sie macht keine fertige PDF veraltet.
+- Test: `tests/abschnitte-leiste-browser.cjs`.
 
 ## Neu in 2.21.0 · 29.12.2026 – Anlagenname statt Anlagen-Nr.
 
