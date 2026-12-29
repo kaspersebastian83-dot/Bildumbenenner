@@ -30,8 +30,10 @@ test('Bildseiten: „jeder Abschnitt auf neuer Seite“ bricht vor dem neuen Abs
   assert.deepEqual(s.map(p => p.map(x => x.i)), [[0], [1, 2], [3], [4]]);
   assert.equal(seiten(['', 'Whg. 1', 'Whg. 1'], { secPage: true }).length, 2, 'Fotos ohne Abschnitt vorn, dann neuer Abschnitt');
 });
-test('Bildseiten: nach einem Abschnitt wieder ohne – keine Überschrift, keine neue Seite', () => {
-  assert.deepEqual(seiten(['Whg. 1', '', ''], { secPage: true }).map(p => p.map(x => x.heading)), [['Whg. 1', null], [null]]);
+test('Bildseiten: nach einem Abschnitt wieder ohne (nächster Ordner) – neue Seite ohne Überschrift (Dr. S, 2.23.2)', () => {
+  for (const secPage of [false, true]) assert.deepEqual(seiten(['Whg. 1', '', '', '', 'Whg. 1'], { secPage }).map(p => p.map(x => x.i)), secPage ? [[0], [1, 2], [3], [4]] : [[0], [1, 2], [3, 4]]);
+  assert.deepEqual(seiten(['Whg. 1', '', ''], { secPage: true }).map(p => p.map(x => x.heading)), [['Whg. 1'], [null, null]]);
+  assert.equal(seiten(['', '', '']).length, 2, 'ganz ohne Abschnitte unverändert');
 });
 
 test('Grund: Probe, Übersicht, Markierung – sonst keiner', () => {

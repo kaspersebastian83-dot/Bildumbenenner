@@ -712,11 +712,12 @@ body{font-family:var(--sp-font);background:var(--sp-bg);color:var(--sp-text)}
 
 /* ---------- version ---------- */
 const APP_NAME = 'FotoKit';   // display name (technical names – web address, _Bildumbenenner.json, storage keys – stay „Bildumbenenner“)
-const APP_VERSION = '2.23.1';
+const APP_VERSION = '2.23.2';
 // Generated from this HTML's bytes with the build value normalized; no project format change.
-const APP_BUILD = 'sha256:83d55edbb88b3b62728d0e7f95dbdc67b730108276b56ede5d1ee9b3de2aaaa4';
+const APP_BUILD = 'sha256:e342b59eb8a951b4eb9678c1db3fa68ddfc57c3e2cd57ffb21a068db45e292ec';
 const APP_DATE = '2026-12-29';
 const CHANGELOG = [
+  ['2.23.2', '29.12.2026', 'Bilddokumentation (Wunsch Dr. S): Folgt auf einen Abschnitt ein anderer Ordner mit Fotos ohne Abschnitt, beginnen diese Fotos im PDF auf einer neuen Seite. Vorher standen sie ohne Trennung unter dem Abschnitt davor, zum Beispiel unter „Bad“. Die Zahl der Bildseiten unten neben „Bilddokumentation erstellen“ rechnet das mit. Wer die Fotos lieber mit Überschrift möchte, trägt dort einen Abschnitt ein. Sonst ändert sich an PDF und Projektdatei nichts.'],
   ['2.23.1', '29.12.2026', 'Fehlersuche in FotoKit. Behoben: Nach „Keine“, „Nur das Wesentliche“ oder „Weg“ verloren Fotos, die ihren Abschnitt nur geerbt hatten, diesen Abschnitt; wieder angehakt standen sie „ohne Abschnitt“ ganz vorn, auch nach „Rückgängig“. Jetzt behält jedes Foto seinen Abschnitt und seinen Platz. „Sortierung › Nach Abschnitt“ trägt Fotos ohne Abschnitt aus einem anderen Ordner nicht mehr in den letzten Abschnitt davor ein und zählt „ohne Abschnitt“ nicht mehr mit; „Rückgängig“ danach lässt Abschnitte stehen, die inzwischen neu eingetragen wurden. Fotos einer Kamera ohne gestellte Uhr bekamen das Datum 30.11.1899; jetzt gilt das Datum im Dateinamen, sonst das der Datei. In der Ergebnistabelle ohne Bewertung stand die Erklärung zu „BG“ zweimal. Bricht das Speichern der Bilddokumentation oder das Einlesen vom Handy ab (Laufwerk voll oder getrennt), bleibt keine leere Datei mehr zurück. An der Projektdatei ändert sich nichts.'],
   ['2.23.0', '29.12.2026', 'Kürzere Bilddokumentation (Wunsch Dr. S): Unten neben „Bilddokumentation erstellen“ steht jetzt, wie viele Bildseiten die Auswahl ergibt („112 in der Doku auf 56 Bildseiten“); die Kopfzeile je Ordner nennt, wie viele seiner Fotos in der Doku sind. Neuer Knopf „Nur das Wesentliche“ über den Fotos: Er lässt Übersichtsfotos (Beschreibung nennt „Übersicht“ oder „Gesamtansicht“), Fotos mit Probe und Fotos mit Markierung vom Handy in der Doku und setzt alle anderen auf „Weg“. Danach das Besondere wieder anhaken. Das ist ein Vorschlag: „Rückgängig“ stellt den Stand davor wieder her, gelöscht wird nichts, Asbest-Fotos bleiben, wie sie sind. Erkennt FotoKit bei keinem Foto einen Grund, ändert der Knopf nichts. Im Vollbild schaltet die Leertaste „in der Doku“ / Weg – so geht man viele Fotos schnell durch: Pfeiltaste, Leertaste, Pfeiltaste. Der Satz „Haken = kommt in die Bilddokumentation“ über den Fotos entfällt (steht am Haken jeder Kachel). Behoben: Im Vollbild stand der Haken „Markierung“ bei jedem Foto, auch ohne Markierung. An Projektdatei und PDF ändert sich nichts.'],
   ['2.22.0', '29.12.2026', 'Abschnitte links und mehrere Fotos auf einmal (Rückmeldung VD): „Abschnitte“ über den Fotos zeigt links eine Leiste. Dort Abschnitte wie „1. OG, Wohnung links“ vorab anlegen, dann Fotos hineinziehen. Mehrere Fotos auswählen mit Strg + Klick, Umschalt + Klick (von … bis) oder dem Kreis unten links auf der Kachel; gezogen werden alle zusammen, ohne Ziehen geht es über „In Abschnitt …“. Abschnitte lassen sich in der Leiste umbenennen, leere entfernen, das Verschieben rückgängig machen. Die Fotodateien bleiben im Ordner, wo sie sind; in der Bilddokumentation steht je Abschnitt wie bisher eine Zwischenüberschrift. Behoben: Wurde das erste Foto eines Abschnitts weggezogen, verschoben oder auf „Weg“ gestellt, rutschten die übrigen Fotos ohne Hinweis in den Abschnitt davor. Sie bleiben jetzt, wo sie waren, auch beim Sortieren.'],
@@ -5643,13 +5644,15 @@ const loadPdfOpt = () => Object.assign({}, PDF_DEFAULTS, store.get('bu-pdf', {})
 const pdfPartName = (base, i, n) => n > 1 ? `${base}_Teil_${i}_von_${n}.pdf` : `${base}.pdf`;
 
 /* WESENTLICH – reine Regeln (tests/wesentlich.cjs): Bildseiten wie im PDF und der Vorschlag „Nur das Wesentliche“ (2.23.0) */
-/** Bildseiten: secs = Abschnitt (secEff) je Bild in der Doku, opt = { perPage, secPage } → [[{ i, heading }]] – dieselbe Aufteilung setzt buildAnnex. */
+/** Bildseiten: secs = Abschnitt (secEff) je Bild in der Doku, opt = { perPage, secPage } → [[{ i, heading }]] – dieselbe Aufteilung setzt buildAnnex.
+    Folgt auf einen Abschnitt ein Foto ohne (nächster Ordner), beginnt immer eine neue Seite – sonst stünde es unter der Überschrift davor (2.23.2, Dr. S). */
 function bildSeiten(secs, opt){
   const hasSec = secs.some(Boolean), pages = []; let cur = null, lastSec = null;
   secs.forEach((s, i) => {
     const sec = s || '', heading = hasSec && sec && sec !== lastSec ? sec : null;
+    const ende = !sec && lastSec;
     if (hasSec) lastSec = sec;
-    if (!cur || cur.length >= opt.perPage || (heading && opt.secPage && cur.length)){ cur = []; pages.push(cur); }
+    if (!cur || cur.length >= opt.perPage || (heading && opt.secPage && cur.length) || ende){ cur = []; pages.push(cur); }
     cur.push({ i, heading });
   });
   return pages;

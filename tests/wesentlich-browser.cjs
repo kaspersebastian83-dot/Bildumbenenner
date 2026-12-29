@@ -210,6 +210,9 @@ const SHOTS = process.env.SHOTS;
   await page.click('#pickAll');
   for (const [i, t] of [[0, 'Küche'], [4, 'Bad']]){ const f = ui.feld(page, 'sec', i); await f.fill(t); await f.press('Tab'); }
   const abschnitte = await kopf(), reihe = await page.$$eval('#list .row', es => es.map(e => e.getAttribute('aria-label')));
+  await ui.inDoku(page, 7, false); await ui.inDoku(page, 9, false);
+  assert.match(await stats(), /8 in der Doku auf 5 Bildseiten/, '7 Fotos mit Abschnitt auf 4 Seiten, das eine ohne Abschnitt (Unterordner) auf eigener Seite');
+  await ui.inDoku(page, 7, true); await ui.inDoku(page, 9, true);
   assert.equal(abschnitte.length, 3, abschnitte.join(' | '));   // Küche, Bad, im Unterordner „ohne Abschnitt“
   await page.click('#pickNone');
   await ui.inDoku(page, 1, true); await ui.inDoku(page, 5, true);
