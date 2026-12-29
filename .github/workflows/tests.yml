@@ -75,6 +75,7 @@ jobs:
       - run: node tests/termin-nah.cjs
       - run: node tests/markierung.cjs
       - run: node tests/alles-dabei.cjs
+      - run: node tests/wesentlich.cjs
 
   browser-tests:
     name: Browser tests (${{ matrix.browser }})
@@ -203,3 +204,5 @@ jobs:
         run: node tests/ci-wiederholen.cjs tests/anlagenname-browser.cjs ${{ matrix.browser }}
       - name: 2.22.0 – Leiste „Abschnitte“, mehrere Fotos auswählen und hineinziehen
         run: node tests/ci-wiederholen.cjs tests/abschnitte-leiste-browser.cjs ${{ matrix.browser }}
+      - name: 2.23.0 – Bildseiten zeigen, „Nur das Wesentliche“, Leertaste im Vollbild
+        run: node tests/ci-wiederholen.cjs tests/wesentlich-browser.cjs ${{ matrix.browser }}

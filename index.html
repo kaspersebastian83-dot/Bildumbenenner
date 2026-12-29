@@ -392,6 +392,7 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-b
 .lb-leiste .lb-luecke{width:16px}
 .lb-doku{display:flex;align-items:center;gap:6px;height:36px;padding:0 12px;border:1px solid rgba(255,255,255,.35);border-radius:8px;cursor:pointer}
 .lb-doku input{width:18px;height:18px;margin:0;cursor:pointer}
+.lb-doku[hidden]{display:none}   /* 2.23.0: „Markierung“ im Vollbild stand bei jedem Foto, auch ohne Markierung */
 .lb-hinweis{position:absolute;right:14px;bottom:70px;padding:4px 8px;border-radius:6px;background:rgba(0,0,0,.45);font-size:12px;color:#ffffffb8;z-index:2;pointer-events:none}
 @media (max-width:640px){ .lb-hinweis{display:none} #lightbox .lb-pfeil{width:44px;height:44px;font-size:24px} .lb-leiste{height:auto;min-height:62px;padding:6px 8px} #lbBuehne{bottom:96px} }
 /* 2.8.0: Knopf „Vollbild“ auf der Kachel, Kachelgröße */
@@ -538,8 +539,9 @@ body{font-family:var(--sp-font);background:var(--sp-bg);color:var(--sp-text)}
         <button id="pickAll" title="Alle Fotos in die Doku (Weg aufheben)">Alle</button>
         <button id="pickNone" title="Alle Fotos auf „Weg“ – danach die gewünschten anhaken">Keine</button>
         <button id="pickInvert" title="In der Doku ↔ Weg tauschen">Umkehren</button>
+        <button id="pickKern" title="Vorschlag für eine kurze Bilddokumentation: Übersichtsfotos, Fotos mit Probe und Fotos mit Markierung bleiben in der Doku, alle anderen werden „Weg“. Danach das Besondere wieder anhaken. Lässt sich rückgängig machen, nichts wird gelöscht.">Nur das Wesentliche</button>
         <button type="button" id="btnAb" aria-expanded="false" aria-controls="abLeiste" title="Fotos nach Wohnungen oder Bereichen ordnen – jeder Abschnitt wird im PDF eine Zwischenüberschrift">Abschnitte</button>
-        <span class="hint">Haken = kommt in die Bilddokumentation. Ohne Haken = Weg.</span>
+        <span class="hint" hidden></span>
         <span id="kachelGroesse" role="group" aria-label="Kachelgröße"><span class="kg-lbl">Kacheln:</span><span class="kg-seg"><button type="button" data-kg="k" title="Kleine Kacheln – mehr Fotos auf einen Blick">Klein</button><button type="button" data-kg="m" title="Kacheln wie bisher">Mittel</button><button type="button" data-kg="g" title="Große Kacheln – mehr zu erkennen, weniger Fotos auf einen Blick">Groß</button></span></span>
         <div id="wahlLeiste" role="group" aria-label="Ausgewählte Fotos" hidden><b id="wahlZahl" aria-live="polite"></b>
           <select id="wahlZiel" aria-label="Ausgewählte Fotos in einen Abschnitt"></select>
@@ -663,7 +665,7 @@ body{font-family:var(--sp-font);background:var(--sp-bg);color:var(--sp-text)}
   <div id="lbBuehne"><div id="lbRahmen"><img id="lbImg" alt="" draggable="false"></div><div id="lbLeer" hidden></div></div>
   <button id="lbVor" class="lb-pfeil" type="button" title="Voriges Foto (←)" aria-label="Voriges Foto">‹</button>
   <button id="lbNach" class="lb-pfeil" type="button" title="Nächstes Foto (→)" aria-label="Nächstes Foto">›</button>
-  <div class="lb-hinweis">Klick ins Foto oder Mausrad: zoomen · Ziehen: verschieben · ← → blättern · Esc: schließen</div>
+  <div class="lb-hinweis">Klick ins Foto oder Mausrad: zoomen · Ziehen: verschieben · ← → blättern · Leertaste: in der Doku / Weg · Esc: schließen</div>
   <div class="lb-leiste" role="group" aria-label="Ansicht">
     <button id="lbFit" type="button" title="Ganzes Foto zeigen (Taste 0)">Einpassen</button>
     <button id="lbMinus" type="button" title="Verkleinern (Taste −)" aria-label="Verkleinern">−</button>
@@ -673,7 +675,7 @@ body{font-family:var(--sp-font);background:var(--sp-bg);color:var(--sp-text)}
     <span class="lb-luecke"></span>
     <button id="lbDreh" type="button" title="Rechts drehen (Taste R) – wirkt wie „Drehen“ in der Fotokarte">↻ Drehen</button>
     <label class="lb-doku" id="lbMarkL" hidden title="Markierung vom Handy zeigen oder ausblenden – wirkt wie „Markierung“ in der Fotokarte, das Foto selbst bleibt unverändert"><input id="lbMark" type="checkbox"><span>Markierung</span></label>
-    <label class="lb-doku" title="Haken = kommt in die Bilddokumentation · ohne Haken = Weg (nichts wird gelöscht)"><input id="lbDoku" type="checkbox"><span>in der Doku</span></label>
+    <label class="lb-doku" title="Haken = kommt in die Bilddokumentation · ohne Haken = Weg (nichts wird gelöscht) · Leertaste"><input id="lbDoku" type="checkbox"><span>in der Doku</span></label>
   </div>
 </div>
 <div id="overlay"><div class="dialog" id="dialog"></div></div>
@@ -708,11 +710,12 @@ body{font-family:var(--sp-font);background:var(--sp-bg);color:var(--sp-text)}
 
 /* ---------- version ---------- */
 const APP_NAME = 'FotoKit';   // display name (technical names – web address, _Bildumbenenner.json, storage keys – stay „Bildumbenenner“)
-const APP_VERSION = '2.22.0';
+const APP_VERSION = '2.23.0';
 // Generated from this HTML's bytes with the build value normalized; no project format change.
-const APP_BUILD = 'sha256:d2fbc3b41c176d2cd359d1f851e7745b18eea62dfdb95e87d56f5a0a1e00d2f5';
+const APP_BUILD = 'sha256:2bb6dafad4d3bb740dded59631691729aed8112177c2192e65915e0c748acbdf';
 const APP_DATE = '2026-12-29';
 const CHANGELOG = [
+  ['2.23.0', '29.12.2026', 'Kürzere Bilddokumentation (Wunsch Dr. S): Unten neben „Bilddokumentation erstellen“ steht jetzt, wie viele Bildseiten die Auswahl ergibt („112 in der Doku auf 56 Bildseiten“); die Kopfzeile je Ordner nennt, wie viele seiner Fotos in der Doku sind. Neuer Knopf „Nur das Wesentliche“ über den Fotos: Er lässt Übersichtsfotos (Beschreibung nennt „Übersicht“ oder „Gesamtansicht“), Fotos mit Probe und Fotos mit Markierung vom Handy in der Doku und setzt alle anderen auf „Weg“. Danach das Besondere wieder anhaken. Das ist ein Vorschlag: „Rückgängig“ stellt den Stand davor wieder her, gelöscht wird nichts, Asbest-Fotos bleiben, wie sie sind. Erkennt FotoKit bei keinem Foto einen Grund, ändert der Knopf nichts. Im Vollbild schaltet die Leertaste „in der Doku“ / Weg – so geht man viele Fotos schnell durch: Pfeiltaste, Leertaste, Pfeiltaste. Der Satz „Haken = kommt in die Bilddokumentation“ über den Fotos entfällt (steht am Haken jeder Kachel). Behoben: Im Vollbild stand der Haken „Markierung“ bei jedem Foto, auch ohne Markierung. An Projektdatei und PDF ändert sich nichts.'],
   ['2.22.0', '29.12.2026', 'Abschnitte links und mehrere Fotos auf einmal (Rückmeldung VD): „Abschnitte“ über den Fotos zeigt links eine Leiste. Dort Abschnitte wie „1. OG, Wohnung links“ vorab anlegen, dann Fotos hineinziehen. Mehrere Fotos auswählen mit Strg + Klick, Umschalt + Klick (von … bis) oder dem Kreis unten links auf der Kachel; gezogen werden alle zusammen, ohne Ziehen geht es über „In Abschnitt …“. Abschnitte lassen sich in der Leiste umbenennen, leere entfernen, das Verschieben rückgängig machen. Die Fotodateien bleiben im Ordner, wo sie sind; in der Bilddokumentation steht je Abschnitt wie bisher eine Zwischenüberschrift. Behoben: Wurde das erste Foto eines Abschnitts weggezogen, verschoben oder auf „Weg“ gestellt, rutschten die übrigen Fotos ohne Hinweis in den Abschnitt davor. Sie bleiben jetzt, wo sie waren, auch beim Sortieren.'],
   ['2.21.0', '29.12.2026', '„Anlagenname“ statt „Anlagen-Nr.“: Der Bericht nennt im Anlagenverzeichnis nur noch den Dateinamen, darum steht auf der Bilddokumentation jetzt auch der Name statt „Anlage 2“ – auf dem Deckblatt und oben auf jeder Seite. Das Feld ist mit dem Dateinamen vorausgefüllt (z. B. „Bilddokumentation_26.0123_2026-12-29“, bei Asbest-Fotos mit „_Asbest“) und keine Pflichtangabe mehr. Wer es ändert, ändert Dateiname und Aufdruck zusammen, nur für diese eine PDF. Der Name muss mit „Bilddokumentation“ anfangen, sonst fände BerichtKit die PDF nicht; FotoKit sagt es dann. Schon erstellte PDFs bleiben gültig, eine früher eingetragene Nummer wird nicht mehr verwendet. Die Anweisung in der ZIP für die KI nennt ebenfalls den neuen Namen.'],
   ['2.20.0', '28.12.2026', 'Zwei Bilddokumentationen aus einem Projekt: Gibt es Asbest-Fotos, steht über den Fotos „Alle | Normale Fotos | Asbest-Fotos“, und beim Erstellen fragt FotoKit „Welche Fotos?“. Jede Doku zählt ihre Bilder selbst ab 1. Die der Asbest-Fotos heißt „Bilddokumentation_26.0123_2026-12-28_Asbest.pdf“, die der normalen Fotos wie bisher. Asbest-Fotos erkennt FotoKit an der Probe (A1 … bzw. Asbestprobe in LabelKit), an Fotos aus AsbestKit und an Ordnern mit „Asbest“ im Namen; alles andere mit dem Haken „Asbest-Foto“ in der Fotokarte oder „Asbest-Fotos“ für einen ganzen Ordner. FotoKit zeigt, welche der beiden Dokus fehlt oder veraltet ist; BerichtKit (ab 1.39.0) nimmt beide in den Bericht. Wer alles in einer Doku möchte, macht es wie bisher.'],
@@ -2563,7 +2566,8 @@ $('terminZeile').addEventListener('click', e => { const b = e.target.closest('[d
 function ordnerKopf(g){
   const n = g.items.length, name = gruppeName(g.id), art = g.id[0];
   const titel = art === 'h' ? `übernommen aus „${esc(name)}“` : art === 'u' ? 'übernommen, Herkunft unbekannt' : esc(name);
-  let html = `<span class="o-name">${titel}</span> <span class="o-zahl">· ${n} ${n === 1 ? 'Foto' : 'Fotos'}</span>`;
+  const drin = g.items.filter(it => !it.discard).length;   // 2.23.0: wie viele davon in der Doku sind (nur, wenn nicht alle)
+  let html = `<span class="o-name">${titel}</span> <span class="o-zahl">· ${n} ${n === 1 ? 'Foto' : 'Fotos'}${drin < n ? ` · ${drin} in der Doku` : ''}</span>`;
   const nAsbest = g.items.filter(it => fotoArt(it) === 'asbest').length;   // 2.20.0: ganzer Ordner auf einmal
   const haken = S.fotoArt !== 'alle' ? '' : ` <label class="o-asbest" title="Alle Fotos dieses Ordners als Asbest-Fotos – einzelne lassen sich in der Fotokarte umstellen"><input type="checkbox" data-asbest="${esc(g.id)}"${nAsbest === n ? ' checked' : nAsbest ? ' data-teils="1"' : ''}${P.readOnly ? ' disabled' : ''}> Asbest-Fotos${nAsbest && nAsbest < n ? ` <small>(${nAsbest} von ${n})</small>` : ''}</label>`;
   if (!mehrereTermine()) return { html: html + haken, offen: false };
@@ -3366,25 +3370,47 @@ function updatePickBar(){
   const n = S.view.length, drin = S.view.filter(it => !it.discard).length;
   $('pickBar').hidden = !n;
   $('pickCount').innerHTML = `In der Doku: <b>${drin}</b> von ${n}`;
-  $('pickBar').querySelector('.hint').textContent = P.readOnly ? 'Geschützter Modus: „Weg“ gilt nur in dieser Sitzung – die Originale bleiben unverändert.' : 'Haken = kommt in die Bilddokumentation. Ohne Haken = Weg.';
+  // 2.23.0: Der Satz „Haken = kommt in die Bilddokumentation“ entfällt (steht am Haken jeder Kachel) – so passt „Nur das Wesentliche“ in dieselbe Zeile
+  const hint = $('pickBar').querySelector('.hint'); hint.hidden = !P.readOnly;
+  hint.textContent = P.readOnly ? 'Geschützter Modus: „Weg“ gilt nur in dieser Sitzung – die Originale bleiben unverändert.' : '';
   $('pickAll').disabled = drin === n || S.busy;
   $('pickNone').disabled = !drin || S.busy;
   $('pickInvert').disabled = !n || S.busy;
+  $('pickKern').disabled = S.busy || !S.view.some(it => fotoArt(it) !== 'asbest');
 }
-function sammel(fn, was){
-  if (S.busy) return;
+function sammel(fn, was, zusatz = ''){
+  if (S.busy) return 0;
   const vorher = S.view.map(it => [it, it.discard]);
   let n = 0;
   abschnitteHalten(() => { for (const it of S.view){ const w = !!fn(it); if (it.discard !== w){ it.discard = w; zeigeWeg(it); n++; } } if (n){ saveDiscards(); recompute(); } });
-  if (!n) return;
+  if (!n) return 0;
   updatePickBar();
   const drin = S.view.filter(x => !x.discard).length;
-  banner('ok', `${was}: In der Doku jetzt ${drin} von ${S.view.length} Fotos. Nichts wird gelöscht. <span class="spacer"></span><button id="bPickUndo">Rückgängig</button>`);
+  banner('ok', `${was}: In der Doku jetzt ${drin} von ${S.view.length} Fotos. ${zusatz}Nichts wird gelöscht. <span class="spacer"></span><button id="bPickUndo">Rückgängig</button>`);
   $('bPickUndo').onclick = () => {
     abschnitteHalten(() => { for (const [it, d] of vorher) if (S.items.includes(it) && it.discard !== d){ it.discard = d; zeigeWeg(it); } saveDiscards(); recompute(); });
     updatePickBar(); hideBanner();
   };
+  return n;
 }
+/* 2.23.0 „Nur das Wesentliche“ (Wunsch Dr. S 29.12.2026: Bilddokumentationen mit 100 und mehr Bildern liest niemand): ein Vorschlag nach
+   der Büro-Regel „jedes Bild braucht einen Grund“ – Übersicht, Probe, Markierung (wesentlichPlan). Was FotoKit nicht einordnen kann, wird
+   Weg; das Besondere hakt man danach wieder an. Asbest-Fotos haben ihre eigene Doku und bleiben, wie sie sind. */
+function nurWesentliches(){
+  if (S.busy) return;
+  const view = S.view.slice(), fest = view.filter(it => fotoArt(it) === 'asbest').length;
+  const plan = wesentlichPlan(view.map(it => ({ desc: it.desc, probe: it.probe, markiert: !!markFormen(it).length, fest: fotoArt(it) === 'asbest' })));
+  const weiter = 'Mit „Keine“ beginnen und die gewünschten Fotos anhaken – am schnellsten im Vollbild (⛶): Pfeiltasten blättern, die Leertaste hakt an.';
+  if (plan.keins){ banner('info', `Nur das Wesentliche: FotoKit erkennt hier noch kein Foto als Übersicht, mit Probe oder mit Markierung – es bleibt alles, wie es ist. ${weiter}`); return; }
+  const z = plan.zahl, teile = [[z.uebersicht, 'Übersichtsfoto', 'Übersichtsfotos'], [z.probe, 'Foto mit Probe', 'Fotos mit Probe'], [z.markiert, 'markiertes Foto', 'markierte Fotos']]
+    .filter(t => t[0]).map(([k, eins, viele]) => `${k} ${k === 1 ? eins : viele}`);
+  const geblieben = teile.length > 1 ? teile.slice(0, -1).join(', ') + ' und ' + teile[teile.length - 1] : teile[0];
+  const zusatz = `Geblieben ${z.uebersicht + z.probe + z.markiert === 1 ? 'ist' : 'sind'} ${geblieben}. Das Besondere jetzt wieder anhaken${plan.ohneText ? ` – ${plan.ohneText === 1 ? '1 der abgewählten Fotos hat' : plan.ohneText + ' der abgewählten Fotos haben'} noch keine Beschreibung` : ''}. ${fest ? 'Asbest-Fotos bleiben, wie sie sind. ' : ''}`;
+  const weg = new Map(view.map((it, i) => [it, plan.weg[i]]));
+  if (!sammel(it => { const w = weg.get(it); return w == null ? it.discard : w; }, 'Nur das Wesentliche', zusatz))
+    banner('info', `Nur das Wesentliche: Die Auswahl ist schon so – in der Doku ${geblieben}${fest ? ' (Asbest-Fotos unverändert)' : ''}.`);
+}
+$('pickKern').onclick = nurWesentliches;
 $('pickAll').onclick = () => sammel(() => false, 'Alle in die Doku');
 $('pickNone').onclick = () => sammel(() => true, 'Alle auf „Weg“ – jetzt die gewünschten anhaken');
 $('pickInvert').onclick = () => sammel(it => !it.discard, 'Umgekehrt');
@@ -3848,7 +3874,9 @@ function recompute(){
   if (conflicts) teile.push(`<span class="bad" title="Zwei Fotos bekämen denselben Dateinamen – Beschreibung ändern (Kachel mit rotem Rahmen). Solange gibt es keine Bilddokumentation.">${conflicts} ${conflicts === 1 ? 'Dateiname' : 'Dateinamen'} doppelt</span>`);
   if (storniert) teile.push(`<span class="warn" title="Diese Fotos sind noch Proben zugeordnet, die in LabelKit storniert sind – Hinweis auf der Kachel und in der Fotokarte">⚠ ${storniert} ${storniert === 1 ? 'Foto' : 'Fotos'} bei stornierter Probe</span>`);
   if (tooLong) teile.push(`<span class="bad">${tooLong} Namen sehr lang</span>`);
-  teile.push(`<span><b>${drin}</b> in der Doku${discarded ? ` · ${discarded} weg` : ''}</span>`);
+  // 2.23.0: wie viele Seiten mit Bildern das werden – dieselbe Aufteilung wie im PDF (Einstellung „Bilder pro Seite“ des letzten PDFs)
+  const pdfOpt = loadPdfOpt(), seiten = bildSeiten(S.view.filter(it => !it.discard).map(it => it.secEff), pdfOpt).length;
+  teile.push(`<span title="${seiten ? `So viele Seiten mit Bildern bekommt die Bilddokumentation (${pdfOpt.perPage === 1 ? '1 Bild' : pdfOpt.perPage + ' Bilder'} pro Seite) – dazu kommen Deckblatt und Übersichten.` : ''}"><b>${drin}</b> in der Doku${seiten ? ` auf <b>${seiten}</b> ${seiten === 1 ? 'Bildseite' : 'Bildseiten'}` : ''}${discarded ? ` · ${discarded} weg` : ''}</span>`);
   if (ohne) teile.push(`<button type="button" class="sp-pille" id="btnOhne" title="Zum nächsten Foto ohne Beschreibung springen">${ohne} ${ohne === 1 ? 'Foto' : 'Fotos'} ohne Beschreibung</button>`);
   const st = teile.join('');
   if ($('stats').dataset.k !== st){ $('stats').dataset.k = st; $('stats').innerHTML = st; }
@@ -4229,6 +4257,9 @@ function lbBlaettern(d){
   $('lbDreh').onclick = () => rotate(S.view[S.focus], 90);
   $('lbMark').onchange = () => { markUmschalten(S.view[S.focus]); lbKopf(); };
   $('lbDoku').onchange = () => { const it = S.view[S.focus]; if (it) setDiscard([it], !$('lbDoku').checked); lbKopf(); };
+  // 2.23.0: Nach einem Mausklick auf einen Knopf gilt die Tastatur wieder dem Foto – sonst drückte die Leertaste den Knopf noch einmal
+  // (weiterblättern, drehen). Mit der Tastatur gedrückt (detail 0) bleibt der Fokus auf dem Knopf.
+  $('lightbox').addEventListener('click', e => { if (e.detail && lbOffen() && e.target.closest('#lightbox button')) $('lightbox').focus({ preventScroll: true }); });
   // auf dem Dokument: auch wenn der Fokus kurz außerhalb liegt (z. B. ein eben gedrückter Knopf wird abgeschaltet)
   document.addEventListener('keydown', e => {
     if (!lbOffen() || e.defaultPrevented) return;
@@ -4250,7 +4281,11 @@ function lbBlaettern(d){
     else if (k === '0'){ e.preventDefault(); lbEinpassen(); }
     else if (k === '1'){ e.preventDefault(); lbZoom(1); }
     else if (k === 'r' || k === 'R'){ e.preventDefault(); rotate(S.view[S.focus], 90); }
-    else if ((k === 'Enter' || k === ' ') && !(e.target.closest && e.target.closest('#lightbox button, #lightbox input'))) e.preventDefault();
+    else if ((k === 'Enter' || k === ' ') && !(e.target.closest && e.target.closest('#lightbox button, #lightbox input'))){
+      e.preventDefault();
+      // 2.23.0: Leertaste = in der Doku / Weg, wie auf der Kachel – beim Durchblättern auswählen (Pfeil, Leertaste, Pfeil)
+      const it = S.view[S.focus]; if (k === ' ' && it && !e.repeat && !S.busy && !S.changing){ setDiscard([it], !it.discard); lbKopf(); }
+    }
   });
 }
 
@@ -5597,6 +5632,39 @@ const pdfBaseName = m => m.anlage || docBaseName(m);   // 2.21.0: Anlagenname au
 const loadPdfOpt = () => Object.assign({}, PDF_DEFAULTS, store.get('bu-pdf', {}));
 const pdfPartName = (base, i, n) => n > 1 ? `${base}_Teil_${i}_von_${n}.pdf` : `${base}.pdf`;
 
+/* WESENTLICH – reine Regeln (tests/wesentlich.cjs): Bildseiten wie im PDF und der Vorschlag „Nur das Wesentliche“ (2.23.0) */
+/** Bildseiten: secs = Abschnitt (secEff) je Bild in der Doku, opt = { perPage, secPage } → [[{ i, heading }]] – dieselbe Aufteilung setzt buildAnnex. */
+function bildSeiten(secs, opt){
+  const hasSec = secs.some(Boolean), pages = []; let cur = null, lastSec = null;
+  secs.forEach((s, i) => {
+    const sec = s || '', heading = hasSec && sec && sec !== lastSec ? sec : null;
+    if (hasSec) lastSec = sec;
+    if (!cur || cur.length >= opt.perPage || (heading && opt.secPage && cur.length)){ cur = []; pages.push(cur); }
+    cur.push({ i, heading });
+  });
+  return pages;
+}
+/** Warum ein Foto zum Wesentlichen gehört: 'probe' (Gehört zu Probe), 'uebersicht' (Beschreibung nennt „Übersicht“ oder „Gesamtansicht“,
+    wie „Alles dabei?“ am Handy), 'markiert' (Markierung vom Handy) – sonst ''. f = { desc, probe, markiert } */
+function fotoGrund(f){
+  if (String(f.probe || '').trim()) return 'probe';
+  if (/übersicht|gesamtansicht/i.test(String(f.desc || '').normalize('NFC'))) return 'uebersicht';
+  return f.markiert ? 'markiert' : '';
+}
+/** Vorschlag je Foto: weg[i] = false (bleibt in der Doku), true (Weg) oder null (fest: bleibt, wie es ist – Asbest-Fotos haben ihre eigene Doku).
+    zahl = Fotos in der Doku je Grund, ohneText = abgewählte Fotos ohne Beschreibung, keins = bei keinem Foto ist ein Grund bekannt. */
+function wesentlichPlan(fotos){
+  const zahl = { probe: 0, uebersicht: 0, markiert: 0 }; let ohneText = 0;
+  const weg = fotos.map(f => {
+    if (f.fest) return null;
+    const g = fotoGrund(f);
+    if (g){ zahl[g]++; return false; }
+    if (!String(f.desc || '').trim()) ohneText++;
+    return true;
+  });
+  return { weg, zahl, ohneText, keins: !weg.includes(false) };
+}
+/* Ende WESENTLICH */
 /* Builds all PDF parts. Returns { parts: [{ name, blob, pages, from, to }], failed: [items] }.
    nameFrei(N) → Grundname, unter dem N Teile gespeichert werden („… (2)“, wenn es die Datei schon gibt). Er muss vor dem Setzen feststehen:
    Deckblatt und Seitenkopf nennen genau den Dateinamen (2.21.0). */
@@ -5606,14 +5674,7 @@ async function buildAnnex(meta, items, progress, nameFrei = async () => pdfBaseN
   // 1) paginate image pages (photos are prepared in step 4b, once their frame size is known)
   const enc = new Map(), failed = [];
   const hasSec = items.some(it => it.secEff);
-  const imgPages = []; let cur = null, lastSec = null;
-  items.forEach((it, i) => {
-    const sec = it.secEff || '';
-    const heading = hasSec && sec && sec !== lastSec ? sec : null;
-    if (hasSec) lastSec = sec;
-    if (!cur || cur.length >= opt.perPage || (heading && opt.secPage && cur.length)){ cur = []; imgPages.push(cur); }
-    cur.push({ i, n: it.docNr, it, heading });
-  });
+  const imgPages = bildSeiten(items.map(it => it.secEff), opt).map(pg => pg.map(({ i, heading }) => ({ i, n: items[i].docNr, it: items[i], heading })));
   // 3) sampling points
   const probeRows = [];
   items.forEach(it => it.probe.split(/[,;\/]+/).map(x => x.trim()).filter(Boolean).forEach(p => probeRows.push({ p, n: it.docNr, sec: it.secEff || '', desc: it.desc.trim() })));
@@ -7473,7 +7534,8 @@ const HELP_HTML = `
   <li><b>Mehrere Ortstermine:</b> Ist in der Projektzentrale ein weiterer Ortstermin eingetragen, fragt FotoKit je Ordner einmal, zu welchem Termin er gehört – mit einem Vorschlag aus dem Datum im Ordnernamen (sonst dem Aufnahmedatum): „Ja“ oder „anderer …“. Liegt ein Termin höchstens ${TERMIN_NAH_TAGE} Tage vor oder nach diesem Datum, fragt FotoKit zuerst, ob die Fotos zu ihm gehören („Ja, Termin 2“); erst „Neuen Termin … anlegen“ legt einen neuen an. Passt das Datum zu gar keinem Termin, legt „Anlegen“ ihn in den Projektdaten an. Bis dahin sind die Fotos gelb gestrichelt. Gehört ein Foto zu einem anderen Termin als seine Probe, steht ein kleiner Hinweis auf der Kachel. Über den Fotos „Termin 1 · Termin 2 · Alle“ – die Bilddokumentation entsteht für den gewählten Termin (oder alle) und trägt dessen Datum.</li>
   <li><b>Normale Fotos und Asbest-Fotos getrennt:</b> Sind Asbest-Fotos dabei, steht über den Kacheln „Alle | Normale Fotos | Asbest-Fotos“. FotoKit erkennt sie an der Asbestprobe (z. B. „A1“), an Fotos aus AsbestKit und an Ordnern mit „Asbest“ im Namen. Andere Fotos: anklicken und in der Fotokarte <b>„Asbest-Foto“</b> anhaken (<kbd>Alt+A</kbd>), oder den Haken „Asbest-Fotos“ in der Zeile über einem Ordner setzen. Beim Erstellen der Bilddokumentation unter „Welche Fotos?“ erst „Nur normale Fotos“, danach „Nur Asbest-Fotos“ wählen – das ergibt zwei PDFs mit eigenen Bildnummern, die zweite endet auf <code>_Asbest</code>. Der Dialog sagt, welche fehlt oder veraltet ist. BerichtKit nimmt beide.</li>
   <li><b>Welche Fotos gehören in die Doku?</b> Jede Kachel hat oben links den Haken „in der Doku“. Ohne Haken ist das Foto <b>Weg</b> (abgeblendet, bleibt an seinem Platz, bekommt keine Bildnummer) – dasselbe wie der Knopf „Weg“ in der Fotokarte. Sollen nur wenige Fotos in die Doku: über den Kacheln „Keine“, dann die gewünschten anhaken. „Alle“, „Keine“ und „Umkehren“ lassen sich rückgängig machen. Nichts wird gelöscht.</li>
-  <li><b>Foto groß ansehen:</b> Knopf <b>⛶</b> unten rechts auf der Kachel (oder Doppelklick, Taste <kbd>V</kbd>) öffnet das Foto im <b>Vollbild</b> in voller Auflösung. Mit ‹ › oder den Pfeiltasten durch die Fotos blättern; ein Klick ins Foto oder das Mausrad zoomt hinein, Ziehen verschiebt den Ausschnitt, „Einpassen“ zeigt wieder das ganze Foto. „Drehen“ und „in der Doku“ unten wirken wie in der Fotokarte. <kbd>Esc</kbd> schließt. Über den Fotos stellt <b>„Kacheln: Klein · Mittel · Groß“</b> die Größe der Kacheln ein (merkt sich der Browser).</li>
+  <li><b>Kurze Bilddokumentation:</b> Unten steht neben der Zahl der Fotos, wie viele <b>Bildseiten</b> das werden. <b>„Nur das Wesentliche“</b> über den Kacheln macht einen Vorschlag: Übersichtsfotos (die Beschreibung nennt „Übersicht“), Fotos mit Probe und Fotos mit Markierung vom Handy bleiben in der Doku, alle anderen werden Weg. Danach das Besondere wieder anhaken – am schnellsten im Vollbild mit Pfeiltasten und <kbd>Leertaste</kbd>. „Rückgängig“ stellt den Stand davor wieder her; Asbest-Fotos bleiben, wie sie sind.</li>
+  <li><b>Foto groß ansehen:</b> Knopf <b>⛶</b> unten rechts auf der Kachel (oder Doppelklick, Taste <kbd>V</kbd>) öffnet das Foto im <b>Vollbild</b> in voller Auflösung. Mit ‹ › oder den Pfeiltasten durch die Fotos blättern; ein Klick ins Foto oder das Mausrad zoomt hinein, Ziehen verschiebt den Ausschnitt, „Einpassen“ zeigt wieder das ganze Foto. „Drehen“ und „in der Doku“ unten wirken wie in der Fotokarte; die <kbd>Leertaste</kbd> schaltet „in der Doku“ / Weg. <kbd>Esc</kbd> schließt. Über den Fotos stellt <b>„Kacheln: Klein · Mittel · Groß“</b> die Größe der Kacheln ein (merkt sich der Browser).</li>
   <li><b>Beschreiben:</b> Foto anklicken – rechts erscheint die Fotokarte. „Was ist zu sehen?“ eintippen, <kbd>Enter</kbd> springt zum nächsten Foto. Darunter „Gehört zu Probe“ (z. B. „P1“, mehrere mit Komma; die Liste schlägt die Proben aus LabelKit vor) und „Raum / Abschnitt“ (z. B. „Küche“ – gilt für die folgenden Fotos mit und wird im PDF eine Zwischenüberschrift; im Raster steht je Abschnitt eine Trennzeile). Gelb umrandete Kacheln haben noch keine Beschreibung – unten „n Fotos ohne Beschreibung“ springt zum nächsten. In LabelKit stornierte Proben bietet FotoKit nicht an; ist ein Foto noch so einer Probe zugeordnet, steht ein Hinweis auf der Kachel und in der Karte, und vor PDF und ZIP fragt FotoKit nach – ordne es dann einer anderen Probe zu oder lege es mit „Weg“ beiseite.</li>
   <li><b>Nach Wohnungen oder Räumen ordnen:</b> „Abschnitte“ über den Fotos öffnet links eine Leiste. Mit „＋ Neuer Abschnitt“ z. B. „1. OG, Wohnung links“ anlegen (<kbd>Enter</kbd>, dann gleich den nächsten). Fotos auswählen – <kbd>Strg</kbd> + Klick für einzelne, <kbd>Umschalt</kbd> + Klick für alle von … bis, oder der Kreis unten links auf der Kachel – und eines davon auf den Abschnitt ziehen: Alle ausgewählten kommen mit. Ohne Ziehen: über den Fotos „In Abschnitt …“ wählen. ✎ benennt um, „Rückgängig“ steht danach oben. Die Fotodateien bleiben im Ordner, wo sie sind; sind die Fotos auf mehrere Ordner verteilt, steht der Abschnitt in jedem Ordner einmal.</li>
   <li><b>Reihenfolge:</b> Die Reihenfolge der Kacheln ist die Reihenfolge im PDF (Bild 1, 2, 3 …). Kachel ziehen oder in der Fotokarte „◂ Früher“ / „Später ▸“. „Mehr …“ › „Sortierung …“ ordnet nach Dateiname, Aufnahmedatum, Abschnitt (Begehung) oder Probe (P1, P2 … – Fotos ohne Probe ans Ende, bei mehreren Proben zählt die erste). Schiefe Fotos mit „↻ Drehen“ (gilt nur für PDF und ZIP).</li>
@@ -7502,7 +7564,7 @@ const HELP_HTML = `
   <tr><td><kbd>Alt+A</kbd></td><td>Asbest-Foto an / aus</td></tr>
   <tr><td><kbd>Alt+←</kbd> / <kbd>Alt+→</kbd></td><td>Foto eine Stelle früher / später</td></tr>
   <tr><td><kbd>Alt+R</kbd> / <kbd>Alt+Shift+R</kbd></td><td>rechts / links drehen</td></tr>
-  <tr><td><kbd>V</kbd>, ⛶ auf der Kachel, Doppelklick oder Klick auf das Foto in der Fotokarte</td><td>Vollbild: <kbd>←</kbd> <kbd>→</kbd> blättern, Klick ins Foto / Mausrad / <kbd>+</kbd> <kbd>−</kbd> zoomen, Ziehen verschiebt, <kbd>0</kbd> einpassen, <kbd>1</kbd> 100 %, <kbd>R</kbd> drehen, <kbd>Esc</kbd> schließt</td></tr>
+  <tr><td><kbd>V</kbd>, ⛶ auf der Kachel, Doppelklick oder Klick auf das Foto in der Fotokarte</td><td>Vollbild: <kbd>←</kbd> <kbd>→</kbd> blättern, Klick ins Foto / Mausrad / <kbd>+</kbd> <kbd>−</kbd> zoomen, Ziehen verschiebt, <kbd>0</kbd> einpassen, <kbd>1</kbd> 100 %, <kbd>R</kbd> drehen, <kbd>Leertaste</kbd> in der Doku / Weg, <kbd>Esc</kbd> schließt</td></tr>
   <tr><td><kbd>F1</kbd></td><td>diese Kurzanleitung</td></tr>
 </table>
 <h4>Gut zu wissen</h4>
