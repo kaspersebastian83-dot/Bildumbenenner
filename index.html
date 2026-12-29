@@ -122,6 +122,41 @@ main#app{flex:1;flex-direction:column;gap:8px;min-height:0;padding:10px 32px 0} 
 .row.discarded .tdesc{color:var(--muted)}
 .row.discarded .tsub{color:var(--muted)}
 .row.dragging{opacity:.35}
+/* 2.22.0: ausgewählte Fotos (Strg/Umschalt + Klick oder der Kreis unten links) und die Leiste „Abschnitte“ */
+.row.gewaehlt,.row.gewaehlt.leer,.row.gewaehlt.conflict{border:3px solid var(--sp-app-dunkel);margin:0;background:color-mix(in srgb,var(--sp-app) 14%,var(--panel))}
+.wahl-knopf{position:absolute;left:6px;bottom:6px;z-index:1;width:30px;height:30px;padding:0;border:2px solid #fff;border-radius:50%;background:rgba(23,34,44,.45);color:#fff;font-size:16px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.35);opacity:0}
+.row:hover .wahl-knopf,.row:focus .wahl-knopf,.row.active .wahl-knopf,#list.hat-wahl .wahl-knopf{opacity:1}
+@media (hover:none){.wahl-knopf{opacity:1}}
+.wahl-knopf[aria-pressed="true"]{background:var(--sp-app-dunkel)}
+.wahl-knopf[aria-pressed="true"]::before{content:"✓"}
+#wahlLeiste{flex:1 0 100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:6px 12px;border-radius:9px;background:var(--sp-app-dunkel);color:#fff}
+#wahlLeiste[hidden]{display:none}
+#wahlLeiste select{height:34px;padding:0 8px;max-width:260px;font-size:14px;color:var(--text)}
+#wahlLeiste button{color:var(--text)}
+#btnAb[aria-expanded="true"]{border-color:var(--sp-app-dunkel);color:var(--sp-app-dunkel);font-weight:700}
+#abLeiste{flex:0 0 220px;align-self:flex-start;max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:12px;background:var(--panel);border-radius:var(--sp-radius);box-shadow:var(--sp-schatten);font-size:14px}
+#abLeiste[hidden]{display:none}
+#abLeiste h2{margin:0;font-size:15px;flex:1}
+.ab-kopf{display:flex;align-items:center}
+.ab-kopf button,.ab-zeile .ab-klein{flex:none;width:28px;height:28px;padding:0;border:0;background:none;color:var(--muted);font-size:14px}
+#abLeiste .hint{margin:0;font-size:12.5px;line-height:1.35;color:var(--muted)}
+#abListe{display:flex;flex-direction:column;gap:6px}
+.ab-zeile{display:flex;align-items:center;gap:2px;padding:2px 4px 2px 2px;border:2px solid var(--line);border-radius:9px;background:var(--bg)}
+.ab-zeile .ab-name{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;padding:6px 8px;border:0;background:none;text-align:left;font-weight:600;line-height:1.25;overflow-wrap:anywhere;height:auto;white-space:normal}
+.ab-name small{font-weight:400;font-size:12px;color:var(--muted)}
+.ab-zeile.ohne .ab-name{color:var(--muted)}
+.ab-zeile.ziel,#abNeu.ziel{border:2px dashed var(--sp-app-dunkel);background:color-mix(in srgb,var(--sp-app) 20%,var(--panel))}
+.fk-abschnitt.ziel{color:var(--sp-app-dunkel);outline:2px dashed var(--sp-app-dunkel);outline-offset:3px;border-radius:6px}
+#abNeu{min-height:40px;border:2px dashed var(--line2);background:none;color:var(--sp-app-dunkel);font-weight:600}
+#abForm{display:flex;flex-direction:column;gap:6px}
+#abForm[hidden],#abNeu[hidden]{display:none}
+#abForm label{font-weight:700;font-size:13px}
+#abForm input{width:100%;margin-top:4px;padding:8px 10px;border-radius:8px;font-weight:400;font-size:14px}
+#abForm .ab-knoepfe{display:flex;gap:6px}
+#abForm .ab-knoepfe button{flex:1;height:34px;font-size:13.5px}
+#abMeldung{color:var(--warn);font-size:12.5px}
+#abMeldung:empty{display:none}
+#wahlBild{position:fixed;left:-999px;top:0;padding:9px 15px;border-radius:9px;background:#22323a;color:#fff;font-size:14px;font-weight:700}
 .row.drop-before{box-shadow:-5px 0 0 0 var(--sp-app)}
 .row.drop-after{box-shadow:5px 0 0 0 var(--sp-app)}
 /* ---------- Fotokarte rechts ---------- */
@@ -186,7 +221,7 @@ footer{flex-shrink:0;position:relative;z-index:5;display:flex;align-items:center
 /* Sortierung (Dialog mit Kacheln) */
 .fk-sort{display:flex;gap:10px;flex-wrap:wrap}
 @media (max-width:560px){.dialog .form{grid-template-columns:1fr}.dialog .form .wide{grid-column:auto}}
-@media (max-width:1100px){ main#app{padding:10px 16px 0} footer{padding:8px 16px} #previewPane{flex-basis:320px} #list{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))} }
+@media (max-width:1100px){ main#app{padding:10px 16px 0} footer{padding:8px 16px} #previewPane{flex-basis:320px} #abLeiste{flex-basis:190px} #list{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))} }
 /* Schmale Fenster: Karte über den Kacheln, ganze Seite scrollt */
 @media (max-width:760px){
   html,body{height:auto;min-height:100%}
@@ -194,6 +229,7 @@ footer{flex-shrink:0;position:relative;z-index:5;display:flex;align-items:center
   .fk-body{flex-direction:column}
   #previewPane{flex:none;order:-1;width:100%;align-self:stretch;max-height:none}
   #listWrap{overflow:visible}
+  #abLeiste{flex:none;width:100%;max-height:none}
   #pickBar{position:static}
   footer{padding:10px 12px;position:sticky;bottom:0}
   #fkMeldung{padding:8px 12px 0}
@@ -482,6 +518,17 @@ body{font-family:var(--sp-font);background:var(--sp-bg);color:var(--sp-text)}
   </div>
   <div id="heicCard" class="sp-karte" hidden><span id="heicText"></span><button id="btnHeic" class="sp-knopf sp-knopf-app">iPhone-Fotos umwandeln</button></div>
   <div class="fk-body">
+    <aside id="abLeiste" aria-label="Abschnitte" hidden>
+      <div class="ab-kopf"><h2>Abschnitte</h2><button type="button" id="abZu" title="Leiste ausblenden" aria-label="Leiste ausblenden">✕</button></div>
+      <p class="hint">Fotos mit Strg + Klick auswählen und auf einen Abschnitt ziehen.</p>
+      <div id="abListe" role="list"></div>
+      <button type="button" id="abNeu">＋ Neuer Abschnitt</button>
+      <form id="abForm" hidden autocomplete="off">
+        <label><span id="abFormT">Neuer Abschnitt</span><input id="abName" type="text" maxlength="80" placeholder="z. B. 1. OG, Wohnung links"></label>
+        <span id="abMeldung" role="status"></span>
+        <span class="ab-knoepfe"><button type="submit" id="abOk" class="primary">Anlegen</button><button type="button" id="abAb">Fertig</button></span>
+      </form>
+    </aside>
     <section id="listWrap" aria-label="Fotos">
       <div id="terminWahl" role="group" aria-label="Ortstermin" hidden></div>
       <div id="terminZeile" role="status" hidden></div>
@@ -491,8 +538,12 @@ body{font-family:var(--sp-font);background:var(--sp-bg);color:var(--sp-text)}
         <button id="pickAll" title="Alle Fotos in die Doku (Weg aufheben)">Alle</button>
         <button id="pickNone" title="Alle Fotos auf „Weg“ – danach die gewünschten anhaken">Keine</button>
         <button id="pickInvert" title="In der Doku ↔ Weg tauschen">Umkehren</button>
+        <button type="button" id="btnAb" aria-expanded="false" aria-controls="abLeiste" title="Fotos nach Wohnungen oder Bereichen ordnen – jeder Abschnitt wird im PDF eine Zwischenüberschrift">Abschnitte</button>
         <span class="hint">Haken = kommt in die Bilddokumentation. Ohne Haken = Weg.</span>
         <span id="kachelGroesse" role="group" aria-label="Kachelgröße"><span class="kg-lbl">Kacheln:</span><span class="kg-seg"><button type="button" data-kg="k" title="Kleine Kacheln – mehr Fotos auf einen Blick">Klein</button><button type="button" data-kg="m" title="Kacheln wie bisher">Mittel</button><button type="button" data-kg="g" title="Große Kacheln – mehr zu erkennen, weniger Fotos auf einen Blick">Groß</button></span></span>
+        <div id="wahlLeiste" role="group" aria-label="Ausgewählte Fotos" hidden><b id="wahlZahl" aria-live="polite"></b>
+          <select id="wahlZiel" aria-label="Ausgewählte Fotos in einen Abschnitt"></select>
+          <button type="button" id="wahlAuf" title="Esc">Auswahl aufheben</button></div>
       </div>
       <div id="ohneFoto" role="status" hidden></div>
       <div id="list" role="list"></div>
@@ -657,11 +708,12 @@ body{font-family:var(--sp-font);background:var(--sp-bg);color:var(--sp-text)}
 
 /* ---------- version ---------- */
 const APP_NAME = 'FotoKit';   // display name (technical names – web address, _Bildumbenenner.json, storage keys – stay „Bildumbenenner“)
-const APP_VERSION = '2.21.0';
+const APP_VERSION = '2.22.0';
 // Generated from this HTML's bytes with the build value normalized; no project format change.
-const APP_BUILD = 'sha256:ac2722855b7379195816a5925d9230f6c561d6485081cc43eb1da4861f8f2c49';
+const APP_BUILD = 'sha256:d2fbc3b41c176d2cd359d1f851e7745b18eea62dfdb95e87d56f5a0a1e00d2f5';
 const APP_DATE = '2026-12-29';
 const CHANGELOG = [
+  ['2.22.0', '29.12.2026', 'Abschnitte links und mehrere Fotos auf einmal (Rückmeldung VD): „Abschnitte“ über den Fotos zeigt links eine Leiste. Dort Abschnitte wie „1. OG, Wohnung links“ vorab anlegen, dann Fotos hineinziehen. Mehrere Fotos auswählen mit Strg + Klick, Umschalt + Klick (von … bis) oder dem Kreis unten links auf der Kachel; gezogen werden alle zusammen, ohne Ziehen geht es über „In Abschnitt …“. Abschnitte lassen sich in der Leiste umbenennen, leere entfernen, das Verschieben rückgängig machen. Die Fotodateien bleiben im Ordner, wo sie sind; in der Bilddokumentation steht je Abschnitt wie bisher eine Zwischenüberschrift. Behoben: Wurde das erste Foto eines Abschnitts weggezogen, verschoben oder auf „Weg“ gestellt, rutschten die übrigen Fotos ohne Hinweis in den Abschnitt davor. Sie bleiben jetzt, wo sie waren, auch beim Sortieren.'],
   ['2.21.0', '29.12.2026', '„Anlagenname“ statt „Anlagen-Nr.“: Der Bericht nennt im Anlagenverzeichnis nur noch den Dateinamen, darum steht auf der Bilddokumentation jetzt auch der Name statt „Anlage 2“ – auf dem Deckblatt und oben auf jeder Seite. Das Feld ist mit dem Dateinamen vorausgefüllt (z. B. „Bilddokumentation_26.0123_2026-12-29“, bei Asbest-Fotos mit „_Asbest“) und keine Pflichtangabe mehr. Wer es ändert, ändert Dateiname und Aufdruck zusammen, nur für diese eine PDF. Der Name muss mit „Bilddokumentation“ anfangen, sonst fände BerichtKit die PDF nicht; FotoKit sagt es dann. Schon erstellte PDFs bleiben gültig, eine früher eingetragene Nummer wird nicht mehr verwendet. Die Anweisung in der ZIP für die KI nennt ebenfalls den neuen Namen.'],
   ['2.20.0', '28.12.2026', 'Zwei Bilddokumentationen aus einem Projekt: Gibt es Asbest-Fotos, steht über den Fotos „Alle | Normale Fotos | Asbest-Fotos“, und beim Erstellen fragt FotoKit „Welche Fotos?“. Jede Doku zählt ihre Bilder selbst ab 1. Die der Asbest-Fotos heißt „Bilddokumentation_26.0123_2026-12-28_Asbest.pdf“, die der normalen Fotos wie bisher. Asbest-Fotos erkennt FotoKit an der Probe (A1 … bzw. Asbestprobe in LabelKit), an Fotos aus AsbestKit und an Ordnern mit „Asbest“ im Namen; alles andere mit dem Haken „Asbest-Foto“ in der Fotokarte oder „Asbest-Fotos“ für einen ganzen Ordner. FotoKit zeigt, welche der beiden Dokus fehlt oder veraltet ist; BerichtKit (ab 1.39.0) nimmt beide in den Bericht. Wer alles in einer Doku möchte, macht es wie bisher.'],
   ['2.19.2', '24.12.2026', 'Sicherungen aus AsbestKit mit Aufklebern am Beutel (AsbestKit ab 1.29.0) lassen sich einlesen. An den Fotos und ihren Beschreibungen ändert sich nichts.'],
@@ -771,7 +823,7 @@ const verCmp = (a, b) => { const x = verNum(a), y = verNum(b); for (let i = 0; i
 const $ = id => document.getElementById(id);
 const IMG_EXT = ['jpg','jpeg','png','webp','gif','bmp','tif','tiff','heic','heif'];
 const PREVIEWABLE = ['jpg','jpeg','png','webp','gif','bmp'];
-const S = { dir:null, proj:null, onlyDesc:false, items:[], view:[], otherNames:new Set(), focus:-1, lastRun:null, busy:false, changing:false, pvToken:0, pvUrl:null, pvFuer:null,
+const S = { wahl:new Set(), wahlAnker:null, dragAlle:[], dir:null, proj:null, onlyDesc:false, items:[], view:[], otherNames:new Set(), focus:-1, lastRun:null, busy:false, changing:false, pvToken:0, pvUrl:null, pvFuer:null,
   unlesbar:new Set(), tiefer:[], herkunft:new Map(), ansicht:'alle', fotoArt:'alle', dokuTerminAnders:[] };   // 2.7.0: nicht lesbare/tiefere Unterordner, Herkunft (O8), gezeigter Termin
 const DISCARD_DIR = '_aussortiert';
 const TMP_PREFIX = 'umb-tmp_';
@@ -1106,7 +1158,7 @@ function dokuTerminPruefen(){
     P.data.extensions = neu;
   }
 }
-const DOKU_FELDER = ['bilddoku', 'dokuGeaendert', 'bilddokus', 'dokuGeaendertJe', 'ordnerTermine'];   // eigener Abgleich (dokuStandMischen, ordnerTermineMischen)
+const DOKU_FELDER = ['bilddoku', 'dokuGeaendert', 'bilddokus', 'dokuGeaendertJe', 'ordnerTermine', 'abschnitte'];   // eigener Abgleich (dokuStandMischen, ordnerTermineMischen, abschnitteMischen)
 /** Doku-Inhalte vergleichbar (Schlüsselreihenfolge und Reihenfolge von „aussortiert“ egal, fehlend = leer) */
 const kanonisch = v => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map(n => [n, x[n]])) : x);
 /** E2 (Audit Lauf 5): „extra“ ohne die beim Zuordnen gemerkte LabelKit-Beschreibung (lk) – die steht nicht in der Bilddoku. */
@@ -1152,6 +1204,12 @@ function ordnerTermineMischen(b, o, t, out){
     if (v !== undefined) r[k] = clone(v);
   }
   return { ordnerTermine: r };
+}
+/** 2.22.0: von Hand angelegte Abschnitte zweier Fenster zusammenlegen – nie ein Widerspruch: was eine Seite anlegt, kommt dazu, was eine entfernt, geht weg. */
+function abschnitteMischen(b, o, t){
+  const f = x => x && Array.isArray(x.abschnitte) ? x.abschnitte : [], bb = f(b), oo = f(o), tt = f(t);
+  if (![o, t].some(x => x && x.abschnitte !== undefined)) return {};
+  return { abschnitte: [...oo.filter(n => tt.includes(n) || !bb.includes(n)), ...tt.filter(n => !oo.includes(n) && !bb.includes(n))] };
 }
 
 function projToJson(d = P.data){
@@ -1393,7 +1451,7 @@ function mergeExternal(theirs){
   const m = {};
   for (const kind of ['drafts', 'rot', 'extra', 'orig', 'hash', 'meta', 'imageExtensions']) m[kind] = mergeMap(b[kind], o[kind], theirs[kind], kind, out);
   m.extensions = { ...mergeMap(ohneDokuStand(b.extensions), ohneDokuStand(o.extensions), ohneDokuStand(theirs.extensions), 'extensions', out), ...dokuStandMischen(o.extensions, theirs.extensions),
-    ...ordnerTermineMischen(b.extensions, o.extensions, theirs.extensions, out) };
+    ...ordnerTermineMischen(b.extensions, o.extensions, theirs.extensions, out), ...abschnitteMischen(b.extensions, o.extensions, theirs.extensions) };
   m.settings = theirs.settings || o.settings ? mergeMap(b.settings, o.settings, theirs.settings, 'settings', out) : null;
   m.discard = Object.keys(mergeMap(asSet(b.discard), asSet(o.discard), asSet(theirs.discard), 'discard', out));
   const orderChanged = !same(o.order, b.order) ? false : !same(theirs.order, o.order);
@@ -3194,25 +3252,41 @@ function buildRows(){
       vb.addEventListener('click', e => { e.stopPropagation(); const i = S.view.indexOf(it); if (i < 0) return; setFocus(i, false); openLightbox(); });
       vb.addEventListener('dblclick', e => e.stopPropagation());
       it.vb = vb; thumb.appendChild(vb);
+      const wk = document.createElement('button');   // 2.22.0: auswählen ohne Tastatur
+      wk.type = 'button'; wk.className = 'wahl-knopf'; wk.tabIndex = -1; wk.title = 'Auswählen – mehrere Fotos zusammen in einen Abschnitt legen (auch Strg + Klick, Umschalt + Klick)';
+      wk.setAttribute('aria-label', 'Auswählen: ' + it.name); wk.setAttribute('aria-pressed', 'false');
+      wk.addEventListener('mousedown', e => e.stopPropagation());
+      wk.addEventListener('click', e => { e.stopPropagation(); if (e.shiftKey) wahlBis(it); else wahlUmschalten(it); });
+      wk.addEventListener('dblclick', e => e.stopPropagation());
+      it.wk = wk; thumb.appendChild(wk);
       r.setAttribute('aria-label', it.name);
-      r.addEventListener('click', e => { if (e.target.closest('.pick')) return; setFocus(S.view.indexOf(it), true); });
-      r.addEventListener('dblclick', e => { if (!e.target.closest('.pick, .vb-knopf')) openLightbox(); });
+      r.addEventListener('click', e => {
+        if (e.target.closest('.pick')) return;
+        if (e.shiftKey) return wahlBis(it);
+        if (e.ctrlKey || e.metaKey) return wahlUmschalten(it, true);
+        wahlLeeren(); S.wahlAnker = it; setFocus(S.view.indexOf(it), true);
+      });
+      r.addEventListener('dblclick', e => { if (!e.target.closest('.pick, .vb-knopf') && !e.shiftKey && !e.ctrlKey && !e.metaKey) openLightbox(); });
       r.addEventListener('keydown', listKey);
       const pk = r.querySelector('.pick input');
       pk.setAttribute('aria-label', 'In die Bilddokumentation: ' + it.name);
       pk.tabIndex = -1;   // ein Tabstopp je Kachel genügt – Leertaste auf der Kachel setzt/nimmt den Haken
       pk.addEventListener('change', () => setDiscard([it], !pk.checked));
       // Ziehen: die ganze Kachel (außer dem Haken); Einfügemarke links oder rechts
-      r.addEventListener('mousedown', e => { r.draggable = !e.target.closest('.pick, .vb-knopf'); });
+      r.addEventListener('mousedown', e => { if (e.shiftKey) e.preventDefault(); r.draggable = !e.target.closest('.pick, .vb-knopf'); });   // Umschalt + Klick soll keinen Text markieren
       r.addEventListener('mouseup', () => { r.draggable = false; });
       r.addEventListener('dragstart', e => {
         if (e.target !== r) return;
-        S.drag = it; e.dataTransfer.effectAllowed = 'move';
+        if (!S.wahl.has(it)) wahlLeeren();   // ein nicht ausgewähltes Foto zieht nur sich selbst
+        S.drag = it; S.dragAlle = S.wahl.size ? S.view.filter(x => S.wahl.has(x)) : [it]; e.dataTransfer.effectAllowed = 'move';
         e.dataTransfer.setData('text/plain', it.name);
-        try{ e.dataTransfer.setDragImage(r, 40, 20); }catch(_){}
-        requestAnimationFrame(() => r.classList.add('dragging'));
+        try{
+          if (S.dragAlle.length > 1){ const b = document.createElement('div'); b.id = 'wahlBild'; b.textContent = fotoZahl(S.dragAlle.length); document.body.appendChild(b); e.dataTransfer.setDragImage(b, 10, 10); setTimeout(() => b.remove()); }
+          else e.dataTransfer.setDragImage(r, 40, 20);
+        }catch(_){}
+        const alle = S.dragAlle; requestAnimationFrame(() => { if (S.drag) alle.forEach(x => x.el.classList.add('dragging')); });
       });
-      r.addEventListener('dragend', () => { r.draggable = false; S.drag = null; r.classList.remove('dragging'); clearDropMarks(); });
+      r.addEventListener('dragend', () => { r.draggable = false; S.drag = null; S.dragAlle = []; document.querySelectorAll('.row.dragging').forEach(x => x.classList.remove('dragging')); clearDropMarks(); });
       r.addEventListener('dragover', e => {
         if (!S.drag) return;
         e.preventDefault(); e.dataTransfer.dropEffect = 'move';
@@ -3220,7 +3294,7 @@ function buildRows(){
         const after = e.clientX > rect.left + rect.width / 2;
         if (S.dropTarget && S.dropTarget.it === it && S.dropTarget.after === after) return;
         clearDropMarks();
-        if (S.drag !== it) r.classList.add(after ? 'drop-after' : 'drop-before');
+        if (!S.dragAlle.includes(it)) r.classList.add(after ? 'drop-after' : 'drop-before');
         S.dropTarget = { it, after };
       });
       r.addEventListener('drop', e => {
@@ -3234,6 +3308,7 @@ function buildRows(){
     it.el.classList.toggle('rotated', !!rotOf(it));
     list.appendChild(it.el);
   });
+  wahlZeigen();   // 2.22.0: nur Gezeigtes bleibt ausgewählt
   updatePickBar();
 }
 /* Raster mit der Tastatur: ←/→ voriges/nächstes, ↑/↓ eine Reihe, Enter = beschreiben, Leertaste = in der Doku / Weg, Alt+←/→ verschieben */
@@ -3252,6 +3327,9 @@ function listKey(e){
   if (i < 0) return;
   if (i !== S.focus) setFocus(i, false);
   if (e.altKey && !e.ctrlKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')){ e.preventDefault(); move(S.view[i], e.key === 'ArrowLeft' ? -1 : 1); const it = S.view[S.focus]; if (it) it.el.focus({ preventScroll: true }); return; }
+  if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.key === ' ' || e.key.toLowerCase() === 'a')){   // 2.22.0
+    e.preventDefault(); if (e.key === ' ') wahlUmschalten(S.view[i]); else { S.view.forEach(x => S.wahl.add(x)); wahlZeigen(); } return;
+  }
   if (e.altKey || e.ctrlKey || e.metaKey) return;
   let j = null;
   if (e.key === 'ArrowRight') j = i + 1; else if (e.key === 'ArrowLeft') j = i - 1;
@@ -3263,7 +3341,7 @@ function listKey(e){
   if (j === null) return;
   e.preventDefault();
   j = Math.max(0, Math.min(S.view.length - 1, j));
-  setFocus(j, false); S.view[j].el.focus({ preventScroll: true });
+  setFocus(j, false); S.view[j].el.focus({ preventScroll: true }); if (!S.wahl.size) S.wahlAnker = S.view[j];
 }
 
 /* ---------- In der Doku / Weg (2.0, ersetzt die Haken-Auswahl aus 1.28) ----------
@@ -3277,10 +3355,11 @@ function zeigeWeg(it){
 }
 function setDiscard(items, weg){
   if ($('bPickUndo')) hideBanner();   // „Rückgängig“ von Alle/Keine/Umkehren gilt nur bis zur nächsten Einzeländerung
+  if ($('bAbUndo')) hideBanner();
   let n = 0;
-  for (const it of items) if (it.discard !== weg){ it.discard = weg; zeigeWeg(it); n++; }
+  abschnitteHalten(() => { for (const it of items) if (it.discard !== weg){ it.discard = weg; zeigeWeg(it); n++; } if (n){ saveDiscards(); recompute(); } });
   if (!n) return 0;
-  saveDiscards(); recompute(); updatePickBar();
+  updatePickBar();
   return n;
 }
 function updatePickBar(){
@@ -3296,14 +3375,14 @@ function sammel(fn, was){
   if (S.busy) return;
   const vorher = S.view.map(it => [it, it.discard]);
   let n = 0;
-  for (const it of S.view){ const w = !!fn(it); if (it.discard !== w){ it.discard = w; zeigeWeg(it); n++; } }
+  abschnitteHalten(() => { for (const it of S.view){ const w = !!fn(it); if (it.discard !== w){ it.discard = w; zeigeWeg(it); n++; } } if (n){ saveDiscards(); recompute(); } });
   if (!n) return;
-  saveDiscards(); recompute(); updatePickBar();
+  updatePickBar();
   const drin = S.view.filter(x => !x.discard).length;
   banner('ok', `${was}: In der Doku jetzt ${drin} von ${S.view.length} Fotos. Nichts wird gelöscht. <span class="spacer"></span><button id="bPickUndo">Rückgängig</button>`);
   $('bPickUndo').onclick = () => {
-    for (const [it, d] of vorher) if (S.items.includes(it) && it.discard !== d){ it.discard = d; zeigeWeg(it); }
-    saveDiscards(); recompute(); updatePickBar(); hideBanner();
+    abschnitteHalten(() => { for (const [it, d] of vorher) if (S.items.includes(it) && it.discard !== d){ it.discard = d; zeigeWeg(it); } saveDiscards(); recompute(); });
+    updatePickBar(); hideBanner();
   };
 }
 $('pickAll').onclick = () => sammel(() => false, 'Alle in die Doku');
@@ -3359,17 +3438,34 @@ function guardStorno(next){
 
 function clearDropMarks(){
   S.dropTarget = null;
-  document.querySelectorAll('.drop-before,.drop-after').forEach(el => el.classList.remove('drop-before','drop-after'));
+  document.querySelectorAll('.drop-before,.drop-after,.ziel').forEach(el => el.classList.remove('drop-before','drop-after','ziel'));
+}
+/** 2.22.0: Abschnitt, in den ein Foto neben `ziel` kommt – der von `ziel`, bei einem Weg-Foto der des nächsten Fotos in der Doku. null = anderer Ordner, bleibt */
+function abschnittBei(ziel, it){
+  if (gruppeVon(ziel) !== gruppeVon(it)) return null;
+  if (!ziel.discard) return ziel.secEff;
+  const v = S.view, k = v.indexOf(ziel), ok = x => !x.discard && x !== it && gruppeVon(x) === gruppeVon(it);
+  const n = v.slice(0, k).reverse().find(ok) || v.slice(k).find(ok);
+  return n ? n.secEff : null;
 }
 function dropOn(target, after){
-  const it = S.drag;
+  const it = S.drag, alle = S.dragAlle.length ? S.dragAlle : [it];
   clearDropMarks();
-  if (!it || it === target) return;
-  S.items.splice(S.items.indexOf(it), 1);
-  S.items.splice(S.items.indexOf(target) + (after ? 1 : 0), 0, it);
+  if (!it || alle.includes(target)) return;
+  const undo = abUndoStand();
+  abschnitteHalten(() => {
+    S.items = S.items.filter(x => !alle.includes(x));
+    S.items.splice(S.items.indexOf(target) + (after ? 1 : 0), 0, ...alle);
+    vonHandSortiert();
+  }, new Map(alle.filter(x => !x.discard).map(x => [x, abschnittBei(target, x)]).filter(([, a]) => a !== null)));
+  wahlLeeren();
+  setFocus(S.view.indexOf(it), false);
+  abVerschobenMelden(alle, undo);
+}
+/** Neue Reihenfolge in S.items zeigen und merken – gilt ab jetzt „von Hand“ */
+function vonHandSortiert(){
   cfg.sort = 'manual'; $('sort').value = 'manual'; store.set('bu-settings', cfg);
   buildRows(); recompute(); saveOrder();
-  setFocus(S.view.indexOf(it), false);
 }
 // auto-scroll the list while dragging near its top or bottom edge
 $('listWrap').addEventListener('dragover', e => {
@@ -3395,10 +3491,14 @@ function move(it, dir){
   if (!it.discard) while (j >= 0 && j < v.length && v[j].discard) j += dir;
   if (j < 0 || j >= v.length) return;
   if (document.activeElement === $('fDesc')) geistVerwerfen(it, $('fDesc'));   // offener Vorschlag gehört zu diesem Foto
-  S.items.splice(S.items.indexOf(it), 1);
-  S.items.splice(S.items.indexOf(v[j]) + (dir > 0 ? 1 : 0), 0, it);
-  cfg.sort = 'manual'; $('sort').value = 'manual'; store.set('bu-settings', cfg);
-  buildRows(); recompute(); saveOrder(); setFocus(S.view.indexOf(it), false);
+  if ($('bAbUndo')) hideBanner();
+  const ab = it.discard ? null : abschnittBei(v[j], it);
+  abschnitteHalten(() => {
+    S.items.splice(S.items.indexOf(it), 1);
+    S.items.splice(S.items.indexOf(v[j]) + (dir > 0 ? 1 : 0), 0, it);
+    vonHandSortiert();
+  }, ab === null ? null : new Map([[it, ab]]));
+  setFocus(S.view.indexOf(it), false);
 }
 
 let draftTimer;
@@ -3431,7 +3531,7 @@ async function makeThumb(it){
   if (!PREVIEWABLE.includes(ext)){
     if (HEIC_EXT.includes(ext)){ box.textContent = 'iPhone-Foto – noch nicht umgewandelt'; box.classList.add('heic'); }
     else box.textContent = ext.toUpperCase();
-    if (it.vb) box.appendChild(it.vb);
+    if (it.vb) box.append(it.vb, it.wk);
     return;
   }
   try{
@@ -3448,9 +3548,228 @@ async function makeThumb(it){
     it.thumbUrl = url;
     box.innerHTML = ''; const img = new Image(); img.src = url; img.alt = ''; img.draggable = false; box.appendChild(img);
     img.addEventListener('load', () => markKachel(it));
-    if (it.vb) box.appendChild(it.vb);
+    if (it.vb) box.append(it.vb, it.wk);
     applyRotThumb(it);
-  }catch(e){ box.textContent = '⚠'; if (it.vb) box.appendChild(it.vb); }
+  }catch(e){ box.textContent = '⚠'; if (it.vb) box.append(it.vb, it.wk); }
+}
+
+/* ---------- 2.22.0: Leiste „Abschnitte“ und mehrere Fotos auswählen (Rückmeldung VD, Entscheidung Dr. S 29.12.2026) ----------
+   Ein Abschnitt ist weiter nur der Text in „Raum / Abschnitt“ je Foto (it.sec, geerbt: it.secEff) – die Dateien bleiben, wo sie sind.
+   Neu gemerkt werden nur die von Hand angelegten Namen, damit auch ein noch leerer Abschnitt in der Leiste steht: „abschnitte“ oben in
+   _Bildumbenenner.json. Ältere FotoKit-Fassungen lassen das Feld stehen; an der Bilddokumentation ändert ein leerer Abschnitt nichts.
+   Fotos ohne Abschnitt müssen in ihrem Ordner vorn stehen – weiter hinten erbten sie den Abschnitt des Fotos davor (recompute). */
+const fotoZahl = n => `${n} ${n === 1 ? 'Foto' : 'Fotos'}`;
+const abGlatt = n => String(n == null ? '' : n).replace(/\s+/g, ' ').trim();
+const abGleich = (a, b) => abGlatt(a).toLocaleLowerCase('de') === abGlatt(b).toLocaleLowerCase('de');
+/** Fotos, über die Abschnitte weitervererbt werden (auch über gerade ausgeblendete normale/Asbest-Fotos hinweg) */
+const abReihe = () => S.fotoArt === 'alle' ? S.view : S.items.filter(imTermin);
+function abGemerkt(){ const l = P.data && P.data.extensions && P.data.extensions.abschnitte; return Array.isArray(l) ? l.filter(n => typeof n === 'string' && n.trim()) : []; }
+function abMerken(liste){
+  if (!P.data || same(liste, abGemerkt())) return;
+  const { abschnitte, ...rest } = P.data.extensions || {};
+  P.data.extensions = liste.length ? { ...rest, abschnitte: liste } : rest; scheduleProjSave();
+}
+/** Abschnitte der gezeigten Fotos in deren Reihenfolge, leere angelegte hinter ihrem Vorgänger aus der gemerkten Liste */
+function abListe(){
+  const l = [], gem = abGemerkt();
+  for (const it of S.view){
+    if (it.discard || !it.secEff) continue;
+    const da = l.find(a => abGleich(a.name, it.secEff)); if (da) da.n++; else l.push({ name: it.secEff, n: 1 });
+  }
+  gem.forEach((name, i) => {
+    if (l.some(a => abGleich(a.name, name))) return;
+    if (S.items.some(it => !it.discard && !S.view.includes(it) && abGleich(it.sec, name))) return;   // hat Fotos, nur gerade nicht gezeigt (anderer Termin)
+    let k = -1; for (let v = i - 1; v >= 0 && k < 0; v--) k = l.findIndex(a => abGleich(a.name, gem[v]));
+    if (k < 0 && i > 0) k = l.length - 1;
+    l.splice(k < 0 && gem.slice(i + 1).some(n => l.some(a => abGleich(a.name, n))) ? 0 : k < 0 ? l.length : k + 1, 0, { name, n: 0 });
+  });
+  return l;
+}
+const abStand = () => new Map(abReihe().filter(it => !it.discard).map(it => [it, it.secEff]));
+/** fn ändert Reihenfolge oder „Weg“ und zeichnet neu – danach steht jedes Foto noch in seinem Abschnitt (neu: Fotos, die einen anderen
+    bekommen). Bis 2.21.0 rutschten Fotos, die ihren Abschnitt nur geerbt hatten, still in den Abschnitt davor, sobald das erste Foto
+    wegkam. Fest eingetragen wird nur, wo es nötig ist. */
+function abschnitteHalten(fn, neu, vorher){
+  if ($('bAbUndo')) hideBanner();   // Reihenfolge oder „Weg“ ändert sich – das alte „Rückgängig“ passt nicht mehr
+  const soll = vorher || abStand(); let fest = false;
+  for (const [it, a] of neu || []) soll.set(it, a);
+  fn();
+  for (let mal = 0; mal < 5; mal++){
+    let anders = false;
+    for (const it of abReihe()){
+      const a = soll.get(it); if (a === undefined || it.discard || it.secEff === a || (!a && !it.sec.trim())) continue;
+      it.sec = a; anders = fest = true;
+    }
+    if (!anders) break;
+    recompute();
+  }
+  // Fotos ohne Abschnitt, die jetzt hinter einem Abschnitt stehen (z. B. nach „Dateiname“ sortiert), erbten ihn – zurück nach vorn in ihrem Ordner
+  const vorn = abReihe().filter(it => !it.discard && soll.get(it) === '' && it.secEff);
+  if (vorn.length){
+    for (const g of new Set(vorn.map(gruppeVon))){
+      const teil = vorn.filter(it => gruppeVon(it) === g); S.items = S.items.filter(it => !teil.includes(it));
+      S.items.splice(S.items.findIndex(it => gruppeVon(it) === g && !it.discard && it.secEff), 0, ...teil);
+    }
+    vonHandSortiert();
+  }
+  if (fest){ saveExtra(); if (S.view[S.focus]) karteFuellen(true); }
+}
+/* Rückgängig: Reihenfolge und Abschnitte von vorher – nur, was das Verschieben selbst geändert hat; danach Eingetragenes bleibt (Review #122) */
+const abUndoStand = () => ({ items: S.items.slice(), sec: new Map(S.items.map(it => [it, it.sec])), eff: abStand() });
+function abUndoMelden(text, undo){
+  const nach = new Map(S.items.map(it => [it, it.sec]));
+  banner('ok', `${text} <span class="spacer"></span><button id="bAbUndo">Rückgängig</button>`);
+  $('bAbUndo').onclick = () => {
+    if (S.busy) return;
+    if (undo.items.length !== S.items.length || !undo.items.every(it => S.items.includes(it))) return hideBanner();   // inzwischen neu eingelesen
+    for (const [it, sec] of undo.sec) if (it.sec === nach.get(it)) it.sec = sec;
+    S.items = undo.items; saveExtra(); ohneSprung(vonHandSortiert); hideBanner();
+  };
+}
+/** Meldung nach dem Ziehen im Raster – nur, wenn Fotos dadurch in einen anderen Abschnitt gekommen sind */
+function abVerschobenMelden(alle, undo){
+  const an = alle.filter(it => !it.discard && undo.eff.has(it) && undo.eff.get(it) !== it.secEff);
+  if (!an.length){ if ($('bAbUndo')) hideBanner(); return; }
+  const a = an[0].secEff;
+  abUndoMelden(`${fotoZahl(an.length)} jetzt ${a ? `in „${esc(a)}“` : 'ohne Abschnitt'}.`, undo);
+}
+/** Neu zeichnen, ohne dass die Liste springt; das gewählte Foto bleibt gewählt */
+function ohneSprung(fn){
+  const w = $('listWrap'), oben = w.scrollTop, seite = window.scrollY, f = S.cur;
+  fn();
+  const i = f ? S.view.indexOf(f) : -1; if (i >= 0) setFocus(i, false);
+  w.scrollTop = oben; if (window.scrollY !== seite) window.scrollTo(0, seite);
+}
+/** Fotos in einen Abschnitt legen ('' = ohne Abschnitt): hinter dessen letztes Foto, je Ordner. Ein leerer Abschnitt kommt an seinen Platz in der Leiste. */
+function inAbschnitt(fotos, name){
+  if (S.busy || !P.data) return;
+  const liste = abListe(), da = liste.find(a => abGleich(a.name, name)); name = da ? da.name : abGlatt(name);
+  const gehoert = it => it.discard ? it.sec.trim() : it.secEff;
+  const alle = S.view.filter(it => fotos.includes(it)), neu = alle.filter(it => !abGleich(gehoert(it), name));
+  if (!neu.length){ wahlLeeren(); if (alle.length) banner('info', `${alle.length === 1 ? 'Das Foto ist' : 'Die Fotos sind'} schon ${name ? `in „${esc(name)}“` : 'ohne Abschnitt'}.`); return; }
+  const undo = abUndoStand(), vor = liste.slice(0, Math.max(0, liste.findIndex(a => abGleich(a.name, name)))).map(a => a.name).reverse();
+  ohneSprung(() => abschnitteHalten(() => {
+    for (const g of new Set(neu.map(gruppeVon))){
+      const teil = neu.filter(it => gruppeVon(it) === g), rest = S.view.filter(it => gruppeVon(it) === g && !teil.includes(it)), aktiv = rest.filter(it => !it.discard);
+      const letztes = n => aktiv.filter(it => abGleich(it.secEff, n)).pop(), erstes = aktiv.find(it => it.secEff);
+      const hinter = name ? [name, ...vor].map(letztes).find(Boolean) : null;
+      if (!hinter && !erstes && !name) continue;   // im Ordner hat kein anderes Foto einen Abschnitt: Platz bleibt
+      S.items = S.items.filter(it => !teil.includes(it));
+      const k = hinter ? S.items.indexOf(hinter) + 1 : erstes ? S.items.indexOf(erstes) : rest.length ? S.items.indexOf(rest[rest.length - 1]) + 1 : S.items.length;
+      S.items.splice(k, 0, ...teil);
+    }
+    for (const it of neu) it.sec = name;
+    vonHandSortiert();
+  }, new Map(neu.filter(it => !it.discard).map(it => [it, name]))));
+  saveExtra(); wahlLeeren();
+  abUndoMelden(`${fotoZahl(neu.length)} jetzt ${name ? `in „${esc(name)}“` : 'ohne Abschnitt'}.`, undo);
+}
+/* Auswahl: Strg + Klick, Umschalt + Klick (von … bis), Kreis auf der Kachel, Strg + A, Strg + Leertaste; Esc oder ein Klick ohne Taste hebt sie auf */
+function wahlZeigen(){
+  const v = new Set(S.view); for (const it of [...S.wahl]) if (!v.has(it)) S.wahl.delete(it);
+  if (S.wahlAnker && !v.has(S.wahlAnker)) S.wahlAnker = null;
+  for (const it of S.view) if (it.el){ const an = S.wahl.has(it); it.el.classList.toggle('gewaehlt', an); it.wk.setAttribute('aria-pressed', String(an)); }
+  $('list').classList.toggle('hat-wahl', S.wahl.size > 0);
+  $('wahlLeiste').hidden = !S.wahl.size;
+  if (S.wahl.size){ $('wahlZahl').textContent = fotoZahl(S.wahl.size) + ' ausgewählt'; wahlZielZeigen(); }
+}
+function wahlZielZeigen(){
+  const l = abListe(), html = '<option value="">In Abschnitt …</option>' + l.map((a, i) => `<option value="a${i}">${esc(a.name)}</option>`).join('') + '<option value="ohne">ohne Abschnitt</option><option value="neu">＋ Neuer Abschnitt …</option>';
+  if ($('wahlZiel').dataset.k !== html){ $('wahlZiel').dataset.k = html; $('wahlZiel').innerHTML = html; }
+  $('wahlZiel').value = '';
+}
+function wahlLeeren(){ if (S.wahl.size){ S.wahl.clear(); wahlZeigen(); } }
+function wahlKarte(it){ S.wahlAnker = it; setFocus(S.view.indexOf(it), false); it.el.focus({ preventScroll: true }); }
+/** mitAnker: Strg + Klick nimmt wie im Windows-Explorer das zuvor angeklickte Foto mit */
+function wahlUmschalten(it, mitAnker){
+  if (S.busy) return;
+  if (mitAnker && !S.wahl.size && S.wahlAnker && S.wahlAnker !== it) S.wahl.add(S.wahlAnker);
+  if (S.wahl.has(it)) S.wahl.delete(it); else S.wahl.add(it);
+  wahlKarte(it); wahlZeigen();
+}
+function wahlBis(it){
+  if (S.busy) return;
+  const von = S.wahlAnker || S.view[S.focus] || it, a = S.view.indexOf(von), b = S.view.indexOf(it);
+  S.view.slice(Math.min(a, b), Math.max(a, b) + 1).forEach(x => S.wahl.add(x));
+  wahlKarte(it); S.wahlAnker = von; wahlZeigen();
+}
+$('wahlAuf').onclick = wahlLeeren;
+$('wahlZiel').addEventListener('change', () => {
+  const w = $('wahlZiel').value, fotos = [...S.wahl]; $('wahlZiel').value = '';
+  if (w === 'neu') abFormAuf(null, fotos); else if (w === 'ohne') inAbschnitt(fotos, ''); else if (w){ const a = abListe()[+w.slice(1)]; if (a) inAbschnitt(fotos, a.name); }
+});
+/* Leiste: offen, sobald das Projekt Abschnitte hat (in schmalen Fenstern erst auf Klick, sonst bliebe kein Platz für die Kacheln); „Abschnitte“ über den Fotos blendet sie ein und aus (merkt sich der Browser) */
+const AB_OFFEN = 'fk-abschnitte';
+const abOffen = () => { const w = store.get(AB_OFFEN, ''); return w === 'auf' || (w !== 'zu' && innerWidth >= 1000 && (abGemerkt().length > 0 || S.view.some(it => !it.discard && it.secEff))); };
+function abLeisteZeigen(){
+  const auf = abOffen(), l = abListe(), ohne = S.view.filter(it => !it.discard && !it.secEff).length;
+  $('abLeiste').hidden = !auf; $('btnAb').setAttribute('aria-expanded', String(auf));
+  if (S.wahl.size) wahlZielZeigen();
+  const zeile = (a, i) => `<div class="ab-zeile${i < 0 ? ' ohne' : ''}" role="listitem" data-i="${i}"><button type="button" class="ab-name" title="${a.n ? 'Zum ersten Foto springen' : 'Noch leer – Fotos hierher ziehen'}"><span>${esc(a.name)}</span><small>${fotoZahl(a.n)}</small></button>` +
+    (i < 0 ? '' : `<button type="button" class="ab-klein ab-um" title="Umbenennen" aria-label="${esc(a.name)} umbenennen">✎</button>${a.n ? '' : `<button type="button" class="ab-klein ab-weg" title="Leeren Abschnitt entfernen" aria-label="${esc(a.name)} entfernen">✕</button>`}`) + '</div>';
+  const html = l.map(zeile).join('') + (ohne || !l.length ? zeile({ name: 'ohne Abschnitt', n: ohne }, -1) : '');
+  if ($('abListe').dataset.k === html) return;
+  $('abListe').dataset.k = html; $('abListe').innerHTML = html;
+  [...$('abListe').children].forEach(z => { z._ab = +z.dataset.i < 0 ? '' : l[+z.dataset.i].name; });
+}
+$('btnAb').onclick = () => { store.set(AB_OFFEN, abOffen() ? 'zu' : 'auf'); abFormZu(); abLeisteZeigen(); };
+$('abZu').onclick = () => { store.set(AB_OFFEN, 'zu'); abFormZu(); abLeisteZeigen(); $('btnAb').focus(); };
+$('abListe').addEventListener('click', e => {
+  const z = e.target.closest('.ab-zeile'), b = e.target.closest('button'); if (!z || !b || S.busy) return;
+  if (b.classList.contains('ab-um')) return abFormAuf(z._ab);
+  if (b.classList.contains('ab-weg')) return abMerken(abGemerkt().filter(n => !abGleich(n, z._ab))), recompute();
+  const i = S.view.findIndex(it => !it.discard && abGleich(it.secEff, z._ab)); if (i < 0) return;
+  setFocus(i, false); const k = S.view[i].el, vor = k.previousElementSibling;
+  (vor && vor.classList.contains('fk-abschnitt') ? vor : k).scrollIntoView({ block: 'center' });
+});
+/* Anlegen (auch gleich mit Fotos) und Umbenennen in einem kleinen Formular in der Leiste */
+let abForm = null;   // { alt: Name beim Umbenennen | null, fotos: gleich hineinlegen }
+function abFormAuf(alt, fotos){
+  if (!abOffen()){ store.set(AB_OFFEN, 'auf'); abLeisteZeigen(); }
+  abForm = { alt: alt || null, fotos: fotos || [] };
+  $('abNeu').hidden = true; $('abForm').hidden = false; $('abMeldung').textContent = '';
+  $('abFormT').textContent = alt ? 'Abschnitt umbenennen' : abForm.fotos.length ? `Neuer Abschnitt für ${fotoZahl(abForm.fotos.length)}` : 'Neuer Abschnitt';
+  $('abOk').textContent = alt ? 'Umbenennen' : 'Anlegen'; $('abAb').textContent = alt || abForm.fotos.length ? 'Abbrechen' : 'Fertig';
+  $('abName').value = alt || ''; $('abName').focus(); $('abName').select();
+}
+function abFormZu(){ abForm = null; $('abForm').hidden = true; $('abNeu').hidden = false; $('abMeldung').textContent = ''; }
+$('abNeu').onclick = () => abFormAuf(null);
+$('abAb').onclick = () => { abFormZu(); $('abNeu').focus(); };
+$('abForm').addEventListener('keydown', e => { if (e.key === 'Escape'){ e.preventDefault(); abFormZu(); $('abNeu').focus(); } });
+$('abForm').addEventListener('submit', e => {
+  e.preventDefault(); if (!abForm || S.busy || !P.data) return;
+  const name = abGlatt($('abName').value), { alt, fotos } = abForm; if (!name) return $('abName').focus();
+  const da = abListe().find(a => abGleich(a.name, name));
+  if (da && (alt ? !abGleich(alt, name) : !fotos.length)){ $('abMeldung').textContent = `„${da.name}“ gibt es schon.`; return $('abName').select(); }
+  if (alt){ abUmbenennen(alt, name); abFormZu(); return $('abNeu').focus(); }
+  if (!da) abMerken([...abGemerkt(), name]);
+  if (fotos.length){ abFormZu(); return inAbschnitt(fotos, name); }
+  recompute(); $('abName').value = ''; $('abMeldung').textContent = ''; $('abName').focus();   // gleich den nächsten anlegen
+});
+function abUmbenennen(alt, name){
+  if (alt === name) return;
+  for (const it of S.items) if (imTermin(it) && abGleich(it.sec, alt)) it.sec = name;
+  abMerken(abGemerkt().map(n => abGleich(n, alt) ? name : n));
+  if ($('bAbUndo')) hideBanner();
+  recompute(); saveExtra(); if (S.view[S.focus]) karteFuellen(true);
+}
+/* Ziehen auf die Leiste, auf „＋ Neuer Abschnitt“ oder auf eine Zwischenzeile im Raster */
+{
+  const zielVon = e => S.drag && !S.busy ? e.target.closest && e.target.closest('.ab-zeile, #abNeu, .fk-abschnitt') : null;
+  for (const el of [$('abLeiste'), $('list')]){
+    el.addEventListener('dragover', e => {
+      const z = zielVon(e); if (!z){ if (S.drag) document.querySelectorAll('.ziel').forEach(x => x.classList.remove('ziel')); return; }
+      e.preventDefault(); e.dataTransfer.dropEffect = 'move';
+      if (!z.classList.contains('ziel')){ clearDropMarks(); z.classList.add('ziel'); }
+    });
+    el.addEventListener('dragleave', e => { if (!el.contains(e.relatedTarget)) document.querySelectorAll('.ziel').forEach(x => x.classList.remove('ziel')); });
+    el.addEventListener('drop', e => {
+      const z = zielVon(e); if (!z) return;
+      e.preventDefault(); e.stopPropagation();
+      const fotos = S.dragAlle; clearDropMarks();
+      if (z.id === 'abNeu') abFormAuf(null, fotos); else inAbschnitt(fotos, z.classList.contains('ab-zeile') ? z._ab : z.dataset.ab);
+    });
+  }
 }
 
 /* ---------- name computation ---------- */
@@ -3471,7 +3790,7 @@ function recompute(){
   heicKarte();   // iPhone-Fotos im Ordner? (2.3.0)
   // sections: an image without its own section inherits the one above it (2.7.0: nur innerhalb desselben Ordners)
   let cur = '', gr = null; const secs = new Set();
-  (S.fotoArt === 'alle' ? S.view : S.items.filter(imTermin)).forEach(it => {   // 2.20.0: auch über gerade ausgeblendete normale/Asbest-Fotos hinweg
+  abReihe().forEach(it => {   // 2.20.0: auch über gerade ausgeblendete normale/Asbest-Fotos hinweg
     const g = it.ordner || '';
     if (g !== gr){ gr = g; cur = ''; }
     if (!it.discard && it.sec.trim()){ cur = it.sec.trim(); secs.add(cur); }
@@ -3481,8 +3800,8 @@ function recompute(){
   // „Gehört zu Probe“: Vorschläge aus LabelKit (stornierte Proben stehen dort nicht drin)
   const pl = $('probeList'), pk = [...LK.proben].map(([nr, p]) => nr + '\u0001' + p.text).join('\u0002');
   if (pl.dataset.k !== pk){ pl.dataset.k = pk; pl.innerHTML = [...LK.proben].sort((a, b) => a[0].localeCompare(b[0], 'de', { numeric: true })).map(([nr, p]) => `<option value="${esc(nr)}" label="${esc(nr + ' – ' + p.text)}">`).join(''); }
-  const dl = $('secList');
-  if (dl.dataset.k !== [...secs].join('|')){ dl.dataset.k = [...secs].join('|'); dl.innerHTML = [...secs].map(v => `<option value="${esc(v)}">`).join(''); }
+  const dl = $('secList'), sl = [...secs, ...abGemerkt().filter(n => ![...secs].some(x => abGleich(x, n)))];
+  if (dl.dataset.k !== sl.join('|')){ dl.dataset.k = sl.join('|'); dl.innerHTML = sl.map(v => `<option value="${esc(v)}">`).join(''); }
   const moving = cfg.discard === 'move';
   // Derived only: never persist a second order/number in the project format.
   // 2.7.0: Nummern zählen je gezeigtem Termin; Fotos im Unterordner behalten ihren Namen (O5) und werden nie verschoben (O6).
@@ -3517,7 +3836,7 @@ function recompute(){
     if (!it.el) return;
     kachelZeigen(it, sp);
   });
-  abschnitteZeichnen(secs.size > 0);
+  abschnitteZeichnen(secs.size > 0); abLeisteZeigen();
   ordnerZeichnen(); terminWahlZeigen(); artWahlZeigen();   // 2.7.0: Kopfzeile je Ordner, Auswahl des Termins
   nrZeileZeigen();   // Audit 2026-11 A4
   lkAndersZeileZeigen(); ohneFotoZeigen(); akZeileZeigen();   // Audit 2026-11 Lauf 5: E2, A18; 2.9.0 AsbestKit
@@ -3598,6 +3917,7 @@ function abschnitteZeichnen(an){
   $('list').querySelectorAll('.fk-abschnitt').forEach(d => d.remove());
   for (const g of gruppen){
     const d = document.createElement('div'); d.className = 'fk-abschnitt'; d.setAttribute('role', 'presentation');
+    d.dataset.ab = g.k;   // 2.22.0: Ziel beim Ziehen
     d.textContent = `${g.k || 'ohne Abschnitt'} · ${g.n} ${g.n === 1 ? 'Foto' : 'Fotos'}`;
     g.it.el.before(d);
   }
@@ -3985,7 +4305,9 @@ document.addEventListener('keydown', e => {
   e.preventDefault(); setFocus(S.focus + (e.key === 'ArrowLeft' ? -1 : 1), false);
 });
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape'){ if (lbOffen()){ closeLightbox(); return; } if ($('overlay').classList.contains('show') && $('hClose')) closeDialog(); }
+  if (e.key === 'Escape'){ if (lbOffen()){ closeLightbox(); return; }
+    if (!e.defaultPrevented && S.wahl.size && !$('overlay').classList.contains('show') && !document.querySelector('dialog[open]') && !document.getElementById('mosaikMehrPop')){ wahlLeeren(); return; }   // 2.22.0
+    if ($('overlay').classList.contains('show') && $('hClose')) closeDialog(); }
   if (e.key === 'F1'){ e.preventDefault(); if (!$('overlay').classList.contains('show') && !lbOffen()) openHelp(); }
 });
 
@@ -4402,6 +4724,7 @@ async function undo(){
   if (P.readOnly){ banner('err', esc(PROTECTED_PROJECT)); return false; }
   const run = S.lastRun; if (!run) return;
   const rev = run.pairs.map(p => ({ from:p.to, to:p.from }));
+  const abVorher = new Map([...abStand()].map(([it, a]) => { const p = run.pairs.find(p => p.to === it.name); return [p ? p.from : it.name, a]; }));   // 2.22.0: Abschnitte, unter den alten Namen
   S.busy = true;
   showDialog(`<h3>Mache rückgängig …</h3><progress id="prog" max="${rev.length*2 || 1}" value="0"></progress>`);
   let done = 0, jr = null;
@@ -4439,6 +4762,8 @@ async function undo(){
     S.lastRun = null;
     await loadItems();
     S.busy = false; recompute();
+    // 2.22.0: Die Reihenfolge ist wieder die von vor dem Umbenennen – jedes Foto bleibt trotzdem in dem Abschnitt, in dem es jetzt ist
+    abschnitteHalten(() => {}, null, new Map(S.items.filter(it => abVorher.has(it.name)).map(it => [it, abVorher.get(it.name)])));
     const complete = () => banner('ok', '↺ Rückgängig gemacht. Beschreibungen und Aussortierung sind wieder eingetragen.');
     if (saved === false || P.failed){
       saveError('Die Dateinamen wurden bereits zurückgesetzt, ihre Projektdaten konnten aber noch nicht gespeichert werden.', () => journalAbschliessen(jr).then(complete));
@@ -7150,6 +7475,7 @@ const HELP_HTML = `
   <li><b>Welche Fotos gehören in die Doku?</b> Jede Kachel hat oben links den Haken „in der Doku“. Ohne Haken ist das Foto <b>Weg</b> (abgeblendet, bleibt an seinem Platz, bekommt keine Bildnummer) – dasselbe wie der Knopf „Weg“ in der Fotokarte. Sollen nur wenige Fotos in die Doku: über den Kacheln „Keine“, dann die gewünschten anhaken. „Alle“, „Keine“ und „Umkehren“ lassen sich rückgängig machen. Nichts wird gelöscht.</li>
   <li><b>Foto groß ansehen:</b> Knopf <b>⛶</b> unten rechts auf der Kachel (oder Doppelklick, Taste <kbd>V</kbd>) öffnet das Foto im <b>Vollbild</b> in voller Auflösung. Mit ‹ › oder den Pfeiltasten durch die Fotos blättern; ein Klick ins Foto oder das Mausrad zoomt hinein, Ziehen verschiebt den Ausschnitt, „Einpassen“ zeigt wieder das ganze Foto. „Drehen“ und „in der Doku“ unten wirken wie in der Fotokarte. <kbd>Esc</kbd> schließt. Über den Fotos stellt <b>„Kacheln: Klein · Mittel · Groß“</b> die Größe der Kacheln ein (merkt sich der Browser).</li>
   <li><b>Beschreiben:</b> Foto anklicken – rechts erscheint die Fotokarte. „Was ist zu sehen?“ eintippen, <kbd>Enter</kbd> springt zum nächsten Foto. Darunter „Gehört zu Probe“ (z. B. „P1“, mehrere mit Komma; die Liste schlägt die Proben aus LabelKit vor) und „Raum / Abschnitt“ (z. B. „Küche“ – gilt für die folgenden Fotos mit und wird im PDF eine Zwischenüberschrift; im Raster steht je Abschnitt eine Trennzeile). Gelb umrandete Kacheln haben noch keine Beschreibung – unten „n Fotos ohne Beschreibung“ springt zum nächsten. In LabelKit stornierte Proben bietet FotoKit nicht an; ist ein Foto noch so einer Probe zugeordnet, steht ein Hinweis auf der Kachel und in der Karte, und vor PDF und ZIP fragt FotoKit nach – ordne es dann einer anderen Probe zu oder lege es mit „Weg“ beiseite.</li>
+  <li><b>Nach Wohnungen oder Räumen ordnen:</b> „Abschnitte“ über den Fotos öffnet links eine Leiste. Mit „＋ Neuer Abschnitt“ z. B. „1. OG, Wohnung links“ anlegen (<kbd>Enter</kbd>, dann gleich den nächsten). Fotos auswählen – <kbd>Strg</kbd> + Klick für einzelne, <kbd>Umschalt</kbd> + Klick für alle von … bis, oder der Kreis unten links auf der Kachel – und eines davon auf den Abschnitt ziehen: Alle ausgewählten kommen mit. Ohne Ziehen: über den Fotos „In Abschnitt …“ wählen. ✎ benennt um, „Rückgängig“ steht danach oben. Die Fotodateien bleiben im Ordner, wo sie sind; sind die Fotos auf mehrere Ordner verteilt, steht der Abschnitt in jedem Ordner einmal.</li>
   <li><b>Reihenfolge:</b> Die Reihenfolge der Kacheln ist die Reihenfolge im PDF (Bild 1, 2, 3 …). Kachel ziehen oder in der Fotokarte „◂ Früher“ / „Später ▸“. „Mehr …“ › „Sortierung …“ ordnet nach Dateiname, Aufnahmedatum, Abschnitt (Begehung) oder Probe (P1, P2 … – Fotos ohne Probe ans Ende, bei mehreren Proben zählt die erste). Schiefe Fotos mit „↻ Drehen“ (gilt nur für PDF und ZIP).</li>
   <li><b>Bilddokumentation erstellen →</b> (unten rechts): Im Dialog zuerst das <b>Deckblatt</b> – Anlagenname, Objekt, Schadenereignis, Schadendatum, Ortstermin, Sachverständiger. Was in der Projektzentrale schon eingetragen ist, steht hier bereits; gelb = Pflicht (leere Felder werden im PDF weggelassen). Der <b>Anlagenname</b> ist zugleich der Dateiname und steht so auf dem Deckblatt, im Seitenkopf und im Bericht unter „Anlagen“; er ist vorausgefüllt und lässt sich für diese PDF ändern, muss aber mit „Bilddokumentation“ anfangen. Unter „Einstellungen“: Bildqualität (Standard reicht für Druck und Bildschirm, „E-Mail“ für kleinste Dateien, „Detail“ zum starken Hineinzoomen), Bilder je Seite, max. Dateigröße (Teile ≤ 14 MB), neuer Abschnitt auf neuer Seite, nur Fotos mit Beschreibung. Das PDF liegt danach im Ordner <code>Fotos</code> als <code>Bilddokumentation_26.0123_2026-10-19.pdf</code> (ältere Dateien werden nie überschrieben). Bei mehreren Ortsterminen fragt der Dialog zuerst „Für welchen Termin?“; der Name trägt dann das Datum des Termins, das Deckblatt Datum und Bezeichnung, und FotoKit merkt sich je Termin eine Bilddokumentation.</li>
 </ol>
@@ -7170,6 +7496,7 @@ const HELP_HTML = `
   <tr><td><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></td><td>im Raster von Foto zu Foto (<kbd>Enter</kbd> = beschreiben, <kbd>Leertaste</kbd> = in der Doku / Weg)</td></tr>
   <tr><td>Tippen</td><td>Vorschlag aus diesem Projekt und LabelKit erscheint markiert: <kbd>Enter</kbd> übernimmt und geht weiter, <kbd>Tab</kbd> übernimmt und man tippt weiter, Weitertippen ersetzt ihn, <kbd>Esc</kbd> verwirft ihn</td></tr>
   <tr><td><kbd>P7</kbd> + <kbd>Enter</kbd></td><td>Beschreibung aus LabelKit (Raum, Beaufschlagung, Oberflächenart) – „P7“ kommt ins Feld „Gehört zu Probe“</td></tr>
+  <tr><td><kbd>Strg</kbd> + Klick, <kbd>Umschalt</kbd> + Klick</td><td>mehrere Fotos auswählen: einzelne / alle von … bis (im Raster auch <kbd>Strg+Leertaste</kbd>, <kbd>Strg+A</kbd> = alle, <kbd>Esc</kbd> = Auswahl aufheben)</td></tr>
   <tr><td><kbd>Strg+D</kbd></td><td>Angabe vom vorigen Foto übernehmen: Beschreibung, Abschnitt oder Probe – je nach Feld</td></tr>
   <tr><td><kbd>Alt+X</kbd></td><td>Weg / zurückholen</td></tr>
   <tr><td><kbd>Alt+A</kbd></td><td>Asbest-Foto an / aus</td></tr>
@@ -7346,17 +7673,20 @@ $('sort').onchange = () => {
   if ($('sort').value === 'probe'){
     // einmalig nach Probe ordnen, danach gilt die Reihenfolge „von Hand“ (wie nach Abschnitt)
     recompute();
-    const r = groupByProbe();
+    const abVorher = abStand(), r = groupByProbe();
     cfg.sort = 'manual'; $('sort').value = 'manual'; store.set('bu-settings', cfg);
-    buildRows(); recompute(); saveOrder(); if (S.items.length) setFocus(0, false);
+    abschnitteHalten(() => { buildRows(); recompute(); saveOrder(); }, null, abVorher); if (S.items.length) setFocus(0, false);
     banner('ok', `Nach Probe sortiert: ${r.proben} Probe${r.proben === 1 ? '' : 'n'}${r.ohne ? `, ${r.ohne} Foto${r.ohne === 1 ? '' : 's'} ohne Probe am Ende` : ''}, Bildnummern angepasst.` +
       ` Die Reihenfolge gilt jetzt „von Hand“ – Ziehen und „◂ Früher / Später ▸“ gehen weiter. <span class="spacer"></span><button id="bUndoProbe">Rückgängig</button>`);
     $('bUndoProbe').onclick = () => undoProbe(r.undo);
     return;
   }
   cfg.sort = $('sort').value; store.set('bu-settings', cfg);
-  if (cfg.sort !== 'manual') applySort();   // switching to manual keeps the current order
-  buildRows(); recompute(); saveOrder(); if (S.items.length) setFocus(0, false);
+  abschnitteHalten(() => {
+    if (cfg.sort !== 'manual') applySort();   // switching to manual keeps the current order
+    buildRows(); recompute(); saveOrder();
+  });
+  if (S.items.length) setFocus(0, false);
 };
 Object.values(OPT).forEach(id => $(id).addEventListener('input', recompute));
 

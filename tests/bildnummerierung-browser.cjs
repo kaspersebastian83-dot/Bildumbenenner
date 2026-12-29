@@ -239,7 +239,10 @@ function zipFiles(bytes) {
       await page.waitForFunction(() => /Rückgängig gemacht/.test(document.querySelector('#banner').textContent));
       assert.deepEqual(await readFiles(), originals, 'Rückgängig erhält alle Originalbytes und Dateinamen');
       const undone = await checkNumbers(true);
-      assert.deepEqual(undone.map(x => [x.desc, x.sec, x.probe]), beforeRename.map(x => [x.desc, x.sec, x.probe]));
+      assert.deepEqual(undone.map(x => [x.desc, x.probe]), beforeRename.map(x => [x.desc, x.probe]));
+      // 2.22.0: die Reihenfolge ist zurück, die Abschnitte bleiben, wie sie nach dem Umbenennen gewählt wurden (P2 kam mit „Später ▸“ in „Raum B“)
+      const abschnitte = l => Object.fromEntries(l.map(x => [x.probe, x.section]));
+      assert.deepEqual(abschnitte(undone), abschnitte(reordered)); assert.equal(abschnitte(undone).P2, 'Raum B');
       // Name sort with numbering disabled used to reorder renamed descriptions on reload.
       await ui.namen(page); await page.locator('#oNum').uncheck(); await ui.namenZu(page); await ui.sortieren(page, 'name');
       const nameOrder = (await snapshot()).map(x => x.probe);
