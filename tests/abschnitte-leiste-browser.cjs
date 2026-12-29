@@ -85,6 +85,11 @@ let browser, server;
   assert.deepEqual(await leiste(), [L1 + ' · 3', R1 + ' · 2', L2 + ' · 0', 'ohne Abschnitt · 5']);
   await kachel(9).dragTo(zeile(L2)); assert.deepEqual((await raster()).at(-1), [L2, [9]], 'einzelnes Foto ohne Auswahl');
   await page.click('#bAbUndo'); assert.deepEqual(await raster(), [['', [4, 6, 8, 9, 10]], [L1, [1, 2, 3]], [R1, [5, 7]]], 'Rückgängig');
+  // nach dem Verschieben Eingetragenes überlebt „Rückgängig“: Abschnitt eines anderen Fotos und ein neu angelegter leerer Abschnitt
+  await kachel(9).dragTo(zeile(R1)); await ui.feld(page, 'sec', (await raster()).flatMap(x => x[1]).indexOf(3)).fill('Flur'); await page.click('#abNeu'); await page.fill('#abName', 'Dach'); await page.keyboard.press('Enter'); await page.keyboard.press('Escape');
+  await page.click('#bAbUndo'); assert.deepEqual(await raster(), [['', [4, 6, 8, 9, 10]], [L1, [1, 2]], ['Flur', [3]], [R1, [5, 7]]]); assert.ok((await leiste()).includes('Dach · 0'));
+  await zeile('Dach').locator('.ab-weg').click(); await kachel(3).dragTo(zeile(L1)); assert.deepEqual(await raster(), [['', [4, 6, 8, 9, 10]], [L1, [1, 2, 3]], [R1, [5, 7]]]);
+  await klick(9); await page.keyboard.press('Alt+x'); assert.equal(await page.locator('#bAbUndo').count(), 0, 'nach „Weg“ passt „Rückgängig“ nicht mehr'); await klick(9); await page.keyboard.press('Alt+x');
   // per Liste statt Ziehen, auf die Zwischenzeile im Raster, zurück nach „ohne Abschnitt“
   await klick(8); await klick(9, 'Control'); await page.selectOption('#wahlZiel', { label: L2 }); await kachel(4).dragTo(page.locator('.fk-abschnitt', { hasText: L1 }));
   assert.deepEqual(await raster(), [['', [6, 10]], [L1, [1, 2, 3, 4]], [R1, [5, 7]], [L2, [8, 9]]]);

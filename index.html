@@ -710,7 +710,7 @@ body{font-family:var(--sp-font);background:var(--sp-bg);color:var(--sp-text)}
 const APP_NAME = 'FotoKit';   // display name (technical names – web address, _Bildumbenenner.json, storage keys – stay „Bildumbenenner“)
 const APP_VERSION = '2.22.0';
 // Generated from this HTML's bytes with the build value normalized; no project format change.
-const APP_BUILD = 'sha256:b9c657024bab8a2c851a847e213bc7c4ccdd0e1af0fd9a7aed20f55d9229890f';
+const APP_BUILD = 'sha256:d2fbc3b41c176d2cd359d1f851e7745b18eea62dfdb95e87d56f5a0a1e00d2f5';
 const APP_DATE = '2026-12-29';
 const CHANGELOG = [
   ['2.22.0', '29.12.2026', 'Abschnitte links und mehrere Fotos auf einmal (Rückmeldung VD): „Abschnitte“ über den Fotos zeigt links eine Leiste. Dort Abschnitte wie „1. OG, Wohnung links“ vorab anlegen, dann Fotos hineinziehen. Mehrere Fotos auswählen mit Strg + Klick, Umschalt + Klick (von … bis) oder dem Kreis unten links auf der Kachel; gezogen werden alle zusammen, ohne Ziehen geht es über „In Abschnitt …“. Abschnitte lassen sich in der Leiste umbenennen, leere entfernen, das Verschieben rückgängig machen. Die Fotodateien bleiben im Ordner, wo sie sind; in der Bilddokumentation steht je Abschnitt wie bisher eine Zwischenüberschrift. Behoben: Wurde das erste Foto eines Abschnitts weggezogen, verschoben oder auf „Weg“ gestellt, rutschten die übrigen Fotos ohne Hinweis in den Abschnitt davor. Sie bleiben jetzt, wo sie waren, auch beim Sortieren.'],
@@ -3590,6 +3590,7 @@ const abStand = () => new Map(abReihe().filter(it => !it.discard).map(it => [it,
     bekommen). Bis 2.21.0 rutschten Fotos, die ihren Abschnitt nur geerbt hatten, still in den Abschnitt davor, sobald das erste Foto
     wegkam. Fest eingetragen wird nur, wo es nötig ist. */
 function abschnitteHalten(fn, neu, vorher){
+  if ($('bAbUndo')) hideBanner();   // Reihenfolge oder „Weg“ ändert sich – das alte „Rückgängig“ passt nicht mehr
   const soll = vorher || abStand(); let fest = false;
   for (const [it, a] of neu || []) soll.set(it, a);
   fn();
@@ -3613,15 +3614,16 @@ function abschnitteHalten(fn, neu, vorher){
   }
   if (fest){ saveExtra(); if (S.view[S.focus]) karteFuellen(true); }
 }
-/* Rückgängig: Reihenfolge und Abschnitte von vorher */
-const abUndoStand = () => ({ items: S.items.slice(), sec: new Map(S.items.map(it => [it, it.sec])), eff: abStand(), gemerkt: abGemerkt() });
+/* Rückgängig: Reihenfolge und Abschnitte von vorher – nur, was das Verschieben selbst geändert hat; danach Eingetragenes bleibt (Review #122) */
+const abUndoStand = () => ({ items: S.items.slice(), sec: new Map(S.items.map(it => [it, it.sec])), eff: abStand() });
 function abUndoMelden(text, undo){
+  const nach = new Map(S.items.map(it => [it, it.sec]));
   banner('ok', `${text} <span class="spacer"></span><button id="bAbUndo">Rückgängig</button>`);
   $('bAbUndo').onclick = () => {
     if (S.busy) return;
     if (undo.items.length !== S.items.length || !undo.items.every(it => S.items.includes(it))) return hideBanner();   // inzwischen neu eingelesen
-    for (const [it, sec] of undo.sec) it.sec = sec;
-    S.items = undo.items; abMerken(undo.gemerkt); saveExtra(); ohneSprung(vonHandSortiert); hideBanner();
+    for (const [it, sec] of undo.sec) if (it.sec === nach.get(it)) it.sec = sec;
+    S.items = undo.items; saveExtra(); ohneSprung(vonHandSortiert); hideBanner();
   };
 }
 /** Meldung nach dem Ziehen im Raster – nur, wenn Fotos dadurch in einen anderen Abschnitt gekommen sind */
