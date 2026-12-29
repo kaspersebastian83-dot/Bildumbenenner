@@ -2,11 +2,19 @@
 
 Projektfotos beschreiben, sortieren und umbenennen – und daraus eine Bilddokumentation als PDF (oder ein ZIP für eine KI) erstellen.
 
-**App öffnen:** https://kaspersebastian83-dot.github.io/Bildumbenenner/ · aktuelle Version **2.23.2** (Änderungen in der App unter der Versionsnummer) · Schritt für Schritt im [Handbuch](https://kaspersebastian83-dot.github.io/aidkit/#app-fotokit)
+**App öffnen:** https://kaspersebastian83-dot.github.io/Bildumbenenner/ · aktuelle Version **2.24.0** (Änderungen in der App unter der Versionsnummer) · Schritt für Schritt im [Handbuch](https://kaspersebastian83-dot.github.io/aidkit/#app-fotokit)
 
 Schritt ② der Büro-App-Suite **Spektron** (Projektzentrale, LabelKit, FotoKit, PlanKit, BelegKit, SpesenKit; Übersicht im [README der Projektzentrale](https://github.com/kaspersebastian83-dot/Projektzentrale#readme)).
 
 Die Webadresse, die Projektdatei `_Bildumbenenner.json` und die gespeicherten Einstellungen behalten den alten Namen – so funktionieren bestehende Projekte, Lesezeichen und installierte Apps weiter. Die aktuelle Version steht oben links in der blauen Kopfzeile (Klick darauf: Änderungen, Problem melden). Daneben öffnet „? Kurzanleitung“ (oder F1) die Kurzanleitung – auch zum Ausdrucken.
+
+## Neu in 2.24.0 · 29.12.2026 – kurze Bewegungen
+
+- **Gespeichert (Wunsch Dr. S):** Die Kachel eines beschriebenen Fotos leuchtet kurz grün auf, sobald man es verlassen hat und seine Angaben in der Projektdatei stehen (`leuchtPruefen` vergleicht mit `P.base`). Schlägt das Speichern fehl, leuchtet nichts.
+- **Verschoben:** Kacheln gleiten an ihren neuen Platz (`gleiten`: Ziehen, „Früher“/„Später“, in einen Abschnitt legen, „Rückgängig“).
+- **Aussortiert:** Unten neben „2 weg“ steht **„ausblenden“**, anfangs aus. Danach verschwindet ein Foto ohne Haken zur Seite und die anderen rücken nach. Nur Ansicht, wird nicht gemerkt.
+- **Technik:** `element.animate` des Browsers, kein Zusatzpaket; bewegt wird nur, was im Bild ist. Sind Animationen in Windows abgeschaltet, gleitet nichts.
+- **Unverändert:** Projektdatei und PDF.
 
 ## Neu in 2.23.2 · 29.12.2026 – neue Seite für Fotos ohne Abschnitt
 

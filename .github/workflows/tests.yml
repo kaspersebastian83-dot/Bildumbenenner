@@ -206,3 +206,5 @@ jobs:
         run: node tests/ci-wiederholen.cjs tests/abschnitte-leiste-browser.cjs ${{ matrix.browser }}
       - name: 2.23.0 – Bildseiten zeigen, „Nur das Wesentliche“, Leertaste im Vollbild
         run: node tests/ci-wiederholen.cjs tests/wesentlich-browser.cjs ${{ matrix.browser }}
+      - name: 2.24.0 – kurze Bewegungen (gespeichert leuchtet, Verschobenes gleitet, „weg ausblenden“)
+        run: node tests/ci-wiederholen.cjs tests/bewegung-browser.cjs ${{ matrix.browser }}

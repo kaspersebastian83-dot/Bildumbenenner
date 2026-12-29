@@ -122,6 +122,13 @@ main#app{flex:1;flex-direction:column;gap:8px;min-height:0;padding:10px 32px 0} 
 .row.discarded .tdesc{color:var(--muted)}
 .row.discarded .tsub{color:var(--muted)}
 .row.dragging{opacity:.35}
+/* 2.24.0: „Weg“ ausblenden; .fk-geist = Abbild eines Fotos, das gerade zur Seite verschwindet */
+#list.weg-aus .row.discarded{display:none}
+#stats #wegAus{padding:4px 2px;border:0;background:none;color:var(--sp-app-dunkel);font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:2px}
+#wegLeer{padding:14px 16px;border-radius:10px;background:var(--panel);font-size:15px}
+#wegLeer[hidden]{display:none}
+.fk-geist{position:fixed;z-index:2;margin:0;pointer-events:none}
+@media print{.fk-geist{display:none}}
 /* 2.22.0: ausgewählte Fotos (Strg/Umschalt + Klick oder der Kreis unten links) und die Leiste „Abschnitte“ */
 .row.gewaehlt,.row.gewaehlt.leer,.row.gewaehlt.conflict{border:3px solid var(--sp-app-dunkel);margin:0;background:color-mix(in srgb,var(--sp-app) 14%,var(--panel))}
 .wahl-knopf{position:absolute;left:6px;bottom:6px;z-index:1;width:30px;height:30px;padding:0;border:2px solid #fff;border-radius:50%;background:rgba(23,34,44,.45);color:#fff;font-size:16px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.35);opacity:0}
@@ -550,6 +557,7 @@ body{font-family:var(--sp-font);background:var(--sp-bg);color:var(--sp-text)}
           <button type="button" id="wahlAuf" title="Esc">Auswahl aufheben</button></div>
       </div>
       <div id="ohneFoto" role="status" hidden></div>
+      <div id="wegLeer" hidden>Alle Fotos hier sind auf „Weg“ und ausgeblendet. <button type="button" id="wegZeigen">Wieder zeigen</button></div>
       <div id="list" role="list"></div>
     </section>
     <aside id="previewPane" class="fk-karte" aria-label="Gewähltes Foto">
@@ -712,11 +720,12 @@ body{font-family:var(--sp-font);background:var(--sp-bg);color:var(--sp-text)}
 
 /* ---------- version ---------- */
 const APP_NAME = 'FotoKit';   // display name (technical names – web address, _Bildumbenenner.json, storage keys – stay „Bildumbenenner“)
-const APP_VERSION = '2.23.2';
+const APP_VERSION = '2.24.0';
 // Generated from this HTML's bytes with the build value normalized; no project format change.
-const APP_BUILD = 'sha256:e342b59eb8a951b4eb9678c1db3fa68ddfc57c3e2cd57ffb21a068db45e292ec';
+const APP_BUILD = 'sha256:0ea387ad575b752a4f141d702a053a6df2403323c73d326b123ef7f0859902e5';
 const APP_DATE = '2026-12-29';
 const CHANGELOG = [
+  ['2.24.0', '29.12.2026', 'Kurze Bewegungen, damit man sieht, was passiert (Wunsch Dr. S). Gespeichert: Wer ein Foto beschrieben hat und zum nächsten geht, sieht dessen Kachel kurz grün aufleuchten, sobald die Angaben in der Projektdatei stehen. Verschoben: Ein Foto gleitet an seinen neuen Platz, die anderen rücken sichtbar nach (Ziehen, „Früher“/„Später“, in einen Abschnitt legen, „Rückgängig“). Aussortiert: Unten neben der Zahl der Fotos auf „Weg“ steht jetzt „ausblenden“. Danach verschwindet ein Foto beim Wegnehmen des Hakens zur Seite und die anderen rücken nach; „zeigen“ holt alle wieder. Ohne diesen Klick bleiben sie wie bisher blass an ihrem Platz. An Fotos, Projektdatei und PDF ändert sich nichts.'],
   ['2.23.2', '29.12.2026', 'Bilddokumentation (Wunsch Dr. S): Folgt auf einen Abschnitt ein anderer Ordner mit Fotos ohne Abschnitt, beginnen diese Fotos im PDF auf einer neuen Seite. Vorher standen sie ohne Trennung unter dem Abschnitt davor, zum Beispiel unter „Bad“. Die Zahl der Bildseiten unten neben „Bilddokumentation erstellen“ rechnet das mit. Wer die Fotos lieber mit Überschrift möchte, trägt dort einen Abschnitt ein. Sonst ändert sich an PDF und Projektdatei nichts.'],
   ['2.23.1', '29.12.2026', 'Fehlersuche in FotoKit. Behoben: Nach „Keine“, „Nur das Wesentliche“ oder „Weg“ verloren Fotos, die ihren Abschnitt nur geerbt hatten, diesen Abschnitt; wieder angehakt standen sie „ohne Abschnitt“ ganz vorn, auch nach „Rückgängig“. Jetzt behält jedes Foto seinen Abschnitt und seinen Platz. „Sortierung › Nach Abschnitt“ trägt Fotos ohne Abschnitt aus einem anderen Ordner nicht mehr in den letzten Abschnitt davor ein und zählt „ohne Abschnitt“ nicht mehr mit; „Rückgängig“ danach lässt Abschnitte stehen, die inzwischen neu eingetragen wurden. Fotos einer Kamera ohne gestellte Uhr bekamen das Datum 30.11.1899; jetzt gilt das Datum im Dateinamen, sonst das der Datei. In der Ergebnistabelle ohne Bewertung stand die Erklärung zu „BG“ zweimal. Bricht das Speichern der Bilddokumentation oder das Einlesen vom Handy ab (Laufwerk voll oder getrennt), bleibt keine leere Datei mehr zurück. An der Projektdatei ändert sich nichts.'],
   ['2.23.0', '29.12.2026', 'Kürzere Bilddokumentation (Wunsch Dr. S): Unten neben „Bilddokumentation erstellen“ steht jetzt, wie viele Bildseiten die Auswahl ergibt („112 in der Doku auf 56 Bildseiten“); die Kopfzeile je Ordner nennt, wie viele seiner Fotos in der Doku sind. Neuer Knopf „Nur das Wesentliche“ über den Fotos: Er lässt Übersichtsfotos (Beschreibung nennt „Übersicht“ oder „Gesamtansicht“), Fotos mit Probe und Fotos mit Markierung vom Handy in der Doku und setzt alle anderen auf „Weg“. Danach das Besondere wieder anhaken. Das ist ein Vorschlag: „Rückgängig“ stellt den Stand davor wieder her, gelöscht wird nichts, Asbest-Fotos bleiben, wie sie sind. Erkennt FotoKit bei keinem Foto einen Grund, ändert der Knopf nichts. Im Vollbild schaltet die Leertaste „in der Doku“ / Weg – so geht man viele Fotos schnell durch: Pfeiltaste, Leertaste, Pfeiltaste. Der Satz „Haken = kommt in die Bilddokumentation“ über den Fotos entfällt (steht am Haken jeder Kachel). Behoben: Im Vollbild stand der Haken „Markierung“ bei jedem Foto, auch ohne Markierung. An Projektdatei und PDF ändert sich nichts.'],
@@ -830,7 +839,7 @@ const verCmp = (a, b) => { const x = verNum(a), y = verNum(b); for (let i = 0; i
 const $ = id => document.getElementById(id);
 const IMG_EXT = ['jpg','jpeg','png','webp','gif','bmp','tif','tiff','heic','heif'];
 const PREVIEWABLE = ['jpg','jpeg','png','webp','gif','bmp'];
-const S = { wahl:new Set(), wahlAnker:null, dragAlle:[], dir:null, proj:null, onlyDesc:false, items:[], view:[], otherNames:new Set(), focus:-1, lastRun:null, busy:false, changing:false, pvToken:0, pvUrl:null, pvFuer:null,
+const S = { wegAus:false, beruehrt:new Set(), reif:new Set(), wahl:new Set(), wahlAnker:null, dragAlle:[], dir:null, proj:null, onlyDesc:false, items:[], view:[], otherNames:new Set(), focus:-1, lastRun:null, busy:false, changing:false, pvToken:0, pvUrl:null, pvFuer:null,
   unlesbar:new Set(), tiefer:[], herkunft:new Map(), ansicht:'alle', fotoArt:'alle', dokuTerminAnders:[] };   // 2.7.0: nicht lesbare/tiefere Unterordner, Herkunft (O8), gezeigter Termin
 const DISCARD_DIR = '_aussortiert';
 const TMP_PREFIX = 'umb-tmp_';
@@ -1418,6 +1427,7 @@ function flushProject(){
       await photoCommit(dir, onDisk, bytes, () => P.session === session && !S.ortGewechselt);
       if (P.session !== session) return false;
       P.lastText = json; P.lastBytes = bytes; P.base = saved;
+      try { leuchtPruefen(); } catch (e) {}   // 2.24.0: nur Anzeige – darf das Speichern nie scheitern lassen
       if (P.failed){ P.failed = false; if (!PJ.failed) hideBanner(); }
       return true;
     }catch(e){
@@ -2470,6 +2480,7 @@ function ansichtNeu(){
   buildRows(); recompute();
   const i = f ? S.view.indexOf(f) : -1;
   if (S.view.length) setFocus(i >= 0 ? i : 0, false); else { S.focus = -1; S.cur = null; karteFuellen(true); }
+  sichtbaresWaehlen();
 }
 /* ---------- 2.20.0: Normale Fotos | Asbest-Fotos (Wunsch Dr. S 28.12.2026) ----------
    Ein Projekt, zwei Bilddokumentationen. Welches Foto ein Asbest-Foto ist, erkennt asbestAuto (Probe, Name aus AsbestKit, Ordner „Asbest …“);
@@ -3230,6 +3241,89 @@ function ordnungEinsetzen(namen, plaetze){
 /** Umsortierte gezeigte Fotos zurück in die ganze Liste (gleiche Plätze, andere Termine unberührt). */
 function ansichtEinsetzen(neu){ const inAnsicht = new Set(S.view), q = [...neu]; S.items = S.items.map(it => inAnsicht.has(it) ? q.shift() : it); }
 
+/* ---------- 2.24.0: kurze Bewegungen (Wunsch Dr. S 29.12.2026) ----------
+   Genau drei, jede erklärt etwas: gespeichert (leuchtet kurz auf), verschoben (gleitet an den neuen Platz), ausgeblendet (verschwindet
+   zur Seite, die anderen rücken nach). Nur Anzeige über element.animate – der neue Stand gilt sofort, nichts wartet auf eine Bewegung.
+   Bewegt wird nur, was im Bild ist (Büro-Terminal über Fernverbindung). Hat Windows Animationen abgeschaltet, gleitet nichts; das
+   Aufleuchten bleibt als ruhige Farbfläche ohne Verlauf. */
+const ruhig = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** Sichtbarer Bereich der Kacheln in Fensterkoordinaten [oben, unten] */
+function kachelFeld(){
+  const w = $('listWrap').getBoundingClientRect(), p = $('pickBar').getBoundingClientRect();
+  return [Math.max(0, w.top, p.bottom), Math.min(innerHeight, w.bottom)];   // die Leiste „In der Doku“ klebt oben
+}
+/** Lage der gezeigten Kacheln im Raster (nicht im Fenster – Scrollen ist keine Bewegung) */
+function kachelLage(){
+  const o = $('list').getBoundingClientRect(), [a, b] = kachelFeld(), m = new Map();
+  for (const it of S.view){
+    if (!it.el || !it.el.offsetParent) continue;
+    const r = it.el.getBoundingClientRect(); m.set(it, { x: r.left - o.left, y: r.top - o.top, r, da: r.bottom > a && r.top < b });
+  }
+  return m;
+}
+/** Alles sofort an seinen Platz: vor dem nächsten Verschieben und sobald jemand ein Foto greift (sonst landet es auf einer noch gleitenden Kachel) */
+function gleitenEnde(){ for (const it of S.view) if (it.gleitet){ it.gleitet.cancel(); it.gleitet = null; } }
+/** fn ordnet die Kacheln um; danach gleiten sie vom alten an den neuen Platz. weg: Fotos, die dabei verschwinden. */
+function gleiten(fn, weg = []){
+  if (ruhig() || lbOffen() || !S.view.length) return fn();
+  const vorher = kachelLage(), geister = weg.filter(it => !it.discard && vorher.get(it) && vorher.get(it).da).map(it => verschwinden(it.el, vorher.get(it).r));
+  const erg = fn();
+  gleitenEnde();
+  const nachher = kachelLage();
+  for (const [it, n] of nachher){
+    const v = vorher.get(it); if (!v || !(v.da || n.da)) continue;
+    const dx = v.x - n.x, dy = v.y - n.y; if ((Math.abs(dx) < 1 && Math.abs(dy) < 1) || Math.abs(dy) > innerHeight) continue;
+    it.gleitet = it.el.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'none' }], { duration: 260, easing: 'ease-out' });
+  }
+  for (const start of geister) start();
+  return erg;
+}
+/** Abbild der Kachel, das zur Seite verschwindet; die Kachel selbst ist sofort weg */
+function verschwinden(el, r){
+  const [a, b] = kachelFeld(), g = el.cloneNode(true);
+  g.classList.add('fk-geist'); g.classList.remove('active'); g.setAttribute('aria-hidden', 'true'); g.inert = true;
+  Object.assign(g.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', clipPath: `inset(${Math.max(0, a - r.top)}px 0 ${Math.max(0, r.bottom - b)}px 0)` });
+  return () => {
+    document.body.appendChild(g);
+    g.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateX(40px)', opacity: 0 }], { duration: 180, easing: 'ease-in', fill: 'forwards' });
+    setTimeout(() => g.remove(), 180);
+  };
+}
+/** Kurz grün: ist gespeichert */
+function leuchten(el){
+  if (el) el.animate([{ backgroundColor: 'rgba(43,157,99,.35)', boxShadow: '0 0 0 3px rgba(43,157,99,.5)', offset: 0 }], { duration: 900, easing: ruhig() ? 'steps(1, end)' : 'ease-out' });
+}
+/* Aufleuchten nach dem Speichern: FotoKit speichert laufend, darum erst, wenn man das Foto verlassen hat (nächstes Foto oder Karte) UND
+   seine Angaben so in der Projektdatei stehen (P.base = zuletzt geschriebener Stand). Klappt das Speichern nicht, leuchtet nichts. */
+function leuchtReif(it){ if (it && S.beruehrt.delete(it)){ S.reif.add(it); leuchtPruefen(); } }
+function leuchtPruefen(){
+  if (!P.base) return;
+  for (const it of [...S.reif]){
+    if (!S.items.includes(it)){ S.reif.delete(it); continue; }
+    if (((P.base.drafts || {})[it.name] || '') !== (it.desc.trim() ? it.desc : '') || !same((P.base.extra || {})[it.name] || null, extraVon(it))) continue;
+    S.reif.delete(it); leuchten(it.el);
+  }
+}
+
+/* 2.24.0 „2 weg ausblenden“ (Fußzeile, dort steht die Zahl schon): Anfangs aus – dann bleiben Weg-Fotos an ihrem Platz (2.0, beim schnellen Abhaken springt nichts). Nur Ansicht,
+   gilt bis zum Schließen von FotoKit und wird nicht gemerkt, damit später niemand Fotos vermisst. S.view enthält sie weiter. */
+const versteckt = it => S.wegAus && it.discard;
+/** Nächster Platz in Richtung d, über ausgeblendete Fotos hinweg (kann außerhalb der Liste liegen) */
+const weiter = (i, d) => { let j = i + d; while (S.view[j] && versteckt(S.view[j])) j += d; return j; };
+/** Ist das gewählte Foto oder die Kachel mit der Tastatur gerade verschwunden: das nächste sichtbare Foto wählen */
+function sichtbaresWaehlen(){
+  if (!S.wegAus || lbOffen() || !S.view.length) return;
+  const it = S.view[S.focus], a = document.activeElement, r = a && a.closest && a.closest('.row'), tastatur = r && r._item && r._item.discard;
+  if (it && it.discard){ let j = weiter(S.focus, 1); if (!S.view[j]) j = weiter(S.focus, -1); if (!S.view[j]) return; setFocus(j, false); }
+  if (tastatur && S.view[S.focus]) S.view[S.focus].el.focus({ preventScroll: true });
+}
+function wegAusSetzen(an, knopf){
+  S.wegAus = an; $('list').classList.toggle('weg-aus', an);
+  recompute(); wahlZeigen(); sichtbaresWaehlen();
+  if (knopf && $('wegAus')) $('wegAus').focus();   // der Knopf in der Fußzeile ist neu gezeichnet
+}
+$('wegZeigen').onclick = () => wegAusSetzen(false, true);
+
 /* ---------- rows ---------- */
 const io = new IntersectionObserver(entries => {
   for (const e of entries) if (e.isIntersecting){ const it = e.target._item; io.unobserve(e.target); queueThumb(it); }
@@ -3284,6 +3378,7 @@ function buildRows(){
       r.addEventListener('mousedown', e => { if (e.shiftKey) e.preventDefault(); r.draggable = !e.target.closest('.pick, .vb-knopf'); });   // Umschalt + Klick soll keinen Text markieren
       r.addEventListener('mouseup', () => { r.draggable = false; });
       r.addEventListener('dragstart', e => {
+        gleitenEnde();
         if (e.target !== r) return;
         if (!S.wahl.has(it)) wahlLeeren();   // ein nicht ausgewähltes Foto zieht nur sich selbst
         S.drag = it; S.dragAlle = S.wahl.size ? S.view.filter(x => S.wahl.has(x)) : [it]; e.dataTransfer.effectAllowed = 'move';
@@ -3324,9 +3419,9 @@ function buildRows(){
 function nachbarVertikal(i, dir){
   const cur = S.view[i].el, top = cur.offsetTop, left = cur.offsetLeft;
   let zeile = null, best = null, bestD = Infinity;
-  S.view.forEach((it, k) => { const t = it.el.offsetTop; if (dir > 0 ? t > top + 2 : t < top - 2) if (zeile === null || (dir > 0 ? t < zeile : t > zeile)) zeile = t; });
+  S.view.forEach((it, k) => { if (versteckt(it)) return; const t = it.el.offsetTop; if (dir > 0 ? t > top + 2 : t < top - 2) if (zeile === null || (dir > 0 ? t < zeile : t > zeile)) zeile = t; });
   if (zeile === null) return null;
-  S.view.forEach((it, k) => { if (Math.abs(it.el.offsetTop - zeile) <= 2){ const d = Math.abs(it.el.offsetLeft - left); if (d < bestD){ bestD = d; best = k; } } });
+  S.view.forEach((it, k) => { if (!versteckt(it) && Math.abs(it.el.offsetTop - zeile) <= 2){ const d = Math.abs(it.el.offsetLeft - left); if (d < bestD){ bestD = d; best = k; } } });
   return best;
 }
 function listKey(e){
@@ -3340,15 +3435,15 @@ function listKey(e){
   }
   if (e.altKey || e.ctrlKey || e.metaKey) return;
   let j = null;
-  if (e.key === 'ArrowRight') j = i + 1; else if (e.key === 'ArrowLeft') j = i - 1;
+  if (e.key === 'ArrowRight') j = weiter(i, 1); else if (e.key === 'ArrowLeft') j = weiter(i, -1);
   else if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){ j = nachbarVertikal(i, e.key === 'ArrowDown' ? 1 : -1); if (j === null) j = i; }
-  else if (e.key === 'Home') j = 0; else if (e.key === 'End') j = S.view.length - 1;
+  else if (e.key === 'Home') j = weiter(-1, 1); else if (e.key === 'End') j = weiter(S.view.length, -1);
   else if (e.key === 'Enter'){ e.preventDefault(); $('fDesc').focus(); return; }
   else if (e.key === 'v' || e.key === 'V'){ e.preventDefault(); openLightbox(); return; }   // 2.8.0: Vollbild
   else if (e.key === ' '){ e.preventDefault(); const it = S.view[i]; if (it) setDiscard([it], !it.discard); return; }
   if (j === null) return;
   e.preventDefault();
-  j = Math.max(0, Math.min(S.view.length - 1, j));
+  if (!S.view[j]) j = i;   // am Rand bleibt es beim Foto
   setFocus(j, false); S.view[j].el.focus({ preventScroll: true }); if (!S.wahl.size) S.wahlAnker = S.view[j];
 }
 
@@ -3365,15 +3460,18 @@ function setDiscard(items, weg){
   if ($('bPickUndo')) hideBanner();   // „Rückgängig“ von Alle/Keine/Umkehren gilt nur bis zur nächsten Einzeländerung
   if ($('bAbUndo')) hideBanner();
   let n = 0;
-  abschnitteHalten(() => { for (const it of items) if (it.discard !== weg){ it.discard = weg; zeigeWeg(it); n++; } if (n){ saveDiscards(); recompute(); } });
+  const setzen = () => abschnitteHalten(() => { for (const it of items) if (it.discard !== weg){ it.discard = weg; zeigeWeg(it); n++; } if (n){ saveDiscards(); recompute(); } });
+  if (S.wegAus) gleiten(setzen, weg ? items : []); else setzen();
   if (!n) return 0;
   updatePickBar();
+  if (S.wegAus){ wahlZeigen(); sichtbaresWaehlen(); }
   return n;
 }
 function updatePickBar(){
   const n = S.view.length, drin = S.view.filter(it => !it.discard).length;
   $('pickBar').hidden = !n;
   $('pickCount').innerHTML = `In der Doku: <b>${drin}</b> von ${n}`;
+  $('wegLeer').hidden = !(S.wegAus && n && !drin);
   // 2.23.0: Der Satz „Haken = kommt in die Bilddokumentation“ entfällt (steht am Haken jeder Kachel) – so passt „Nur das Wesentliche“ in dieselbe Zeile
   const hint = $('pickBar').querySelector('.hint'); hint.hidden = !P.readOnly;
   hint.textContent = P.readOnly ? 'Geschützter Modus: „Weg“ gilt nur in dieser Sitzung – die Originale bleiben unverändert.' : '';
@@ -3386,9 +3484,11 @@ function sammel(fn, was, zusatz = ''){
   if (S.busy) return 0;
   const vorher = S.view.map(it => [it, it.discard]), sec = new Map(S.items.map(it => [it, it.sec]));
   let n = 0;
-  abschnitteHalten(() => { for (const it of S.view){ const w = !!fn(it); if (it.discard !== w){ it.discard = w; zeigeWeg(it); n++; } } if (n){ saveDiscards(); recompute(); } });
+  const setzen = () => abschnitteHalten(() => { for (const it of S.view){ const w = !!fn(it); if (it.discard !== w){ it.discard = w; zeigeWeg(it); n++; } } if (n){ saveDiscards(); recompute(); } });
+  if (S.wegAus) gleiten(setzen, S.view.filter(it => fn(it))); else setzen();
   if (!n) return 0;
   updatePickBar();
+  if (S.wegAus){ wahlZeigen(); sichtbaresWaehlen(); }
   const drin = S.view.filter(x => !x.discard).length, nach = new Map(S.items.map(it => [it, it.sec]));
   banner('ok', `${was}: In der Doku jetzt ${drin} von ${S.view.length} Fotos. ${zusatz}Nichts wird gelöscht. <span class="spacer"></span><button id="bPickUndo">Rückgängig</button>`);
   $('bPickUndo').onclick = () => {
@@ -3485,13 +3585,13 @@ function dropOn(target, after){
   clearDropMarks();
   if (!it || alle.includes(target)) return;
   const undo = abUndoStand();
-  abschnitteHalten(() => {
+  gleiten(() => { abschnitteHalten(() => {
     S.items = S.items.filter(x => !alle.includes(x));
     S.items.splice(S.items.indexOf(target) + (after ? 1 : 0), 0, ...alle);
     vonHandSortiert();
   }, new Map(alle.filter(x => !x.discard).map(x => [x, abschnittBei(target, x)]).filter(([, a]) => a !== null)), null, alle);
   wahlLeeren();
-  setFocus(S.view.indexOf(it), false);
+  setFocus(S.view.indexOf(it), false); });
   abVerschobenMelden(alle, undo);
 }
 /** Neue Reihenfolge in S.items zeigen und merken – gilt ab jetzt „von Hand“ */
@@ -3511,7 +3611,7 @@ function toggleDiscard(it){
   if (!it) return;
   const weg = !it.discard, i = S.view.indexOf(it), cur = S.view[S.focus];
   setDiscard([it], weg);
-  if (weg && cur === it && i + 1 < S.view.length) setFocus(i + 1, false);   // mit dem nächsten Foto weitermachen
+  if (weg && cur === it && S.cur === it && weiter(i, 1) < S.view.length) setFocus(weiter(i, 1), false);   // mit dem nächsten Foto weitermachen
   else if (cur) updatePreviewMeta();
 }
 /* Reihenfolge = Bildnummern im PDF. „◂ Früher / Später ▸“ in der Fotokarte, Alt+←/→ oder Ziehen; danach gilt „von Hand“. */
@@ -3525,12 +3625,12 @@ function move(it, dir){
   if (document.activeElement === $('fDesc')) geistVerwerfen(it, $('fDesc'));   // offener Vorschlag gehört zu diesem Foto
   if ($('bAbUndo')) hideBanner();
   const ab = it.discard ? null : abschnittBei(v[j], it);
-  abschnitteHalten(() => {
+  gleiten(() => { abschnitteHalten(() => {
     S.items.splice(S.items.indexOf(it), 1);
     S.items.splice(S.items.indexOf(v[j]) + (dir > 0 ? 1 : 0), 0, it);
     vonHandSortiert();
   }, ab === null ? null : new Map([[it, ab]]), null, [it]);
-  setFocus(S.view.indexOf(it), false);
+  setFocus(S.view.indexOf(it), false); });
 }
 
 let draftTimer;
@@ -3659,7 +3759,7 @@ function abUndoMelden(text, undo){
     if (S.busy) return;
     if (undo.items.length !== S.items.length || !undo.items.every(it => S.items.includes(it))) return hideBanner();   // inzwischen neu eingelesen
     for (const [it, sec] of undo.sec) if (it.sec === nach.get(it)) it.sec = sec;
-    S.items = undo.items; saveExtra(); ohneSprung(vonHandSortiert); hideBanner();
+    S.items = undo.items; saveExtra(); gleiten(() => ohneSprung(vonHandSortiert)); hideBanner();
   };
 }
 /** Meldung nach dem Ziehen im Raster – nur, wenn Fotos dadurch in einen anderen Abschnitt gekommen sind */
@@ -3684,7 +3784,7 @@ function inAbschnitt(fotos, name){
   const alle = S.view.filter(it => fotos.includes(it)), neu = alle.filter(it => !abGleich(gehoert(it), name));
   if (!neu.length){ wahlLeeren(); if (alle.length) banner('info', `${alle.length === 1 ? 'Das Foto ist' : 'Die Fotos sind'} schon ${name ? `in „${esc(name)}“` : 'ohne Abschnitt'}.`); return; }
   const undo = abUndoStand(), vor = liste.slice(0, Math.max(0, liste.findIndex(a => abGleich(a.name, name)))).map(a => a.name).reverse();
-  ohneSprung(() => abschnitteHalten(() => {
+  gleiten(() => ohneSprung(() => abschnitteHalten(() => {
     for (const g of new Set(neu.map(gruppeVon))){
       const teil = neu.filter(it => gruppeVon(it) === g), rest = S.view.filter(it => gruppeVon(it) === g && !teil.includes(it)), aktiv = rest.filter(it => !it.discard);
       const letztes = n => aktiv.filter(it => abGleich(it.secEff, n)).pop(), erstes = aktiv.find(it => it.secEff);
@@ -3696,13 +3796,13 @@ function inAbschnitt(fotos, name){
     }
     for (const it of neu) it.sec = name;
     vonHandSortiert();
-  }, new Map(neu.filter(it => !it.discard).map(it => [it, name]))));
+  }, new Map(neu.filter(it => !it.discard).map(it => [it, name])))));
   saveExtra(); wahlLeeren();
   abUndoMelden(`${fotoZahl(neu.length)} jetzt ${name ? `in „${esc(name)}“` : 'ohne Abschnitt'}.`, undo);
 }
 /* Auswahl: Strg + Klick, Umschalt + Klick (von … bis), Kreis auf der Kachel, Strg + A, Strg + Leertaste; Esc oder ein Klick ohne Taste hebt sie auf */
 function wahlZeigen(){
-  const v = new Set(S.view); for (const it of [...S.wahl]) if (!v.has(it)) S.wahl.delete(it);
+  const v = new Set(S.view.filter(it => !versteckt(it))); for (const it of [...S.wahl]) if (!v.has(it)) S.wahl.delete(it);
   if (S.wahlAnker && !v.has(S.wahlAnker)) S.wahlAnker = null;
   for (const it of S.view) if (it.el){ const an = S.wahl.has(it); it.el.classList.toggle('gewaehlt', an); it.wk.setAttribute('aria-pressed', String(an)); }
   $('list').classList.toggle('hat-wahl', S.wahl.size > 0);
@@ -3887,7 +3987,7 @@ function recompute(){
   if (tooLong) teile.push(`<span class="bad">${tooLong} Namen sehr lang</span>`);
   // 2.23.0: wie viele Seiten mit Bildern das werden – dieselbe Aufteilung wie im PDF (Einstellung „Bilder pro Seite“ des letzten PDFs)
   const pdfOpt = loadPdfOpt(), seiten = bildSeiten(S.view.filter(it => !it.discard).map(it => it.secEff), pdfOpt).length;
-  teile.push(`<span title="${seiten ? `So viele Seiten mit Bildern bekommt die Bilddokumentation (${pdfOpt.perPage === 1 ? '1 Bild' : pdfOpt.perPage + ' Bilder'} pro Seite) – dazu kommen Deckblatt und Übersichten.` : ''}"><b>${drin}</b> in der Doku${seiten ? ` auf <b>${seiten}</b> ${seiten === 1 ? 'Bildseite' : 'Bildseiten'}` : ''}${discarded ? ` · ${discarded} weg` : ''}</span>`);
+  teile.push(`<span title="${seiten ? `So viele Seiten mit Bildern bekommt die Bilddokumentation (${pdfOpt.perPage === 1 ? '1 Bild' : pdfOpt.perPage + ' Bilder'} pro Seite) – dazu kommen Deckblatt und Übersichten.` : ''}"><b>${drin}</b> in der Doku${seiten ? ` auf <b>${seiten}</b> ${seiten === 1 ? 'Bildseite' : 'Bildseiten'}` : ''}${discarded ? ` · ${discarded} weg <button type="button" id="wegAus" title="${S.wegAus ? 'Fotos ohne Haken („Weg“) wieder zeigen' : 'Fotos ohne Haken („Weg“) nicht zeigen: Beim Wegnehmen des Hakens verschwindet das Foto dann, die anderen rücken nach. Nichts wird gelöscht.'}">${S.wegAus ? 'zeigen' : 'ausblenden'}</button>` : ''}</span>`);
   if (ohne) teile.push(`<button type="button" class="sp-pille" id="btnOhne" title="Zum nächsten Foto ohne Beschreibung springen">${ohne} ${ohne === 1 ? 'Foto' : 'Fotos'} ohne Beschreibung</button>`);
   const st = teile.join('');
   if ($('stats').dataset.k !== st){ $('stats').dataset.k = st; $('stats').innerHTML = st; }
@@ -3964,6 +4064,7 @@ function abschnitteZeichnen(an){
 $('bLkStimmt').addEventListener('click', () => lkBestaetigen(S.cur));   // E2
 $('bAkUebernehmen').addEventListener('click', akUebernehmen);   // 2.9.0
 $('stats').addEventListener('click', e => {
+  if (e.target.closest('#wegAus')) return wegAusSetzen(!S.wegAus, true);   // 2.24.0
   if (!e.target.closest('#btnOhne')) return;
   const n = S.view.length;
   for (let k = 1; k <= n; k++){ const j = (Math.max(S.focus, 0) + k) % n, it = S.view[j]; if (!it.discard && !it.desc.trim()){ setFocus(j, true); return; } }
@@ -3979,7 +4080,7 @@ function setFocus(i, focusInput){
   // vorheriges Foto als Objekt merken, nicht als Index: move/drop/Zusammenführen ordnen S.view vorher um
   const it = S.view[i], prev = S.cur && S.items.includes(S.cur) ? S.cur : null, changed = !it.el.classList.contains('active');
   // eine Fotokarte für alle: offenen Vorschlag des vorigen Fotos verwerfen, „P7 …“ übernehmen (wie früher beim Verlassen der Zeile)
-  if (prev && prev !== it){ geistVerwerfen(prev, $('fDesc')); probeAusBeschreibung(prev); }
+  if (prev && prev !== it){ geistVerwerfen(prev, $('fDesc')); probeAusBeschreibung(prev); leuchtReif(prev); }
   if (changed){
     document.querySelectorAll('.row.active').forEach(r => { r.classList.remove('active'); r.tabIndex = -1; r.removeAttribute('aria-current'); });
     it.el.classList.add('active'); it.el.tabIndex = 0; it.el.setAttribute('aria-current', 'true');
@@ -4084,15 +4185,17 @@ $('pvImgWrap').onclick = openLightbox;
       const v = vorschlagFuer(it, fd.value);
       if (v){ const n = fd.value.length; fd.value = v; fd.setSelectionRange(n, v.length); fd._geist = n; }
     }
-    it.desc = fd.value; recompute(); saveDrafts();
+    it.desc = fd.value; S.beruehrt.add(it); recompute(); saveDrafts();
   });
   fd.addEventListener('blur', () => { const it = S.view[S.focus]; if (it){ geistVerwerfen(it, fd); probeAusBeschreibung(it); } });
   fd.addEventListener('keydown', onKey);
   for (const [id, key] of [['fSec', 'sec'], ['fProbe', 'probe']]){
     const f = $(id);
-    f.addEventListener('input', () => { const it = S.view[S.focus]; if (!it || it.discard) return; it[key] = f.value; recompute(); saveExtra(); });
+    f.addEventListener('input', () => { const it = S.view[S.focus]; if (!it || it.discard) return; it[key] = f.value; S.beruehrt.add(it); recompute(); saveExtra(); });
     f.addEventListener('keydown', onKey);
   }
+  // Karte verlassen (nicht von Feld zu Feld): jetzt darf die Kachel nach dem Speichern aufleuchten
+  $('previewPane').addEventListener('focusout', e => { if (!e.relatedTarget || !$('previewPane').contains(e.relatedTarget)) leuchtReif(S.view[S.focus]); });
   $('fProbe').setAttribute('aria-describedby', 'fStorno fLkAndersText');
   $('fSec').setAttribute('aria-describedby', 'fSecStatus');
 }
@@ -4204,6 +4307,7 @@ function closeLightbox(){
   $('lightbox').classList.remove('show');
   LB.zeiger.clear(); LB.start = LB.pinch = null; $('lbBuehne').classList.remove('zieht');
   $('lbImg').removeAttribute('src'); LB.w = LB.h = 0;
+  sichtbaresWaehlen();   // 2.24.0: im Vollbild auf „Weg“ gesetzt und ausgeblendet
   // zurück, wo man war – kam man von einer Kachel (Knopf ⛶, Doppelklick, Taste V), auf die jetzt gewählte Kachel
   const z = LB.vorher, it = S.view[S.focus]; LB.vorher = null;
   if (z && z.isConnected && z !== document.body && !(z.closest && z.closest('.row'))) z.focus({ preventScroll: true });
@@ -4309,8 +4413,8 @@ function onKey(e){
   if (description && geisterAktiv(e.target) && navigation && e.key === 'Tab' && !e.shiftKey){ e.preventDefault(); const n = e.target.value.length; e.target.setSelectionRange(n, n); e.target._geist = null; return; }
   if (description && geisterAktiv(e.target) && e.key === 'Escape'){ e.preventDefault(); const it = S.view[i]; if (it) geistVerwerfen(it, e.target); return; }
   if (description && navigation && e.key === 'Enter' && !e.shiftKey){ e.target._geist = null; const it = S.view[i]; if (it) probeAusBeschreibung(it); }
-  if (navigation && ((e.key === 'Enter' && !e.shiftKey) || (description && e.key === 'ArrowDown'))){ e.preventDefault(); setFocus(i + 1, true); }
-  else if (navigation && ((e.key === 'Enter' && e.shiftKey) || (description && e.key === 'ArrowUp'))){ e.preventDefault(); setFocus(i - 1, true); }
+  if (navigation && ((e.key === 'Enter' && !e.shiftKey) || (description && e.key === 'ArrowDown'))){ e.preventDefault(); setFocus(weiter(i, 1), true); }
+  else if (navigation && ((e.key === 'Enter' && e.shiftKey) || (description && e.key === 'ArrowUp'))){ e.preventDefault(); setFocus(weiter(i, -1), true); }
   else if (e.altKey && !e.ctrlKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')){
     e.preventDefault(); move(S.view[i], e.key === 'ArrowLeft' ? -1 : 1);
   }
@@ -4326,7 +4430,7 @@ function onKey(e){
     const it = S.view[i], prev = S.view[i - 1];
     const key = e.target.classList.contains('sec') ? 'sec' : e.target.classList.contains('probe') ? 'probe' : 'desc';
     if (it && prev && !it.discard && !prev.discard){
-      it[key] = key === 'sec' ? prev.secEff : prev[key]; e.target.value = it[key];
+      it[key] = key === 'sec' ? prev.secEff : prev[key]; e.target.value = it[key]; S.beruehrt.add(it);
       recompute(); key === 'desc' ? saveDrafts() : saveExtra();
     }
   }
@@ -4348,7 +4452,7 @@ document.addEventListener('keydown', e => {
   if ($('overlay').classList.contains('show') || $('lightbox').classList.contains('show') || document.querySelector('dialog[open]') || document.getElementById('mosaikMehrPop')) return;
   const t = e.target; if (!t || (t !== document.body && !(t.closest && t.closest('#previewPane') && t.tagName === 'BUTTON'))) return;
   if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-  e.preventDefault(); setFocus(S.focus + (e.key === 'ArrowLeft' ? -1 : 1), false);
+  e.preventDefault(); setFocus(weiter(S.focus, e.key === 'ArrowLeft' ? -1 : 1), false);
 });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape'){ if (lbOffen()){ closeLightbox(); return; }
@@ -7549,7 +7653,7 @@ const HELP_HTML = `
   <li><b>Markierung vom Handy:</b> Wurde in der Handy-App eine Stelle markiert (roter Kreis, Pfeil oder Oval), steht die Markierung auch in FotoKit auf dem Foto und kommt mit in die Bilddokumentation. Soll sie nicht hinein: Foto anklicken und in der Fotokarte (oder im Vollbild) <b>„Markierung“</b> ausschalten – jederzeit wieder einschaltbar. Die Fotodatei selbst bleibt unverändert.</li>
   <li><b>Mehrere Ortstermine:</b> Ist in der Projektzentrale ein weiterer Ortstermin eingetragen, fragt FotoKit je Ordner einmal, zu welchem Termin er gehört – mit einem Vorschlag aus dem Datum im Ordnernamen (sonst dem Aufnahmedatum): „Ja“ oder „anderer …“. Liegt ein Termin höchstens ${TERMIN_NAH_TAGE} Tage vor oder nach diesem Datum, fragt FotoKit zuerst, ob die Fotos zu ihm gehören („Ja, Termin 2“); erst „Neuen Termin … anlegen“ legt einen neuen an. Passt das Datum zu gar keinem Termin, legt „Anlegen“ ihn in den Projektdaten an. Bis dahin sind die Fotos gelb gestrichelt. Gehört ein Foto zu einem anderen Termin als seine Probe, steht ein kleiner Hinweis auf der Kachel. Über den Fotos „Termin 1 · Termin 2 · Alle“ – die Bilddokumentation entsteht für den gewählten Termin (oder alle) und trägt dessen Datum.</li>
   <li><b>Normale Fotos und Asbest-Fotos getrennt:</b> Sind Asbest-Fotos dabei, steht über den Kacheln „Alle | Normale Fotos | Asbest-Fotos“. FotoKit erkennt sie an der Asbestprobe (z. B. „A1“), an Fotos aus AsbestKit und an Ordnern mit „Asbest“ im Namen. Andere Fotos: anklicken und in der Fotokarte <b>„Asbest-Foto“</b> anhaken (<kbd>Alt+A</kbd>), oder den Haken „Asbest-Fotos“ in der Zeile über einem Ordner setzen. Beim Erstellen der Bilddokumentation unter „Welche Fotos?“ erst „Nur normale Fotos“, danach „Nur Asbest-Fotos“ wählen – das ergibt zwei PDFs mit eigenen Bildnummern, die zweite endet auf <code>_Asbest</code>. Der Dialog sagt, welche fehlt oder veraltet ist. BerichtKit nimmt beide.</li>
-  <li><b>Welche Fotos gehören in die Doku?</b> Jede Kachel hat oben links den Haken „in der Doku“. Ohne Haken ist das Foto <b>Weg</b> (abgeblendet, bleibt an seinem Platz, bekommt keine Bildnummer) – dasselbe wie der Knopf „Weg“ in der Fotokarte. Sollen nur wenige Fotos in die Doku: über den Kacheln „Keine“, dann die gewünschten anhaken. „Alle“, „Keine“ und „Umkehren“ lassen sich rückgängig machen. Nichts wird gelöscht.</li>
+  <li><b>Welche Fotos gehören in die Doku?</b> Jede Kachel hat oben links den Haken „in der Doku“. Ohne Haken ist das Foto <b>Weg</b> (abgeblendet, bleibt an seinem Platz, bekommt keine Bildnummer) – dasselbe wie der Knopf „Weg“ in der Fotokarte. Sollen nur wenige Fotos in die Doku: über den Kacheln „Keine“, dann die gewünschten anhaken. „Alle“, „Keine“ und „Umkehren“ lassen sich rückgängig machen. Unten bei „2 weg“ blendet <b>„ausblenden“</b> die Fotos ohne Haken aus, <b>„zeigen“</b> holt sie zurück. Nichts wird gelöscht.</li>
   <li><b>Kurze Bilddokumentation:</b> Unten steht neben der Zahl der Fotos, wie viele <b>Bildseiten</b> das werden. <b>„Nur das Wesentliche“</b> über den Kacheln macht einen Vorschlag: Übersichtsfotos (die Beschreibung nennt „Übersicht“), Fotos mit Probe und Fotos mit Markierung vom Handy bleiben in der Doku, alle anderen werden Weg. Danach das Besondere wieder anhaken – am schnellsten im Vollbild mit Pfeiltasten und <kbd>Leertaste</kbd>. „Rückgängig“ stellt den Stand davor wieder her; Asbest-Fotos bleiben, wie sie sind.</li>
   <li><b>Foto groß ansehen:</b> Knopf <b>⛶</b> unten rechts auf der Kachel (oder Doppelklick, Taste <kbd>V</kbd>) öffnet das Foto im <b>Vollbild</b> in voller Auflösung. Mit ‹ › oder den Pfeiltasten durch die Fotos blättern; ein Klick ins Foto oder das Mausrad zoomt hinein, Ziehen verschiebt den Ausschnitt, „Einpassen“ zeigt wieder das ganze Foto. „Drehen“ und „in der Doku“ unten wirken wie in der Fotokarte; die <kbd>Leertaste</kbd> schaltet „in der Doku“ / Weg. <kbd>Esc</kbd> schließt. Über den Fotos stellt <b>„Kacheln: Klein · Mittel · Groß“</b> die Größe der Kacheln ein (merkt sich der Browser).</li>
   <li><b>Beschreiben:</b> Foto anklicken – rechts erscheint die Fotokarte. „Was ist zu sehen?“ eintippen, <kbd>Enter</kbd> springt zum nächsten Foto. Darunter „Gehört zu Probe“ (z. B. „P1“, mehrere mit Komma; die Liste schlägt die Proben aus LabelKit vor) und „Raum / Abschnitt“ (z. B. „Küche“ – gilt für die folgenden Fotos mit und wird im PDF eine Zwischenüberschrift; im Raster steht je Abschnitt eine Trennzeile). Gelb umrandete Kacheln haben noch keine Beschreibung – unten „n Fotos ohne Beschreibung“ springt zum nächsten. In LabelKit stornierte Proben bietet FotoKit nicht an; ist ein Foto noch so einer Probe zugeordnet, steht ein Hinweis auf der Kachel und in der Karte, und vor PDF und ZIP fragt FotoKit nach – ordne es dann einer anderen Probe zu oder lege es mit „Weg“ beiseite.</li>
