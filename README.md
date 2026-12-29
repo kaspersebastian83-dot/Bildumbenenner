@@ -2,11 +2,19 @@
 
 Projektfotos beschreiben, sortieren und umbenennen – und daraus eine Bilddokumentation als PDF (oder ein ZIP für eine KI) erstellen.
 
-**App öffnen:** https://kaspersebastian83-dot.github.io/Bildumbenenner/ · aktuelle Version **2.20.0** (Änderungen in der App unter der Versionsnummer) · Schritt für Schritt im [Handbuch](https://kaspersebastian83-dot.github.io/aidkit/#app-fotokit)
+**App öffnen:** https://kaspersebastian83-dot.github.io/Bildumbenenner/ · aktuelle Version **2.21.0** (Änderungen in der App unter der Versionsnummer) · Schritt für Schritt im [Handbuch](https://kaspersebastian83-dot.github.io/aidkit/#app-fotokit)
 
 Schritt ② der Büro-App-Suite **Spektron** (Projektzentrale, LabelKit, FotoKit, PlanKit, BelegKit, SpesenKit; Übersicht im [README der Projektzentrale](https://github.com/kaspersebastian83-dot/Projektzentrale#readme)).
 
 Die Webadresse, die Projektdatei `_Bildumbenenner.json` und die gespeicherten Einstellungen behalten den alten Namen – so funktionieren bestehende Projekte, Lesezeichen und installierte Apps weiter. Die aktuelle Version steht oben links in der blauen Kopfzeile (Klick darauf: Änderungen, Problem melden). Daneben öffnet „? Kurzanleitung“ (oder F1) die Kurzanleitung – auch zum Ausdrucken.
+
+## Neu in 2.21.0 · 29.12.2026 – Anlagenname statt Anlagen-Nr.
+
+- **Ein Name für alles (Wunsch Dr. S):** Der Bericht nennt im Anlagenverzeichnis nur noch den Dateinamen. Darum gibt es im Dialog statt „Anlagen-Nr.“ das Feld „Anlagenname“, vorausgefüllt mit dem Dateinamen (`Bilddokumentation_<Nr>_<JJJJ-MM-TT>`, bei Asbest-Fotos mit `_Asbest`). Genau dieser Name steht auf dem Deckblatt und oben auf jeder Seite – auch mit „ (2)“ oder `_Teil_1_von_2`.
+- **Änderbar, keine Pflichtangabe:** Eine Änderung gilt nur für diese eine PDF und wird nicht gemerkt. Namen, unter denen BerichtKit die PDF nicht fände (nicht mit „Bilddokumentation“ am Anfang, fremde Projektnummer), meldet FotoKit und erstellt sie nicht.
+- **Bestehende Projekte:** `projekt.anlage` und `projekt.anlageAsbest` bleiben unbenutzt in der Projektdatei stehen; der Dialog macht fertige PDFs nicht veraltet. `bilddoku.anlage` ist ab jetzt leer.
+- **ZIP für die KI:** Die Standard-Anweisung nennt `{Anlagenname}` als Dateinamen. In selbst angepassten Anweisungen wird der alte Platzhalter `{Anlage}` zu „Anlage“.
+- Tests: `tests/anlagenname-browser.cjs`, dazu Fälle in `bilddoku-deckblatt.cjs` und `asbest-doku-browser.cjs`.
 
 ## Neu in 2.20.0 · 28.12.2026 – normale Fotos und Asbest-Fotos getrennt
 

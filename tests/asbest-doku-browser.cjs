@@ -122,9 +122,13 @@ let browser, server;
   assert.equal(await page.locator('#pArt').inputValue(), 'asbest');
   assert.match(await page.locator('#pArtInfo').textContent(), /Normale Fotos: ✓ aktuell.*Asbest-Fotos: fehlt noch/);
   assert.ok((await page.locator('#zInfo').textContent()).includes('Dateiname: ' + ASBEST)); assert.match(await page.locator('#zInfo').textContent(), /3 Bilder/);
-  await page.fill('#m_anlage', 'Anlage 3');   // eigene Anlagen-Nr.; die der normalen Fotos bleibt
-  await page.selectOption('#pArt', 'normal'); assert.equal(await page.inputValue('#m_anlage'), 'Anlage 2');
-  await page.selectOption('#pArt', 'asbest'); assert.equal(await page.inputValue('#m_anlage'), 'Anlage 3');
+  // 2.21.0: Anlagenname vorausgefüllt, folgt der Auswahl; von Hand Geschriebenes gilt nur für diese Doku
+  const ohne = n => n.replace('.pdf', '');
+  assert.equal(await page.inputValue('#m_anlage'), ohne(ASBEST));
+  await page.fill('#m_anlage', ohne(ASBEST) + '_Keller');
+  await page.selectOption('#pArt', 'normal'); assert.equal(await page.inputValue('#m_anlage'), ohne(NORMAL));
+  await page.selectOption('#pArt', 'asbest'); assert.equal(await page.inputValue('#m_anlage'), ohne(ASBEST) + '_Keller');
+  await page.fill('#m_anlage', ''); await page.locator('#m_anlage').press('Tab'); assert.equal(await page.inputValue('#m_anlage'), ohne(ASBEST), 'leer = Vorschlag');
   await shot('4-dialog-asbest');
   await erstellen();
   await shot('5-beide-fertig');
@@ -136,7 +140,7 @@ let browser, server;
     for await (const h of d.values()) if (/\.pdf$/.test(h.name)) l.push({ name: h.name, t: (await h.getFile()).lastModified }); return l.sort((a, b) => a.name < b.name ? -1 : 1); }, A);
   assert.deepEqual((await dateien()).map(f => f.name).sort(), [NORMAL, ASBEST].sort());
   o = await gespeichert(o => o.bilddoku && o.bilddoku.dateien.length === 2, 'beide PDFs');
-  assert.deepEqual(o.bilddoku.dateien, [NORMAL, ASBEST]); assert.ok(aktuell(o)); assert.equal(o.bilddoku.anlage, 'Anlage 2'); assert.equal(o.bilddoku.teile.asbest.anlage, 'Anlage 3'); assert.equal(o.projekt.anlage, 'Anlage 2');
+  assert.deepEqual(o.bilddoku.dateien, [NORMAL, ASBEST]); assert.ok(aktuell(o)); assert.equal(o.projekt.anlage, undefined, 'Anlagenname steht nicht in den Projektdaten');
   assert.equal(o.projekt.fotoArt, undefined, 'Auswahl steht nicht in den Projektdaten');
   const bk = path.join(root, '..', 'berichtkit', 'anlagen.js'), AN = fs.existsSync(bk) ? require(bk) : null;
   const beide = async o => { if (!AN) return console.log('  (berichtkit nicht daneben – Übergabe nicht geprüft)');

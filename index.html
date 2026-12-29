@@ -657,11 +657,12 @@ body{font-family:var(--sp-font);background:var(--sp-bg);color:var(--sp-text)}
 
 /* ---------- version ---------- */
 const APP_NAME = 'FotoKit';   // display name (technical names – web address, _Bildumbenenner.json, storage keys – stay „Bildumbenenner“)
-const APP_VERSION = '2.20.0';
+const APP_VERSION = '2.21.0';
 // Generated from this HTML's bytes with the build value normalized; no project format change.
-const APP_BUILD = 'sha256:063a7857a57e6c511aeb85a06c90bd721995a1e747150439be0c1d93e7286972';
-const APP_DATE = '2026-12-28';
+const APP_BUILD = 'sha256:ac2722855b7379195816a5925d9230f6c561d6485081cc43eb1da4861f8f2c49';
+const APP_DATE = '2026-12-29';
 const CHANGELOG = [
+  ['2.21.0', '29.12.2026', '„Anlagenname“ statt „Anlagen-Nr.“: Der Bericht nennt im Anlagenverzeichnis nur noch den Dateinamen, darum steht auf der Bilddokumentation jetzt auch der Name statt „Anlage 2“ – auf dem Deckblatt und oben auf jeder Seite. Das Feld ist mit dem Dateinamen vorausgefüllt (z. B. „Bilddokumentation_26.0123_2026-12-29“, bei Asbest-Fotos mit „_Asbest“) und keine Pflichtangabe mehr. Wer es ändert, ändert Dateiname und Aufdruck zusammen, nur für diese eine PDF. Der Name muss mit „Bilddokumentation“ anfangen, sonst fände BerichtKit die PDF nicht; FotoKit sagt es dann. Schon erstellte PDFs bleiben gültig, eine früher eingetragene Nummer wird nicht mehr verwendet. Die Anweisung in der ZIP für die KI nennt ebenfalls den neuen Namen.'],
   ['2.20.0', '28.12.2026', 'Zwei Bilddokumentationen aus einem Projekt: Gibt es Asbest-Fotos, steht über den Fotos „Alle | Normale Fotos | Asbest-Fotos“, und beim Erstellen fragt FotoKit „Welche Fotos?“. Jede Doku zählt ihre Bilder selbst ab 1. Die der Asbest-Fotos heißt „Bilddokumentation_26.0123_2026-12-28_Asbest.pdf“, die der normalen Fotos wie bisher. Asbest-Fotos erkennt FotoKit an der Probe (A1 … bzw. Asbestprobe in LabelKit), an Fotos aus AsbestKit und an Ordnern mit „Asbest“ im Namen; alles andere mit dem Haken „Asbest-Foto“ in der Fotokarte oder „Asbest-Fotos“ für einen ganzen Ordner. FotoKit zeigt, welche der beiden Dokus fehlt oder veraltet ist; BerichtKit (ab 1.39.0) nimmt beide in den Bericht. Wer alles in einer Doku möchte, macht es wie bisher.'],
   ['2.19.2', '24.12.2026', 'Sicherungen aus AsbestKit mit Aufklebern am Beutel (AsbestKit ab 1.29.0) lassen sich einlesen. An den Fotos und ihren Beschreibungen ändert sich nichts.'],
   ['2.19.1', '24.12.2026', 'FotoKit Vor Ort 1.9.1 (Handy): Wird der Name eines Abschnitts geändert, stehen „Umbenennen“ und „Neuer Abschnitt“ jetzt gleich groß zur Wahl. Nach einem Tipp auf „andere“ bei der Probe ist nicht mehr zugleich „keine“ markiert. In der Liste der ZIP steht bei einem einzelnen Foto „1 Foto“.'],
@@ -950,7 +951,7 @@ function projSet(kind, v){
   if (DOKU_KINDS.includes(kind) && !(kind === 'extra' && kanonisch(ohneLk(vorher)) === kanonisch(ohneLk(v)))) dokuGeaendert(betroffeneTermine(kind, vorher, v));
   scheduleProjSave();
 }
-/* Stand der Bilddokumentation für BerichtKit (Anlagen): „bilddoku“ = zuletzt erstellte PDF (Dateien, Zeit, Anlagen-Nr.),
+/* Stand der Bilddokumentation für BerichtKit (Anlagen): „bilddoku“ = zuletzt erstellte PDF (Dateien, Zeit; Anlagen-Nr. bis 2.20.0),
    „dokuGeaendert“ = letzte Änderung an dem, was in der Doku steht (Beschreibungen, Abschnitte, Proben, Drehung, Auswahl,
    Reihenfolge, Dateinamen, Projektdaten). dokuGeaendert nach bilddoku.erstellt → die PDF ist veraltet. Prüfsummen zählen nicht.
    Beides liegt oben in _Bildumbenenner.json (bei den übrigen Feldern ohne eigene Bearbeitung, „extensions“) und wird beim
@@ -4536,27 +4537,28 @@ const SUM_NAME = 'Pruefsummen.sha256';
 
 /* ---------- project data + AI instructions ---------- */
 /* Pflichtangaben (wie Projektzentrale „Projektdaten“): stehen auf dem Deckblatt der Bilddokumentation. Nur hervorgehoben, nie blockierend. */
-const META_PFLICHT = ['proj', 'anlage', 'objekt', 'sdatum', 'ort', 'sv'];
-/* Anlagen-Nr. ohne Eintrag: feste Hausreihenfolge im Bericht (Basti, 30.10.2026) – Anlage 1 Prüfbericht(e), 2 Bilddokumentation, 3 Probenplan.
-   BerichtKit nummeriert genauso und meldet, wenn die Bilddoku eine andere Nummer trägt (z. B. bei zwei Prüfberichten: Anlage 3). */
-const ANLAGE_STANDARD = 'Anlage 2';
+const META_PFLICHT = ['proj', 'objekt', 'sdatum', 'ort', 'sv'];
+/* 2.21.0 (Dr. S, 29.12.2026): „Anlagenname“ statt „Anlagen-Nr.“ – der Bericht nennt keine Anlagen-Nummern mehr, nur den Dateinamen. Ein Name für
+   alles: Datei, Deckblatt, Seitenkopf und damit das Anlagenverzeichnis in BerichtKit. Vorschlag = docBaseName; nichts davon steht in den
+   Projektdaten (im Namen steckt das Tagesdatum – gemerkt gälte jede fertige PDF beim Öffnen des Dialogs als geändert). Nummern aus
+   Projekten bis 2.20.0 (meta.anlage, meta.anlageAsbest) bleiben unbenutzt in der Projektdatei stehen. */
 /* Schadendatum darf „nicht bekannt“ sein: gespeichert als „unbekannt“ (wie Projektzentrale), angezeigt „nicht bekannt“. */
 const META_UNBEKANNT = ['sdatum'], UNBEKANNT = 'unbekannt';
 const META_FIELDS = [
   // key, label, placeholder name, input type, scope
   ['proj',     'Projektnummer',            'Projektnummer',    'text', 'project', 'z. B. P2026-114'],
-  ['anlage',   'Anlagen-Nr.',              'Anlage',           'text', 'project', 'z. B. Anlage 2'],
   ['objekt',   'Objekt / Adresse',         'Objekt',           'text', 'project', 'z. B. EFH, Musterstr. 1, 52525 Heinsberg'],
   ['ereignis', 'Schadenereignis',          'Schadenereignis',  'text', 'project', 'z. B. Brand im Erdgeschoss (Küche)'],
   ['sdatum',   'Schadendatum',             'Schadendatum',     'date', 'project', ''],
   ['ort',      'Ortstermin',               'Ortstermin',       'date', 'project', ''],
   ['sv',       'Sachverständiger',         'Sachverständiger', 'text', 'global',  'z. B. Dr. S. Kasper'],
+  ['anlage',   'Anlagenname',              'Anlagenname',      'text', 'export',  ''],   // nur beim Erstellen (PDF, ZIP)
 ];
 
 const DEFAULT_TEMPLATE = `ANWEISUNG ZUR ERSTELLUNG DER BILDDOKUMENTATION
 
 Ziel
-Erstelle aus den Bildern in diesem ZIP-Archiv eine Bilddokumentation als PDF. Sie ist {Anlage} zum Untersuchungsbericht {Projektnummer} und wird dem Bericht als Anlage beigefügt.
+Erstelle aus den Bildern in diesem ZIP-Archiv eine Bilddokumentation als PDF. Sie wird dem Untersuchungsbericht {Projektnummer} als Anlage beigefügt.
 
 Inhalt und Bildunterschriften
 - Verwende ausschließlich die Bilder aus diesem Archiv, vollständig und in der Reihenfolge des Bildverzeichnisses unten.
@@ -4570,18 +4572,18 @@ Inhalt und Bildunterschriften
 
 Layout
 - DIN A4 Hochformat, Seitenränder ca. 20 mm, schlichte serifenlose Schrift.
-- Seite 1 ist ein Deckblatt: Titel "Bilddokumentation – {Anlage}", darunter die Projektdaten (Projektnummer, Objekt, Schadenereignis, Schadendatum, Ortstermin, Bearbeitung = {Sachverständiger}, Anzahl der Bilder). Angaben, die fehlen oder "nicht bekannt" sind, weglassen.
+- Seite 1 ist ein Deckblatt: Titel "Bilddokumentation", darunter die Projektdaten (Projektnummer, Objekt, Schadenereignis, Schadendatum, Ortstermin, Bearbeitung = {Sachverständiger}, Anzahl der Bilder, Anlagenname = Dateiname ohne ".pdf"). Angaben, die fehlen oder "nicht bekannt" sind, weglassen.
 - Ab Seite 2: zwei Bilder pro Seite untereinander, jeweils mit Bildunterschrift. Ein einzelnes letztes Bild steht allein auf der Seite.
-- Kopfzeile auf jeder Seite außer dem Deckblatt: links "{Anlage} – Bilddokumentation", rechts "Projekt {Projektnummer}".
+- Kopfzeile auf jeder Seite außer dem Deckblatt: links "Bilddokumentation", rechts "Projekt {Projektnummer}".
 - Fußzeile auf jeder Seite: links "{Sachverständiger}", rechts "Seite X von Y".
 
 Dateigröße (verbindlich)
 - Jede PDF-Datei darf höchstens 14 MB groß sein.
 - Bilder dafür moderat verkleinern: lange Kante max. ca. 2000 px, JPEG-Qualität ca. 80 %. Nicht stärker komprimieren als nötig.
 - Ist das PDF danach immer noch größer als 14 MB, teile es in mehrere PDF-Dateien auf. Getrennt wird nur an Seitengrenzen.
-- Dateiname ohne Aufteilung: {Projektnummer}_{Anlage}_Bilddokumentation.pdf
-- Dateinamen bei Aufteilung: {Projektnummer}_{Anlage}_Bilddokumentation_Teil_1_von_N.pdf, _Teil_2_von_N.pdf usw.
-- Bei Aufteilung: Das Deckblatt steht nur in Teil 1. Jeder weitere Teil beginnt mit einer Zeile "Bilddokumentation {Anlage} – Teil X von N (Bild A bis Bild B)". Die Bildnummern laufen über alle Teile durch; die Seitenzählung "Seite X von Y" gilt je Teil, ergänzt um "Teil X von N".
+- Dateiname ohne Aufteilung: {Anlagenname}.pdf
+- Dateinamen bei Aufteilung: {Anlagenname}_Teil_1_von_N.pdf, _Teil_2_von_N.pdf usw.
+- Bei Aufteilung: Das Deckblatt steht nur in Teil 1. Jeder weitere Teil beginnt mit einer Zeile "Bilddokumentation – Teil X von N (Bild A bis Bild B)". Die Bildnummern laufen über alle Teile durch; die Seitenzählung "Seite X von Y" gilt je Teil, ergänzt um "Teil X von N".
 - Prüfe die tatsächliche Dateigröße jeder erzeugten PDF-Datei, bevor du sie auslieferst.
 
 Abschlusskontrolle
@@ -4593,19 +4595,17 @@ Die PROJEKTHINWEISE weiter unten haben Vorrang vor dieser Standardanweisung, fal
 
 function loadMeta(){
   const g = store.get('bu-global', {});
-  const m = Object.assign({ proj: cfg.prefix.trim(), anlage: '', objekt: '', ereignis: '', sdatum: '', ort: '', notes: '' },
+  const m = Object.assign({ proj: cfg.prefix.trim(), objekt: '', ereignis: '', sdatum: '', ort: '', notes: '' },
                           projGet('meta', {}));
   // „nur Bilder mit Beschreibung“ ist eine Wahl für den einzelnen Export und steht nie in der Projektdatei (Stände bis 1.31.1 haben sie dort gemerkt – das gilt nicht mehr)
   m.onlyDesc = !!S.onlyDesc;
-  if (!String(m.anlage || '').trim()) m.anlage = ANLAGE_STANDARD;   // Hausreihenfolge: Prüfbericht 1, Bilddoku 2, Probenplan 3 – änderbar
+  delete m.anlage; delete m.anlageAsbest;   // Anlagen-Nr. bis 2.20.0
   m.sv = (S.proj && PJ.data && (PJ.data.sachverstaendiger || '').trim()) || g.sv || '';
   m.template = g.template || DEFAULT_TEMPLATE;
   return m;
 }
 function saveMeta(m){
-  const { sv, template, img, pdf, onlyDesc, terminWahl, ortText, ortLabel, fotoArt, anlageNormal, ...project } = m;   // 2.7.0: Termin-Wahl gilt nur für diese PDF
-  // 2.20.0: eigene Anlagen-Nr. der Asbest-Doku – nur gemerkt, wenn sie von der normalen abweicht (sonst gälte jede Doku schon durch das Ansehen als geändert)
-  if (fotoArt === 'asbest'){ project.anlageAsbest = m.anlage && m.anlage !== anlageNormal ? m.anlage : undefined; project.anlage = anlageNormal; }
+  const { sv, template, img, pdf, onlyDesc, terminWahl, ortText, ortLabel, fotoArt, anlage, ...project } = m;   // 2.7.0: Termin-Wahl gilt nur für diese PDF, 2.21.0: der Anlagenname auch
   S.onlyDesc = !!onlyDesc;
   if (img) store.set('bu-zipimg', img);
   if (pdf) store.set('bu-pdf', pdf);
@@ -4620,7 +4620,7 @@ const fieldValue = (m, key, type) => type === 'date' ? deDate(m[key]) : (m[key] 
 function fillTemplate(m){
   let t = m.template;
   for (const [key, , ph, type] of META_FIELDS) t = t.split('{' + ph + '}').join(fieldValue(m, key, type) || `[${ph} fehlt]`);
-  return t;
+  return t.split('{Anlage}').join('Anlage');   // Platzhalter der Anlagen-Nr. in eigenen Anweisungen aus der Zeit bis 2.20.0
 }
 
 function zipSelection(onlyDesc){
@@ -4654,7 +4654,15 @@ async function freeBase(dir, base, namesOf){
     if (!namesOf(b).some(n => taken.has(n.normalize('NFC').toLowerCase()))) return b;
   }
 }
-function zipFileName(m){ return `${docBaseName(m)}.zip`; }
+function zipFileName(m){ return `${pdfBaseName(m)}.zip`; }
+/** 2.21.0: '' oder warum BerichtKit eine PDF mit diesem Anlagennamen nicht fände (Regeln wie in dessen anlagen.js) */
+function anlagennameFehler(name){
+  if (!/^Bilddokumentation(?![a-zäöüß])/i.test(name)) return 'Der Anlagenname muss mit „Bilddokumentation“ anfangen – daran erkennt BerichtKit die PDF.';
+  const nr = (/(?<![\d.])(\d{2}\.\d{2,6})(?!\d)/.exec(name) || [])[1], soll = S.proj && S.proj.nr;
+  if (nr && soll && nr !== soll) return `„${nr}“ im Anlagennamen liest BerichtKit als Projektnummer, das Projekt hat aber ${soll}.`;
+  if (/[_ -]+Teil[_ ]\d+[_ ]von[_ ]\d+$/i.test(name)) return '„Teil … von …“ hängt FotoKit selbst an, wenn die PDF geteilt wird – bitte weglassen.';
+  return '';
+}
 function buildTxt(m, items, now, exp){
   const img = m.img || loadImgOpt();
   const L = [];
@@ -4730,10 +4738,11 @@ function openMetaDialog(mode){
   const m = loadMeta();
   PJ.shown = Object.fromEntries(PJ_MAP.map(([k, pk]) => [pk, (m[k] || '').trim()]));   // Stand beim Öffnen: nur Änderungen daran werden gespeichert
   let active = [], withDesc = 0;   // hängen an der gezeigten Auswahl – auswahlRechnen() unten, beim Öffnen und bei jedem Terminwechsel
-  const fields = META_FIELDS.map(([key, label, ph, type, scope, hint]) =>
+  const fields = META_FIELDS.filter(f => f[4] !== 'export').map(([key, label, ph, type, scope, hint]) =>
     `<label class="${[key === 'objekt' || key === 'ereignis' ? 'wide' : '', META_PFLICHT.includes(key) ? 'pflicht' : ''].filter(Boolean).join(' ')}"><span>${label}${scope === 'global' ? ' <small>(für alle Projekte)</small>' : ''}${META_PFLICHT.includes(key) ? '<span class="pflicht-tag">Pflicht</span>' : ''}</span>
        ${META_UNBEKANNT.includes(key) ? `<span class="datum-nb"><input type="${type}" id="m_${key}"><button type="button" class="nb" id="m_${key}_nb" aria-pressed="false" title="Datum ist nicht bekannt – erscheint auf dem Deckblatt als „nicht bekannt“">nicht bekannt</button></span>`
          : `<input type="${type}" id="m_${key}" placeholder="${esc(hint)}">`}</label>`).join('');
+  const nameFeld = forExp ? `<label class="wide"><span>Anlagenname <small>(= Dateiname, so steht er auch ${forPdf ? 'auf dem Deckblatt und ' : ''}im Bericht unter „Anlagen“)</small></span><input type="text" id="m_anlage" maxlength="120" spellcheck="false" autocomplete="off"></label>` : '';
   // read-only from the Projektzentrale (_Projekt.json) – shown for orientation, not used in PDF/ZIP
   const pjInfo = S.proj && PJ.data ? [['auftraggeber', 'Auftraggeber'], ['schadennummer', 'Schaden-Nr.']]
     .map(([k, l]) => `<label class="ro">${l} <small>(Projektzentrale)</small><input type="text" id="m_pz_${k}" readonly tabindex="-1" value="${esc(String(PJ.data[k] || '').trim())}" placeholder="– nicht hinterlegt –"></label>`).join('') : '';
@@ -4753,11 +4762,11 @@ function openMetaDialog(mode){
       ${terminWahlHtml}
       ${artWahlHtml}
       ${forPdf ? '<div class="lbl fk-dlg-lbl">Deckblatt <span id="pPflicht"></span></div>' : ''}
-      <div class="form">${forPdf ? fields + pjInfo : pjInfo + fields}</div>
+      <div class="form">${forPdf ? fields + nameFeld + pjInfo : pjInfo + fields + nameFeld}</div>
       ${forPdf && angebot ? `<label class="chk fk-angebot" id="pRenameBox"><input type="checkbox" id="pRename"><span><b>Vorher die Fotos im Ordner passend benennen?</b> <span id="pRenameBsp">Dann heißt z. B. Bild ${angebot.docNr} im Explorer <code>${esc(angebot.final)}</code></span> – so findet man einzelne Fotos schnell wieder, etwa um eines direkt in den Bericht einzufügen. Rückgängig ist möglich. Wird nur dieses eine Mal angeboten; später unter „Mehr …“ › „Dateien umbenennen“.</span></label>` : ''}
       ${forPdf ? '<div class="m" id="zInfo"></div><details id="pEinst"><summary>Einstellungen <small>(Bildqualität, Bilder je Seite, Dateigröße …)</small></summary>' : ''}
       ${forPdf ? '' : `<label class="block">Projekthinweise für die KI <small>(nur dieses Projekt, haben Vorrang vor der Standardanweisung)</small>
-        <textarea id="m_notes" rows="3" placeholder="z. B. Bilder 5–8 als Detailaufnahmen kennzeichnen · Raumbezeichnungen wie im Grundriss (Anlage 2) verwenden"></textarea></label>
+        <textarea id="m_notes" rows="3" placeholder="z. B. Bilder 5–8 als Detailaufnahmen kennzeichnen · Raumbezeichnungen wie im Grundriss verwenden"></textarea></label>
       <details id="m_tplBox"><summary>Standardanweisung bearbeiten <small>(gilt für alle Projekte)</small></summary>
         <div class="m">Platzhalter: ${META_FIELDS.map(f => `<code>{${f[2]}}</code>`).join(' ')}</div>
         <textarea id="m_template" rows="14" spellcheck="false"></textarea>
@@ -4780,7 +4789,7 @@ function openMetaDialog(mode){
       <button id="zCancel">${forExp ? 'Abbrechen' : 'Schließen'}</button>
       ${forZip ? '<button class="primary" id="zOk">ZIP speichern …</button>' : forPdf ? '<button class="primary" id="zOk">PDF erstellen</button>' : ''}</div>`);
   $('dialog').classList.add('wide');
-  for (const [key] of META_FIELDS) $('m_' + key).value = m[key] || '';
+  for (const [key] of META_FIELDS) if (key !== 'anlage') $('m_' + key).value = m[key] || '';
   const nbSetzen = (key, an) => { const nb = $('m_' + key + '_nb'); nb.setAttribute('aria-pressed', String(an)); $('m_' + key).disabled = an; if (an) $('m_' + key).value = ''; };
   for (const key of META_UNBEKANNT) nbSetzen(key, (m[key] || '').trim() === UNBEKANNT);
   if (!forPdf){ $('m_notes').value = m.notes || ''; $('m_template').value = m.template; }
@@ -4816,9 +4825,19 @@ function openMetaDialog(mode){
   /* Review #95 (P2): alles, was von der gezeigten Auswahl abhängt – aktive Fotos, mit Beschreibung, Sperre von „nur Fotos mit
      Beschreibung“, Beispiel im Umbenennen-Angebot, Ortstermin-Feld und Hinweis auf Fotos ohne Termin –, an einer Stelle aus S.view.
      Läuft beim Öffnen und bei jedem Wechsel von „Für welchen Termin?“; Zusammenfassung, Dateiname und Deckblatt rechnet update() danach. */
-  /* 2.20.0 „Welche Fotos?“: Auswahl und Stand der beiden Dokus; die Asbest-Doku hat ihre eigene Anlagen-Nr. (vorbelegt wie die normale) */
-  let anlN = m.anlage, anlA = (m.anlageAsbest || '').trim() || null, artGezeigt = null;
-  const anlageLesen = () => { const v = $('m_anlage').value.trim(); if (artGezeigt === 'asbest') anlA = v && v !== anlN ? v : null; else if (artGezeigt !== null) anlN = v; };
+  /* 2.21.0 Anlagenname: eigen[Doku] = von Hand geschrieben (null = Vorschlag, folgt Projektnummer, Termin und „Welche Fotos?“). Je Doku eigens
+     und nur, solange der Dialog offen ist. Leer geräumt gilt der Vorschlag; beim Verlassen des Felds steht er wieder da. */
+  const eigen = {}, dokuJetzt = () => S.fotoArt + '|' + (mitTermin ? wahlJetzt() : '');
+  const nameLesen = r => {
+    const f = $('m_anlage'), vorschlag = docBaseName(r), e = eigen[dokuJetzt()] ?? null, soll = e === null ? vorschlag : e;
+    if (f && f.value !== soll) f.value = soll;
+    return e === null ? vorschlag : winName(e.replace(/\.(pdf|zip)\s*$/i, '')) || vorschlag;
+  };
+  if (forExp){
+    $('m_anlage').addEventListener('input', () => { eigen[dokuJetzt()] = $('m_anlage').value; });   // vor update() unten
+    $('m_anlage').addEventListener('change', () => { if (!$('m_anlage').value.trim()){ eigen[dokuJetzt()] = null; update(); } });
+  }
+  /* 2.20.0 „Welche Fotos?“: Auswahl und Stand der beiden Dokus */
   const artFeld = () => {
     if (!forPdf) return;
     const an = artMoeglich(), n = a => artFotos(a).filter(it => !it.discard).length;
@@ -4828,8 +4847,6 @@ function openMetaDialog(mode){
     const text = { aktuell: '✓ aktuell', veraltet: '<span class="warn">veraltet – bitte neu erstellen</span>', fehlt: 'fehlt noch' };
     $('pArtInfo').innerHTML = !an ? '' : S.fotoArt === 'alle' ? (artVermerk() ? '<span class="warn">Ersetzt für BerichtKit die beiden getrennten Bilddokumentationen.</span>' : 'Für zwei getrennte Bilddokumentationen hier „Nur normale Fotos“ und danach „Nur Asbest-Fotos“ wählen.')
       : `Zwei getrennte Bilddokumentationen, BerichtKit nimmt beide. ${ARTEN.normal}: ${text[artStand('normal')]} · ${ARTEN.asbest}: ${text[artStand('asbest')]}`;
-    anlageLesen(); artGezeigt = S.fotoArt;
-    $('m_anlage').value = artGezeigt === 'asbest' ? anlA || anlN : anlN;
   };
   const auswahlRechnen = () => {
     artFeld();
@@ -4856,8 +4873,8 @@ function openMetaDialog(mode){
                 onlyDesc: forExp ? $('zOnly').checked : m.onlyDesc,
                 img: forZip ? { shrink: $('zShrink').checked, edge: +$('zEdge').value, q: +$('zQ').value, record: forZip ? $('zRecord').checked : io0.record } : io0,
                 pdf: forPdf ? { perPage: +$('pPer').value, maxMB: Math.min(200, Math.max(1, +$('pMax').value || 14)), secPage: $('pSecPage').checked, dpi: +$('pDpi').value } : po0 };
-    for (const [key] of META_FIELDS) r[key] = $('m_' + key + '_nb')?.getAttribute('aria-pressed') === 'true' ? UNBEKANNT : $('m_' + key).value.trim();
-    if (forPdf){ anlageLesen(); r.fotoArt = S.fotoArt; r.anlageNormal = anlN; }
+    for (const [key] of META_FIELDS) if (key !== 'anlage') r[key] = $('m_' + key + '_nb')?.getAttribute('aria-pressed') === 'true' ? UNBEKANNT : $('m_' + key).value.trim();
+    if (forPdf) r.fotoArt = S.fotoArt;
     if (mitTermin){
       const w = wahlJetzt(), t = terminNach(w);
       r.ort = ortT1;   // nie das Datum von Termin ≥ 2 nach „ortstermin“ schreiben
@@ -4865,6 +4882,7 @@ function openMetaDialog(mode){
       if (w === 'alle'){ r.ortLabel = 'Ortstermine'; r.ortText = termine().map(x => (x.id === 't1' ? deDate(ortT1) : terminDatum(x)) + (x.bezeichnung ? ` (${x.bezeichnung})` : '')).join(' · '); }
       else if (t) r.ortText = [w === 't1' ? deDate(ortT1) : terminDatum(t), t.bezeichnung].filter(Boolean).join(' · ');
     }
+    r.anlage = nameLesen(r);
     return r;
   };
   const update = () => {
@@ -4901,9 +4919,12 @@ function openMetaDialog(mode){
           `<br>Speicherort: „${esc(folderLabel())}“ · Dateiname: <b>${esc(pdfPartName(base, 1, nParts) + (nParts > 1 ? ' …' : ''))}</b> <small>(gibt es die Datei schon, wird „(2)“ angehängt – nichts wird überschrieben)</small>` +
           (bad.length ? `<br><span class="warn">${bad.length} Bild(er) im Format ${[...new Set(bad.map(it => it.ext.slice(1).toUpperCase()))].join('/')} kann Chrome nicht lesen – sie erscheinen als Platzhalter.</span>` : '');
       }
-      $('zOk').disabled = !items.length;
+      const falsch = anlagennameFehler(r.anlage);
+      if (falsch) html = `<span class="warn">${esc(falsch)}</span> <button type="button" id="m_anlage_vor">Vorschlag einsetzen</button><br>` + html;
+      $('zOk').disabled = !items.length || !!falsch;
     }
     $('zInfo').innerHTML = html;
+    if ($('m_anlage_vor')) $('m_anlage_vor').onclick = () => { eigen[dokuJetzt()] = null; update(); $('m_anlage').focus(); };
     if (!forPdf && !$('m_preview').hidden) $('m_preview').textContent = buildTxt(r, items, new Date()).replace(/^﻿/, '');
   };
   $('dialog').querySelectorAll('input,textarea,select').forEach(el => { if (el.id !== 'pTermin' && el.id !== 'pArt') el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', update); });   // pTermin, pArt: oben, erst auswahlRechnen()
@@ -4932,7 +4953,7 @@ function openMetaDialog(mode){
       doPdf(r);
     });
   };
-  setTimeout(() => $(m.proj ? 'm_anlage' : 'm_proj').focus(), 0);
+  setTimeout(() => $(m.proj ? 'm_objekt' : 'm_proj').focus(), 0);
 }
 const openZipDialog = () => openMetaDialog('zip');
 const openPdfDialog = () => openMetaDialog('pdf');
@@ -5011,7 +5032,7 @@ async function exportImage(it, f, opt, buf){
 async function doZip(meta){
   const items = zipSelection(meta.onlyDesc);
   if (!items.length) return;
-  const base = await freeBase(S.dir, docBaseName(meta), b => [b + '.zip']);
+  const base = await freeBase(S.dir, pdfBaseName(meta), b => [b + '.zip']);
   const name = base + '.zip';
   // ask for the target first, while the click still counts as a user gesture
   let handle = null;
@@ -5247,12 +5268,14 @@ function pdfEstimateBytes(items, opt){
   const box = px(PDF_CW) * px(opt.perPage === 1 ? 560 : 250) * 0.55;
   return items.reduce((a, it) => a + (canRotate(it) ? Math.min(it.size, box * Q.bpp) : 0), 0);
 }
-const pdfBaseName = docBaseName;
+const pdfBaseName = m => m.anlage || docBaseName(m);   // 2.21.0: Anlagenname aus dem Dialog, sonst der Vorschlag
 const loadPdfOpt = () => Object.assign({}, PDF_DEFAULTS, store.get('bu-pdf', {}));
 const pdfPartName = (base, i, n) => n > 1 ? `${base}_Teil_${i}_von_${n}.pdf` : `${base}.pdf`;
 
-/* Builds all PDF parts. Returns { parts: [{ name, blob, pages, from, to }], failed: [items] }. */
-async function buildAnnex(meta, items, progress){
+/* Builds all PDF parts. Returns { parts: [{ name, blob, pages, from, to }], failed: [items] }.
+   nameFrei(N) → Grundname, unter dem N Teile gespeichert werden („… (2)“, wenn es die Datei schon gibt). Er muss vor dem Setzen feststehen:
+   Deckblatt und Seitenkopf nennen genau den Dateinamen (2.21.0). */
+async function buildAnnex(meta, items, progress, nameFrei = async () => pdfBaseName(meta)){
   const opt = meta.pdf, limit = Math.round(opt.maxMB * 1e6), Q = pdfQuality(opt.dpi);
   const now = new Date();
   // 1) paginate image pages (photos are prepared in step 4b, once their frame size is known)
@@ -5272,8 +5295,6 @@ async function buildAnnex(meta, items, progress){
   probeRows.sort((a, b) => a.p.localeCompare(b.p, 'de', { numeric: true }) || a.n - b.n);
 
   const titel = meta.fotoArt === 'asbest' ? 'Bilddokumentation Asbest' : 'Bilddokumentation';   // 2.20.0
-  const headL = meta.anlage ? `${meta.anlage} – ${titel}` : titel;
-  const headR = meta.proj ? `Projekt ${meta.proj}` : '';
   const dateLine = it => {
     if (!it.date) return '';
     return `Aufnahme: ${fmtDate(it.date)}${it.dateSrc === 'EXIF' ? ' ' + fmtTime(it.date) : ` (lt. ${it.dateSrc})`}`;
@@ -5281,13 +5302,13 @@ async function buildAnnex(meta, items, progress){
   const range = (a, b) => a === b ? `Bild ${a}` : `Bild ${a}–${b}`;
   const partRange = pgs => { const s = pgs.flat(); return s.length ? [s[0].n, s[s.length - 1].n] : [0, 0]; };
 
-  const coverPages = (pi, plan) => {
+  const coverPages = (pi, plan, name) => {
     const out=[],N=plan.length,[a,b]=partRange(plan[pi]);let pg,y;
     const next=first=>{
       pg=new PdfPage();out.push(pg);
       if(first){
         y=PDF_TOP-48;
-        pg.label(PDF_M,y,meta.anlage||'Anlage',8.5,PDF_CD.blue,1.4);y-=40;
+        pg.label(PDF_M,y,'Anlage',8.5,PDF_CD.blue,1.4);y-=40;
         pg.text(PDF_M,y,titel,'B',31,PDF_CD.ink);y-=12;
         pg.rect(PDF_M,y-4,36,2.4,null,PDF_CD.accent);y-=30;
       }else{
@@ -5312,8 +5333,11 @@ async function buildAnnex(meta, items, progress){
       ['Bearbeitung',meta.sv],['Bilder',N>1?`${range(a,b)} (gesamt ${items.length})`:`${items.length}`],['Erstellt am',fmtDate(now)]].filter(r=>r[1]);
     const colW=(PDF_CW-24)/2;
     pg.line(PDF_M,y+14,PDF_W-PDF_M,y+14,0.5,PDF_CD.rule);
-    for(let k=0;k<facts.length;k+=2){
-      const pair=facts.slice(k,k+2).map(([l,v])=>({l,ls:wrapWords(words(v,'R'),10.5,colW)}));
+    // Anlagenname: neben der letzten Angabe, wenn dort Platz ist – sonst über die ganze Breite (ein Dateiname soll nicht umbrechen)
+    const breit=facts.length%2===0||strWidth(name,'R',10.5)>colW,rows=[];if(!breit)facts.push(['Anlagenname',name]);
+    for(let k=0;k<facts.length;k+=2)rows.push([facts.slice(k,k+2),colW]);if(breit)rows.push([[['Anlagenname',name]],PDF_CW]);
+    for(const[row,w]of rows){
+      const pair=row.map(([l,v])=>({l,ls:wrapWords(words(v,'R'),10.5,w)}));
       // Ein Paar bleibt zusammen, wenn es auf eine Seite passt; sehr lange Angaben laufen zeilenweise auf Folgeseiten weiter (nichts geht verloren).
       const L=Math.max(...pair.map(x=>x.ls.length)),h=L*14+22;room(h+6<=PDF_TOP-60-(PDF_BOTTOM+12)?h+6:35);
       const cx=j=>PDF_M+j*(colW+24);
@@ -5444,15 +5468,14 @@ async function buildAnnex(meta, items, progress){
     const chars=[...String(text)];while(chars.length&&strWidth(chars.join('')+'…',font,size)>width)chars.pop();return chars.join('')+'…';
   };
   // Kopf und Fuß jeder Seite: Firmenzeichen und Büro links, Dokument und Projekt rechts; nur Firmenmarke, keine Softwarenamen.
-  const decorate = (pages,pi,N) => pages.forEach((pg,k)=>{
+  const decorate = (pages,pi,N,name) => pages.forEach((pg,k)=>{
     // Großes, sehr helles Firmenzeichen nur auf dem Deckblatt (unten, waagrecht mittig, ganz auf der Seite); Bildseiten bleiben ruhig.
     if(k===0&&pi===0){const watermarkW=330;pg.brand((PDF_W-watermarkW)/2,PDF_BOTTOM-10,watermarkW,true);}
     pg.brand(PDF_M,PDF_H-66,31);
     pg.text(PDF_M+42,PDF_H-46,PDF_FIRMA.name,'B',10,PDF_CD.ink);
     pg.text(PDF_M+42,PDF_H-58.5,PDF_FIRMA.adresse,'R',7.6,PDF_CD.muted);
     pg.textRight(PDF_W-PDF_M,PDF_H-46,titel,'B',9.5,PDF_CD.blue);
-    const rechts=[meta.anlage,meta.proj?`Projekt ${meta.proj}`:''].filter(Boolean).join(' · ');
-    if(rechts)pg.textRight(PDF_W-PDF_M,PDF_H-58.5,short(rechts,'R',7.6,230),'R',7.6,PDF_CD.muted);
+    pg.textRight(PDF_W-PDF_M,PDF_H-58.5,short(name,'R',7.6,300),'R',7.6,PDF_CD.muted);   // Anlagenname; die Projektnummer steht im Fuß
     pg.line(PDF_M,PDF_H-75,PDF_W-PDF_M,PDF_H-75,0.5,PDF_CD.rule);
     pg.line(PDF_M,58,PDF_W-PDF_M,58,0.5,PDF_CD.rule);
     const links=[meta.proj?`Projekt ${meta.proj}`:'',meta.objekt||''].filter(Boolean).join(' · ');
@@ -5462,14 +5485,14 @@ async function buildAnnex(meta, items, progress){
   });
 
   const contOf=p=>hasSec&&!p[0].heading&&p[0].it.secEff?`${p[0].it.secEff} (Fortsetzung)`:null;
-  const renderPart = (pi,plan) => {
-    const N=plan.length;
-    const pages=[...coverPages(pi,plan),...plan[pi].flatMap(p=>imagePage(p,contOf(p))),...(pi===N-1?probePages():[])];
-    decorate(pages,pi,N);
+  const renderPart = (pi,plan,base) => {
+    const N=plan.length,datei=pdfPartName(base,pi+1,N),name=datei.replace(/\.pdf$/,'');
+    const pages=[...coverPages(pi,plan,name),...plan[pi].flatMap(p=>imagePage(p,contOf(p))),...(pi===N-1?probePages():[])];
+    decorate(pages,pi,N,name);
     const[a,b]=partRange(plan[pi]);
     const blob=writePdf(pages,enc,{date:now,author:meta.sv,
-      title:`${titel}${meta.anlage?' – '+meta.anlage:''}${meta.proj?' – '+meta.proj:''}${N>1?` (Teil ${pi+1} von ${N})`:''}`,subject:meta.objekt||''});
-    return{blob,pages:pages.length,from:a,to:b,name:pdfPartName(pdfBaseName(meta),pi+1,N)};
+      title:`${titel}${meta.proj?' – '+meta.proj:''}${N>1?` (Teil ${pi+1} von ${N})`:''}`,subject:meta.objekt||''});
+    return{blob,pages:pages.length,from:a,to:b,name:datei};
   };
 
   // 4b) prepare photos: each one only as large as its frame at Q.dpi (contain scaling, never upscaled)
@@ -5492,9 +5515,9 @@ async function buildAnnex(meta, items, progress){
     plan[plan.length - 1].push(p); est += pb;
   }
   for (let guard = 0; guard < 500; guard++){
-    let moved = false; const out = [];
+    let moved = false; const out = [], base = await nameFrei(plan.length);
     for (let pi = 0; pi < plan.length; pi++){
-      const r = renderPart(pi, plan);
+      const r = renderPart(pi, plan, base);
       if (r.blob.size > limit){
         if (plan[pi].length <= 1) throw new Error(`Eine einzelne Seite (${range(...partRange(plan[pi]))}) ist größer als ${String(opt.maxMB).replace('.', ',')} MB – bitte Bildqualität „E-Mail“ wählen oder Bilder stärker verkleinern.`);
         const last = plan[pi].pop();
@@ -5519,11 +5542,9 @@ async function doPdf(meta){
   S.busy = true; recompute();
   showDialog(`<h3>Erstelle PDF …</h3><progress id="prog" max="1" value="0"></progress><div class="m" id="zStep"></div>`);
   try{
-    const res = await buildAnnex(meta, items, (t, v, max) => { $('zStep').textContent = t; $('prog').max = max || 1; $('prog').value = v; });
+    const res = await buildAnnex(meta, items, (t, v, max) => { $('zStep').textContent = t; $('prog').max = max || 1; $('prog').value = v; },
+      N => freeBase(S.dir, pdfBaseName(meta), b => Array.from({ length: N }, (_, k) => pdfPartName(b, k + 1, N))));
     $('zStep').textContent = `Speichere im Ordner „${S.dir.name}“ …`;
-    const N = res.parts.length, base0 = pdfBaseName(meta);
-    const base = await freeBase(S.dir, base0, b => res.parts.map((p, k) => pdfPartName(b, k + 1, N)));
-    res.parts.forEach((p, k) => { p.name = pdfPartName(base, k + 1, N); });
     for (const p of res.parts){
       try{ await S.dir.getFileHandle(p.name); throw new Error(`„${p.name}“ gibt es schon – wird nicht überschrieben.`); }catch(e){ if (e.name !== 'NotFoundError') throw e; }
       const fh = await S.dir.getFileHandle(p.name, { create: true });
@@ -5532,7 +5553,7 @@ async function doPdf(meta){
       if (sz !== p.blob.size) throw new Error(`„${p.name}“ unvollständig gespeichert (${sz} statt ${p.blob.size} Bytes).`);
       S.otherNames.add(p.name.toLowerCase());
     }
-    bilddokuVermerken(res.parts.map(p => p.name), meta.anlage, meta.terminWahl, teil);   // für BerichtKit: welche PDF, wann, mit welcher Anlagen-Nr. (2.7.0: je Termin)
+    bilddokuVermerken(res.parts.map(p => p.name), '', meta.terminWahl, teil);   // für BerichtKit: welche PDF, wann (2.7.0: je Termin); seit 2.21.0 ohne Anlagen-Nr.
     closeDialog(); S.busy = false; recompute();
     S.lastPdf = res.parts;
     const offen = teil && artStand(andere) !== 'aktuell' ? artStand(andere) : '';   // 2.20.0: gleich weiter zur anderen Doku
@@ -7130,7 +7151,7 @@ const HELP_HTML = `
   <li><b>Foto groß ansehen:</b> Knopf <b>⛶</b> unten rechts auf der Kachel (oder Doppelklick, Taste <kbd>V</kbd>) öffnet das Foto im <b>Vollbild</b> in voller Auflösung. Mit ‹ › oder den Pfeiltasten durch die Fotos blättern; ein Klick ins Foto oder das Mausrad zoomt hinein, Ziehen verschiebt den Ausschnitt, „Einpassen“ zeigt wieder das ganze Foto. „Drehen“ und „in der Doku“ unten wirken wie in der Fotokarte. <kbd>Esc</kbd> schließt. Über den Fotos stellt <b>„Kacheln: Klein · Mittel · Groß“</b> die Größe der Kacheln ein (merkt sich der Browser).</li>
   <li><b>Beschreiben:</b> Foto anklicken – rechts erscheint die Fotokarte. „Was ist zu sehen?“ eintippen, <kbd>Enter</kbd> springt zum nächsten Foto. Darunter „Gehört zu Probe“ (z. B. „P1“, mehrere mit Komma; die Liste schlägt die Proben aus LabelKit vor) und „Raum / Abschnitt“ (z. B. „Küche“ – gilt für die folgenden Fotos mit und wird im PDF eine Zwischenüberschrift; im Raster steht je Abschnitt eine Trennzeile). Gelb umrandete Kacheln haben noch keine Beschreibung – unten „n Fotos ohne Beschreibung“ springt zum nächsten. In LabelKit stornierte Proben bietet FotoKit nicht an; ist ein Foto noch so einer Probe zugeordnet, steht ein Hinweis auf der Kachel und in der Karte, und vor PDF und ZIP fragt FotoKit nach – ordne es dann einer anderen Probe zu oder lege es mit „Weg“ beiseite.</li>
   <li><b>Reihenfolge:</b> Die Reihenfolge der Kacheln ist die Reihenfolge im PDF (Bild 1, 2, 3 …). Kachel ziehen oder in der Fotokarte „◂ Früher“ / „Später ▸“. „Mehr …“ › „Sortierung …“ ordnet nach Dateiname, Aufnahmedatum, Abschnitt (Begehung) oder Probe (P1, P2 … – Fotos ohne Probe ans Ende, bei mehreren Proben zählt die erste). Schiefe Fotos mit „↻ Drehen“ (gilt nur für PDF und ZIP).</li>
-  <li><b>Bilddokumentation erstellen →</b> (unten rechts): Im Dialog zuerst das <b>Deckblatt</b> – Anlagen-Nr., Objekt, Schadenereignis, Schadendatum, Ortstermin, Sachverständiger. Was in der Projektzentrale schon eingetragen ist, steht hier bereits; gelb = Pflicht (leere Felder werden im PDF weggelassen). Unter „Einstellungen“: Bildqualität (Standard reicht für Druck und Bildschirm, „E-Mail“ für kleinste Dateien, „Detail“ zum starken Hineinzoomen), Bilder je Seite, max. Dateigröße (Teile ≤ 14 MB), neuer Abschnitt auf neuer Seite, nur Fotos mit Beschreibung. Das PDF liegt danach im Ordner <code>Fotos</code> als <code>Bilddokumentation_26.0123_2026-10-19.pdf</code> (ältere Dateien werden nie überschrieben). Bei mehreren Ortsterminen fragt der Dialog zuerst „Für welchen Termin?“; der Name trägt dann das Datum des Termins, das Deckblatt Datum und Bezeichnung, und FotoKit merkt sich je Termin eine Bilddokumentation.</li>
+  <li><b>Bilddokumentation erstellen →</b> (unten rechts): Im Dialog zuerst das <b>Deckblatt</b> – Anlagenname, Objekt, Schadenereignis, Schadendatum, Ortstermin, Sachverständiger. Was in der Projektzentrale schon eingetragen ist, steht hier bereits; gelb = Pflicht (leere Felder werden im PDF weggelassen). Der <b>Anlagenname</b> ist zugleich der Dateiname und steht so auf dem Deckblatt, im Seitenkopf und im Bericht unter „Anlagen“; er ist vorausgefüllt und lässt sich für diese PDF ändern, muss aber mit „Bilddokumentation“ anfangen. Unter „Einstellungen“: Bildqualität (Standard reicht für Druck und Bildschirm, „E-Mail“ für kleinste Dateien, „Detail“ zum starken Hineinzoomen), Bilder je Seite, max. Dateigröße (Teile ≤ 14 MB), neuer Abschnitt auf neuer Seite, nur Fotos mit Beschreibung. Das PDF liegt danach im Ordner <code>Fotos</code> als <code>Bilddokumentation_26.0123_2026-10-19.pdf</code> (ältere Dateien werden nie überschrieben). Bei mehreren Ortsterminen fragt der Dialog zuerst „Für welchen Termin?“; der Name trägt dann das Datum des Termins, das Deckblatt Datum und Bezeichnung, und FotoKit merkt sich je Termin eine Bilddokumentation.</li>
 </ol>
 <h4>Unter „Mehr …“ (unten links)</h4>
 <ul>

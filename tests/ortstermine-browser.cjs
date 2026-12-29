@@ -794,7 +794,9 @@ let browser, server, schritt = 'Start';
     // 2.19.0: der einzige gewollte Unterschied – der PDF-Name ohne den Rest des Ordnernamens
     const lang = /Bilddokumentation_26\.0503_Einfach Teststadt_(?=\d{4}-\d{2}-\d{2}\.pdf)/g, kurz = 'Bilddokumentation_26.0503_';
     assert.equal((a26.fk.match(lang) || []).length, 1, 'FotoKit 2.6.0: langer Name'); assert.doesNotMatch(a27.fk, /Bilddokumentation_26\.0503_Einfach/, 'ab 2.19.0: kurzer Name');
-    assert.equal(a27.fk, a26.fk.replace(lang, kurz), '_Bildumbenenner.json wie mit 2.6.0 (bis auf Version, Zeitstempel und PDF-Namen)');
+    // ab 2.21.0 ohne Anlagen-Nr.: „Anlage 2“ steht weder im Vermerk noch in den Projektdaten
+    const ohneNr = s => { const o = JSON.parse(s); assert.equal(o.bilddoku.anlage, 'Anlage 2'); assert.equal(o.projekt.anlage, 'Anlage 2'); o.bilddoku.anlage = ''; delete o.projekt.anlage; return JSON.stringify(o); };
+    assert.equal(JSON.stringify(JSON.parse(a27.fk)), ohneNr(a26.fk.replace(lang, kurz)), '_Bildumbenenner.json wie mit 2.6.0 (bis auf Version, Zeitstempel, PDF-Namen und Anlagen-Nr.)');
     assert.equal(a27.pj, a26.pj, '_Projekt.json wie mit 2.6.0');
     assert.ok(!/ordnerTermine|bilddokus|dokuGeaendertJe|bestandUnterordner|"termin"/.test(a27.fk), 'keine neuen Felder');
     console.log(`OK ${browserName}: Projekt ohne Unterordner, ein Termin – Projektdateien wie mit FotoKit 2.6.0`);
