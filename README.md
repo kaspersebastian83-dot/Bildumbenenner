@@ -2,11 +2,19 @@
 
 Projektfotos beschreiben, sortieren und umbenennen – und daraus eine Bilddokumentation als PDF (oder ein ZIP für eine KI) erstellen.
 
-**App öffnen:** https://kaspersebastian83-dot.github.io/Bildumbenenner/ · aktuelle Version **2.23.2** (Änderungen in der App unter der Versionsnummer) · Schritt für Schritt im [Handbuch](https://kaspersebastian83-dot.github.io/aidkit/#app-fotokit)
+**App öffnen:** https://kaspersebastian83-dot.github.io/Bildumbenenner/ · aktuelle Version **2.25.0** (Änderungen in der App unter der Versionsnummer) · Schritt für Schritt im [Handbuch](https://kaspersebastian83-dot.github.io/aidkit/#app-fotokit)
 
 Schritt ② der Büro-App-Suite **Spektron** (Projektzentrale, LabelKit, FotoKit, PlanKit, BelegKit, SpesenKit; Übersicht im [README der Projektzentrale](https://github.com/kaspersebastian83-dot/Projektzentrale#readme)).
 
 Die Webadresse, die Projektdatei `_Bildumbenenner.json` und die gespeicherten Einstellungen behalten den alten Namen – so funktionieren bestehende Projekte, Lesezeichen und installierte Apps weiter. Die aktuelle Version steht oben links in der blauen Kopfzeile (Klick darauf: Änderungen, Problem melden). Daneben öffnet „? Kurzanleitung“ (oder F1) die Kurzanleitung – auch zum Ausdrucken.
+
+## Neu in 2.25.0 · 29.12.2026 – Fotos mit dem Finger sortieren (FotoKit Vor Ort 1.10.0)
+
+- **Handy (Wunsch Dr. S):** „⇅ Sortieren“ über der Fotoliste ist ein eigener Modus, damit Tippen, Wischen und „Mehrere“ in der normalen Liste unverändert bleiben. Gezogen wird am Griff rechts (sechs Punkte) oder mit den Pfeiltasten, nur innerhalb eines Raums. Am Bildschirmrand rollt die Liste mit. Jeder Schritt ist sofort gespeichert, „Rückgängig“ nimmt ihn zurück.
+- **„Fotos vom Handy einlesen“:** übernimmt die Reihenfolge je Ordner. Andere Fotos im Ordner (Kamera, AsbestKit) behalten ihre Plätze, die Sortierung steht danach auf „von Hand“. Bisher ordnete FotoKit immer nach Dateiname.
+- **Zweite ZIP:** Nur am Handy umsortiert: Häkchen „Reihenfolge der Fotos“ ist gesetzt. Auch in FotoKit umsortiert: kein Häkchen, bewusst wählen. Nur in FotoKit umsortiert: nichts zu tun, die Reihenfolge bleibt. Neue Fotos stehen hinter ihrem Vorgänger vom Handy.
+- **Austauschformat unverändert (Fassung 1):** `fotos` steht in der Reihenfolge der Liste, `nr` ist die Nummer der Aufnahme. Sind die `nr` nicht aufsteigend, wurde sortiert. In `_Bildumbenenner.json` kommt je Foto `handy.platz` dazu.
+- **Test:** `tests/sortieren-browser.cjs`.
 
 ## Neu in 2.23.2 · 29.12.2026 – neue Seite für Fotos ohne Abschnitt
 
