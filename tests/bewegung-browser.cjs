@@ -1,4 +1,4 @@
-// FotoKit 2.24.0: drei kurze Bewegungen – gespeichert leuchtet auf, Verschobenes gleitet, Aussortiertes verschwindet zur Seite
+// FotoKit 2.26.0: drei kurze Bewegungen – gespeichert leuchtet auf, Verschobenes gleitet, Aussortiertes verschwindet zur Seite
 // („ausblenden“ unten neben „2 weg“, anfangs aus). Nur Anzeige: der neue Stand gilt sofort. node tests/bewegung-browser.cjs [chromium|webkit]
 // Ordner im Origin Private File System, showDirectoryPicker wird ersetzt. WebKit kann keine Ordner beschreiben – dort nur Laden.
 const assert = require('node:assert/strict');
