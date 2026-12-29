@@ -712,11 +712,12 @@ body{font-family:var(--sp-font);background:var(--sp-bg);color:var(--sp-text)}
 
 /* ---------- version ---------- */
 const APP_NAME = 'FotoKit';   // display name (technical names – web address, _Bildumbenenner.json, storage keys – stay „Bildumbenenner“)
-const APP_VERSION = '2.23.2';
+const APP_VERSION = '2.25.0';
 // Generated from this HTML's bytes with the build value normalized; no project format change.
-const APP_BUILD = 'sha256:e342b59eb8a951b4eb9678c1db3fa68ddfc57c3e2cd57ffb21a068db45e292ec';
+const APP_BUILD = 'sha256:a68dd3fe1869c1bc0d06631280716acb02147d9028b27e615b749f5a8d0cf28c';
 const APP_DATE = '2026-12-29';
 const CHANGELOG = [
+  ['2.25.0', '29.12.2026', 'Fotos mit dem Finger sortieren in „FotoKit Vor Ort“ 1.10.0 (Wunsch Dr. S): Der neue Knopf „⇅ Sortieren“ über der Fotoliste schaltet einen eigenen Modus ein. Dort hat jedes Foto rechts einen Griff mit sechs Punkten zum Verschieben, innerhalb seines Raums; Foto 1 steht oben. „Rückgängig“ nimmt den letzten Schritt zurück, „Fertig“ bringt die normale Liste zurück. In der normalen Liste bleibt alles, wie es war. „Fotos vom Handy einlesen“ übernimmt die Reihenfolge jetzt: Am Handy sortierte Fotos kommen in dieser Reihenfolge in die Liste, andere Fotos im selben Ordner behalten ihre Plätze. Wurde nach dem ersten Einlesen am Handy weiter sortiert, bietet die zweite ZIP die neue Reihenfolge zum Ankreuzen an. Hat auch jemand hier umsortiert, ist das Häkchen nicht gesetzt. Wer am Handy nicht sortiert, merkt keinen Unterschied.'],
   ['2.23.2', '29.12.2026', 'Bilddokumentation (Wunsch Dr. S): Folgt auf einen Abschnitt ein anderer Ordner mit Fotos ohne Abschnitt, beginnen diese Fotos im PDF auf einer neuen Seite. Vorher standen sie ohne Trennung unter dem Abschnitt davor, zum Beispiel unter „Bad“. Die Zahl der Bildseiten unten neben „Bilddokumentation erstellen“ rechnet das mit. Wer die Fotos lieber mit Überschrift möchte, trägt dort einen Abschnitt ein. Sonst ändert sich an PDF und Projektdatei nichts.'],
   ['2.23.1', '29.12.2026', 'Fehlersuche in FotoKit. Behoben: Nach „Keine“, „Nur das Wesentliche“ oder „Weg“ verloren Fotos, die ihren Abschnitt nur geerbt hatten, diesen Abschnitt; wieder angehakt standen sie „ohne Abschnitt“ ganz vorn, auch nach „Rückgängig“. Jetzt behält jedes Foto seinen Abschnitt und seinen Platz. „Sortierung › Nach Abschnitt“ trägt Fotos ohne Abschnitt aus einem anderen Ordner nicht mehr in den letzten Abschnitt davor ein und zählt „ohne Abschnitt“ nicht mehr mit; „Rückgängig“ danach lässt Abschnitte stehen, die inzwischen neu eingetragen wurden. Fotos einer Kamera ohne gestellte Uhr bekamen das Datum 30.11.1899; jetzt gilt das Datum im Dateinamen, sonst das der Datei. In der Ergebnistabelle ohne Bewertung stand die Erklärung zu „BG“ zweimal. Bricht das Speichern der Bilddokumentation oder das Einlesen vom Handy ab (Laufwerk voll oder getrennt), bleibt keine leere Datei mehr zurück. An der Projektdatei ändert sich nichts.'],
   ['2.23.0', '29.12.2026', 'Kürzere Bilddokumentation (Wunsch Dr. S): Unten neben „Bilddokumentation erstellen“ steht jetzt, wie viele Bildseiten die Auswahl ergibt („112 in der Doku auf 56 Bildseiten“); die Kopfzeile je Ordner nennt, wie viele seiner Fotos in der Doku sind. Neuer Knopf „Nur das Wesentliche“ über den Fotos: Er lässt Übersichtsfotos (Beschreibung nennt „Übersicht“ oder „Gesamtansicht“), Fotos mit Probe und Fotos mit Markierung vom Handy in der Doku und setzt alle anderen auf „Weg“. Danach das Besondere wieder anhaken. Das ist ein Vorschlag: „Rückgängig“ stellt den Stand davor wieder her, gelöscht wird nichts, Asbest-Fotos bleiben, wie sie sind. Erkennt FotoKit bei keinem Foto einen Grund, ändert der Knopf nichts. Im Vollbild schaltet die Leertaste „in der Doku“ / Weg – so geht man viele Fotos schnell durch: Pfeiltaste, Leertaste, Pfeiltaste. Der Satz „Haken = kommt in die Bilddokumentation“ über den Fotos entfällt (steht am Haken jeder Kachel). Behoben: Im Vollbild stand der Haken „Markierung“ bei jedem Foto, auch ohne Markierung. An Projektdatei und PDF ändert sich nichts.'],
@@ -6678,14 +6679,14 @@ function handyCrcTafel(){ if (!HANDY_CRC){ HANDY_CRC = new Uint32Array(256); for
 const handyNr = s => String(s == null ? '' : s).normalize('NFC').trim().replace(/,/g, '.').replace(/\s+/g, '');
 const handyOrdner = iso => { const d = new Date(iso); return isNaN(d) ? 'Handy' : `Handy ${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`; };
 const handyText = f => [f.raum, f.beschreibung].map(x => String(x == null ? '' : x).replace(/\s+/g, ' ').trim()).filter(Boolean).join(', ');
-/** „FotoKit Vor Ort“: fotokit-handy.json → { d, zipNr, roh: [{ pfad, tag, text, probe, abschnitt, mark }] } */
+/** „FotoKit Vor Ort“: fotokit-handy.json → { d, zipNr, roh: [{ pfad, platz (in der Liste am Handy), nr (Aufnahme), tag, text, probe, abschnitt, mark }] } */
 async function handyAusVorOrt(file, j){
   const basis = j.name.slice(0, j.name.length - 'fotokit-handy.json'.length);
   let d;
   try{ d = JSON.parse(await (await zipEintrag(file, j)).text()); }catch(e){ throw new Error('„fotokit-handy.json“ ist nicht lesbar.'); }
   if (!d || d.art !== HANDY_ART || !Array.isArray(d.fotos)) throw new Error('„fotokit-handy.json“ hat nicht das erwartete Format.');
   if (+d.fassung > HANDY_FASSUNG) throw new Error(`Die ZIP stammt aus einer neueren Fassung von „FotoKit Vor Ort“ (Format ${d.fassung}). Bitte FotoKit aktualisieren.`);
-  return { d, zipNr: handyNr(d.projektNr), roh: d.fotos.filter(f => f && typeof f.datei === 'string').map(f => ({ pfad: basis + f.datei, tag: f.aufgenommen, text: handyText(f),
+  return { d, zipNr: handyNr(d.projektNr), roh: d.fotos.filter(f => f && typeof f.datei === 'string').map((f, i) => ({ pfad: basis + f.datei, platz: i, nr: Number.isFinite(f.nr) ? f.nr : i, tag: f.aufgenommen, text: handyText(f),
     probe: String(f.probe == null ? '' : f.probe).trim(), abschnitt: String(f.abschnitt == null ? '' : f.abschnitt).replace(/\s+/g, ' ').trim(), mark: Array.isArray(f.markierung) ? markSauber(f.markierung) : null })) };   // null: ZIP aus Vor Ort bis 1.2.0
 }
 /** AsbestKit „Sichern (ZIP)“ (2.13.0): Fotos stehen nur im Ordner Fotos/, ihre Einheit im Dateinamen (AK_FOTO). Beschreibung = Raum, Bauteil der
@@ -6726,7 +6727,7 @@ async function handyPlan(file){
     if (!e){ fehlt.push(datei); continue; }
     let tag = f.tag;
     if (jAk && /\.jpe?g$/i.test(datei)) try{ tag = await readExifDate(await zipEintrag(file, e, false)) || tag; }catch(x){}   // beschädigtes Foto: meldet das Einlesen
-    fotos.push({ e, datei, original: datei, ordner: handyOrdner(tag), text: f.text, probe: f.probe, abschnitt: f.abschnitt || '', mark: f.mark, ohneStufe: f.ohneStufe });
+    fotos.push({ e, datei, original: datei, platz: f.platz, nr: f.nr, ordner: handyOrdner(tag), text: f.text, probe: f.probe, abschnitt: f.abschnitt || '', mark: f.mark, ohneStufe: f.ohneStufe });
   }
   if (!fotos.length) throw new Error(fehlt.length ? 'Die Fotos fehlen in der ZIP – wurde sie ganz heruntergeladen?' : 'In der ZIP sind keine Fotos.');
   /* schon im Projekt? Nach dem Inhalt, nicht nach dem Namen (Codex #101): gleiche Größe → SHA-256 vergleichen, über alle Fotos der Liste –
@@ -6763,11 +6764,11 @@ async function handyPlan(file){
   }
   if (S.dir !== dir) throw new Error('Während der Prüfung wurde das Projekt gewechselt – bitte die ZIP noch einmal einlesen.');
   const plan = { file, dir, d, quelle, zipNr, projNr, fotos, fehlt };
-  plan.aenderungen = handyAenderungen(plan);
+  plan.aenderungen = handyAenderungen(plan); plan.reihe = handyReihe(plan);
   return plan;
 }
 /* 2.18.0 (Wunsch Dr. S 23.12.2026): zweite ZIP derselben Fotoliste – am Handy nachträglich geänderte Angaben anbieten.
-   Beim Einlesen merkt sich FotoKit je Foto, was das Handy geliefert hat: bilder[„Name“].handy = { stand („erstellt“ der ZIP), text, probe, abschnitt }.
+   Beim Einlesen merkt sich FotoKit je Foto, was das Handy geliefert hat: bilder[„Name“].handy = { stand („erstellt“ der ZIP), text, probe, abschnitt, platz (ab 2.25.0) }.
    So ist beim nächsten Mal klar, wer geändert hat:
    – nur am Handy: Häkchen ist gesetzt; auch hier in FotoKit: kein Häkchen, bewusst wählen
    – nur hier in FotoKit: nichts anzeigen, die Berichtigung bleibt
@@ -6793,14 +6794,65 @@ function handyAenderungen(plan){
   }
   return out;
 }
+/* 2.25.0 (Wunsch Dr. S 29.12.2026): Reihenfolge vom Handy. Ab Vor Ort 1.10.0 lassen sich die Fotos dort sortieren; „fotos“ steht in dieser
+   Reihenfolge, „nr“ ist die Nummer der Aufnahme. Verglichen und geordnet wird je Ordner, denn FotoKit zeigt die Fotos je Ordner zusammen.
+   – Ordner noch ohne Fotos aus dieser Liste, am Handy sortiert: Die Fotos kommen gleich in dieser Reihenfolge.
+   – zweite ZIP: bilder[…].handy.platz ist der Platz aus der letzten ZIP (fehlt er: nach nr). Nur am Handy umsortiert → Häkchen gesetzt; auch hier
+     umsortiert → bewusst wählen; nur hier → nichts zeigen, die Reihenfolge bleibt.
+   – neue Fotos einer sortierten Liste stehen hinter ihrem Vorgänger vom Handy.
+   Andere Fotos im Ordner (Kamera, AsbestKit) behalten ihre Plätze. Am Handy nicht sortiert: alles wie bis 2.24. */
+const handyAufnahmefolge = l => l.every((x, i) => !i || x.f.nr >= l[i - 1].f.nr);
+/** Fotos in der im Projekt gemerkten Reihenfolge, ohne gemerkte wie gezeigt */
+function handyHier(items){
+  const o = new Map(projGet('order', []).map((n, i) => [n, i])), pos = it => o.has(it.name) ? o.get(it.name) : Infinity, da = new Map(S.items.map((it, i) => [it, i]));
+  return [...items].sort((a, b) => (o.size && pos(a) - pos(b)) || da.get(a) - da.get(b));
+}
+/** Gruppe (Ordner) → [{ f, it }] in der Reihenfolge vom Handy; nur Fotos, die schon in der Liste stehen */
+function handyGruppen(plan){
+  const nachName = new Map((S.items || []).map(it => [String(it.name).normalize('NFC'), it])), m = new Map(), gesehen = new Set();
+  for (const f of plan.fotos){
+    const it = nachName.get(String(f.vorhanden || fotoSchluessel(f.ordner, f.datei)).normalize('NFC')); if (!it || gesehen.has(it)) continue;
+    gesehen.add(it); const g = gruppeVon(it); if (!m.has(g)) m.set(g, []); m.get(g).push({ f, it });
+  }
+  return m;
+}
+const handyNamen = l => l.map(it => it.name);
+function handyReihe(plan){
+  if (plan.quelle !== 'vorort') return [];
+  const out = [], stand = handyStand(plan);
+  for (const [g, l] of handyGruppen(plan)){
+    if (l.every(({ it }) => { const h = handyRoh(it); return h && String(h.stand || '') >= stand; })) continue;   // diese oder eine neuere ZIP ist schon eingelesen
+    const platz = l.every(({ it }) => { const h = handyRoh(it); return h && Number.isFinite(h.platz); }) ? x => handyRoh(x.it).platz : x => x.f.nr;
+    const neu = handyNamen(l.map(x => x.it)), vorher = handyNamen([...l].sort((a, b) => platz(a) - platz(b)).map(x => x.it)), hier = handyNamen(handyHier(l.map(x => x.it)));
+    if (same(neu, vorher) || same(neu, hier)) continue;
+    const an = same(hier, vorher); out.push({ reihe: g, name: neu[0], hier, n: neu.filter((x, i) => x !== hier[i]).length, grund: an ? '' : 'reihe', an });
+  }
+  return out;
+}
+/** Nach dem Einlesen ordnen. Gibt true zurück, wenn die Reihenfolge vom Handy übernommen wurde. */
+function handyOrdnen(plan){
+  if (P.readOnly || plan.quelle !== 'vorort') return false;
+  const vorher = handyHier(S.items); let items = vorher, ganz = false;
+  for (const [g, l] of handyGruppen(plan)){
+    const its = l.map(x => x.it), da = l.filter(x => x.f.schonDa).map(x => x.it), wahl = plan.reihe.some(r => r.reihe === g && r.an && !r.weg);
+    if (!wahl && handyAufnahmefolge(l)) continue;
+    const alt = da.length ? da : its;   // noch keins davon da: Die neuen Fotos teilen sich ihre Plätze neu
+    if (wahl || !da.length){ const drin = new Set(alt), q = [...alt]; items = items.map(it => drin.has(it) ? q.shift() : it); ganz = true; }
+    const neu = new Set(its.filter(it => !alt.includes(it))); items = items.filter(it => !neu.has(it));
+    its.forEach((it, i) => { if (neu.has(it)) items.splice(i ? items.indexOf(its[i - 1]) + 1 : items.indexOf(alt[0]), 0, it); });
+  }
+  if (items.some((it, i) => it !== vorher[i])) ohneSprung(() => abschnitteHalten(() => { S.items = items; vonHandSortiert(); }));
+  return ganz;
+}
 /** Häkchenliste im Dialog; tut(): Knopftext nachführen */
 function handyAendZeigen(plan, tut){
-  const A = $('hzAend'), l = plan.aenderungen; A.hidden = !l.length; A.textContent = ''; if (!l.length) return;
-  const GRUND = { beide: 'Auch hier in FotoKit geändert – bitte wählen.', unbekannt: 'Unklar, wo zuletzt geändert wurde – bitte wählen.' };
-  const wert = s => s ? `„${esc(s)}“` : '(leer)', fotos = new Set(l.map(a => a.name)).size;
-  A.innerHTML = `<b id="hzAendT">Am Handy anders als hier: ${l.length} Angabe${l.length === 1 ? '' : 'n'}${fotos > 1 ? ` bei ${fotos} Fotos` : ''}</b>${l.length > 2 ? '<button type="button" id="hzAlle"></button>' : ''}
-    <br>Mit Häkchen gilt der Text vom Handy, ohne Häkchen bleibt der Text hier.<div>` +
-    l.map((a, i) => `<label><input type="checkbox" data-a="${i}"${a.an ? ' checked' : ''}><span><small>${esc(a.name)}</small><br>${a.was}: <del>${wert(a.hier)}</del> → <b>${wert(a.neu)}</b>${a.grund ? `<em>${GRUND[a.grund]}</em>` : ''}</span></label>`).join('') + '</div>';
+  const A = $('hzAend'), t = plan.aenderungen, l = [...t, ...plan.reihe]; A.hidden = !l.length; A.textContent = ''; if (!l.length) return;
+  const GRUND = { beide: 'Auch hier in FotoKit geändert – bitte wählen.', unbekannt: 'Unklar, wo zuletzt geändert wurde – bitte wählen.', reihe: 'Auch hier in FotoKit umsortiert – bitte wählen.' };
+  const wert = s => s ? `„${esc(s)}“` : '(leer)', fotos = new Set(t.map(a => a.name)).size;
+  const was = [t.length && `${t.length} Angabe${t.length === 1 ? '' : 'n'}${fotos > 1 ? ` bei ${fotos} Fotos` : ''}`, plan.reihe.length && 'Reihenfolge der Fotos'].filter(Boolean).join(' und '), gilt = plan.reihe.length ? t.length ? 'der Stand' : 'die Reihenfolge' : 'der Text';
+  A.innerHTML = `<b id="hzAendT">Am Handy anders als hier: ${was}</b>${l.length > 2 ? '<button type="button" id="hzAlle"></button>' : ''}
+    <br>Mit Häkchen gilt ${gilt} vom Handy, ohne Häkchen bleibt ${gilt} hier.<div>` +
+    l.map((a, i) => `<label><input type="checkbox" data-a="${i}"${a.an ? ' checked' : ''}><span>${a.reihe ? `<small>${esc(gruppeName(a.reihe))}</small><br>Reihenfolge der Fotos: <b>wie am Handy</b> (${a.n} Fotos stehen dort an anderer Stelle)` : `<small>${esc(a.name)}</small><br>${a.was}: <del>${wert(a.hier)}</del> → <b>${wert(a.neu)}</b>`}${a.grund ? `<em>${GRUND[a.grund]}</em>` : ''}</span></label>`).join('') + '</div>';
   const alle = $('hzAlle'), nach = () => { if (alle) alle.textContent = l.every(a => a.an) ? 'keine' : 'alle'; tut(); };
   A.onchange = e => { const a = l[+e.target.dataset.a]; if (a){ a.an = e.target.checked; nach(); } };
   if (alle) alle.onclick = () => { const an = !l.every(a => a.an); l.forEach(a => { a.an = an; }); A.querySelectorAll('input').forEach(x => { x.checked = an; }); nach(); };
@@ -6825,6 +6877,8 @@ function handyDialog(plan){
   const abschnitte = [...new Set(plan.fotos.map(f => f.abschnitt).filter(Boolean))], ohneAb = abschnitte.length ? plan.fotos.filter(f => !f.abschnitt).length : 0;
   if (abschnitte.length) z.push(`<div class="hz-ok">✓ ${abschnitte.length === 1 ? 'Abschnitt' : abschnitte.length + ' Abschnitte'}: ${esc(abschnitte.join(', '))}</div>`);
   if (ohneAb) z.push(`<div class="hz-warn">⚠ ${ohneAb} Foto${ohneAb === 1 ? '' : 's'} ohne Abschnitt – in FotoKit ${ohneAb === 1 ? 'gehört es' : 'gehören sie'} dann zum Abschnitt des Fotos davor. Bitte danach bei „Raum / Abschnitt“ prüfen.</div>`);
+  const sortiert = plan.quelle === 'vorort' && ordner.some(o => { const l = plan.fotos.filter(f => f.ordner === o); return l.every(f => !f.schonDa) && !handyAufnahmefolge(l.map(f => ({ f }))); });
+  if (sortiert) z.push('<div class="hz-ok">✓ Am Handy sortiert – die Fotos kommen in dieser Reihenfolge in die Liste.</div>');
   const schon = plan.fotos.length - neu.length;
   if (schon) z.push(`<div class="hz-info">${schon === plan.fotos.length && schon > 1 ? 'Alle Fotos sind' : schon + ' Foto' + (schon === 1 ? ' ist' : 's sind')} schon im Projekt – ${schon === 1 ? 'es wird' : 'sie werden'} nicht noch einmal angelegt${schon === plan.fotos.length ? '; leere Beschreibungen werden ergänzt' : ''}${plan.fotos.some(f => f.schonDa && f.mark && f.mark.length) ? ', neue Markierungen übernommen' : ''}.</div>`);
   z.push(`<div>→ Ziel: Ordner ${ordner.map(o => `<b>Fotos/${esc(o)}</b>`).join(', ')} – die Fotos bleiben dort liegen. ${abschnitte.length ? 'Beschreibung, Abschnitt' : 'Beschreibung'} und Probe-Nr. werden nur in leere Felder eingetragen${plan.aenderungen.length ? ', außer bei den Häkchen hier' : ''}.</div>`);
@@ -6832,8 +6886,8 @@ function handyDialog(plan){
   const zeilen = plan.fotos.map((f, i) => `<tr${f.schonDa ? ' class="hz-da"' : ''}><td><img data-i="${i}" alt="" width="48" height="36"></td><td>${esc(f.datei)}${f.schonDa ? ` <small>(schon da${f.vorhanden && f.vorhanden !== fotoSchluessel(f.ordner, f.datei) ? ': ' + esc(f.vorhanden) : ''})</small>` : ''}</td><td>${f.text ? esc(f.text) : '<span class="hz-leer">ohne Beschreibung</span>'}${f.mark && f.mark.length ? ' <small class="hz-mark">markiert</small>' : ''}</td>${abschnitte.length ? `<td>${f.abschnitt ? esc(f.abschnitt) : '<span class="hz-leer">–</span>'}</td>` : ''}<td>${esc(f.probe)}</td></tr>`);
   $('hzTabelle').innerHTML = `<tr><th></th><th>Datei</th><th>Beschreibung</th>${abschnitte.length ? '<th>Abschnitt</th>' : ''}<th>Probe</th></tr>` + zeilen.join('');
   const knopf = () => {
-    const n = plan.aenderungen.filter(a => a.an).length, dazu = `${n} Änderung${n === 1 ? '' : 'en'} übernehmen`;
-    $('hzLos').textContent = neu.length ? `${neu.length} Foto${neu.length === 1 ? '' : 's'} einlesen${n ? ', ' + dazu : ''}` : n ? dazu : plan.aenderungen.length ? 'So lassen' : 'Beschreibungen ergänzen';
+    const n = plan.aenderungen.filter(a => a.an).length, folge = plan.reihe.some(r => r.an), dazu = [n && `${n} Änderung${n === 1 ? '' : 'en'}`, folge && 'Reihenfolge'].filter(Boolean).join(' und ') + ' übernehmen';
+    $('hzLos').textContent = neu.length ? `${neu.length} Foto${neu.length === 1 ? '' : 's'} einlesen${n || folge ? ', ' + dazu : ''}` : n || folge ? dazu : plan.aenderungen.length || plan.reihe.length ? 'So lassen' : 'Beschreibungen ergänzen';
   };
   knopf(); handyAendZeigen(plan, knopf);
   $('dlgHandy').showModal();
@@ -6893,12 +6947,17 @@ async function handyEinlesen(plan){
     if (handyGlatt(it[a.ziel]) !== a.hier){ if (a.an){ nAnders++; anders.add(it); } continue; }
     if (a.an){ it[a.ziel] = a.neu; nAend++; if (a.ziel === 'sec') secNeu = true; }
   }
+  let folgeAnders = false;
+  if (!P.readOnly && plan.reihe.some(r => r.an)){ const g = handyGruppen(plan); for (const r of plan.reihe){
+    const l = (g.get(r.reihe) || []).filter(x => x.f.schonDa).map(x => x.it);
+    if (r.an && !same(handyNamen(handyHier(l)), r.hier)){ r.weg = folgeAnders = true; l.forEach(it => anders.add(it)); }   // nicht merken: Dieselbe ZIP bietet es noch einmal an
+  } }
   for (const f of plan.fotos){
     const it = nachName.get((f.vorhanden || fotoSchluessel(f.ordner, f.datei)).normalize('NFC')); if (!it) continue;
     da.push(it);
     if (P.readOnly) continue;
     if (plan.quelle === 'vorort' && !merken.has(it) && !anders.has(it)){
-      const alt = handyRoh(it), neu = { stand, text: handyGlatt(f.text), probe: handyGlatt(f.probe), abschnitt: handyGlatt(f.abschnitt) };
+      const alt = handyRoh(it), neu = { stand, text: handyGlatt(f.text), probe: handyGlatt(f.probe), abschnitt: handyGlatt(f.abschnitt), platz: f.platz };
       if (!alt || String(alt.stand || '') < stand) merken.set(it, neu);   // auch bei gleichem Text: sonst böte eine ältere ZIP danach ihren Stand an
     }
     const lk = plan.quelle === 'asbestkit' ? akVonName(f.original) : null, text = lk && lk.komma || f.text, probe = plan.quelle === 'asbestkit' ? (lk ? lk.probe : '') : f.probe;
@@ -6915,6 +6974,7 @@ async function handyEinlesen(plan){
   }
   if (merken.size){ const ie = projGet('imageExtensions', {}); for (const [it, h] of merken) ie[it.name] = { ...(ie[it.name] || {}), handy: { ...(handyRoh(it) || {}), ...h } }; projSet('imageExtensions', ie); }
   if (nDesc || nProbe || nSec || nAend){ recompute(); saveDrafts(); saveExtra(); const fo = S.view[S.focus]; if (fo){ $('fDesc').value = fo.desc; $('fProbe').value = fo.probe; $('fSec').value = fo.sec; } updatePreviewMeta(); }
+  const folgeNeu = handyOrdnen(plan);
   /* Fotos ohne eigenen Abschnitt erben den des Fotos davor (recompute) – sagen, bei welchen sich das durch das Einlesen geändert hat, z. B. AsbestKit-Fotos im selben Ordner */
   const geerbt = nSec || secNeu ? S.view.filter(it => it.secInh && it.secEff !== (secVorher.get(it) || '')) : [];
   const folge = plan.fotos.map(f => f.abschnitt).filter((a, i, l) => a && a !== l[i - 1]), gemischt = nSec && new Set(folge).size < folge.length;
@@ -6924,6 +6984,7 @@ async function handyEinlesen(plan){
     (schon && geschrieben ? ` ${schon} ${schon === 1 ? 'war' : 'waren'} schon da.` : '') +
     (nDesc || nProbe || nSec ? ` Eingetragen: ${nDesc} Beschreibung${nDesc === 1 ? '' : 'en'}${nSec ? `, Abschnitt bei ${nSec} Foto${nSec === 1 ? '' : 's'}` : ''}${nProbe ? `, ${nProbe} Probe-Nr.` : ''} (nur leere Felder).` : '') +
     (nAend ? ` ${nAend} am Handy geänderte Angabe${nAend === 1 ? '' : 'n'} übernommen.` : '') +
+    (folgeNeu ? ' Reihenfolge wie am Handy, sie gilt jetzt „von Hand“.' : '') + (folgeAnders ? ' ⚠ Die Reihenfolge wurde hier inzwischen geändert und bleibt so – die ZIP bei Bedarf noch einmal einlesen.' : '') +
     (nAnders ? ` ⚠ ${nAnders} Angabe${nAnders === 1 ? ' wurde' : 'n wurden'} hier inzwischen geändert und ${nAnders === 1 ? 'bleibt' : 'bleiben'} so – die ZIP bei Bedarf noch einmal einlesen.` : '') +
     (geerbt.length ? ` ⚠ ${geerbt.length} Foto${geerbt.length === 1 ? '' : 's'} ohne eigenen Abschnitt ${geerbt.length === 1 ? 'steht' : 'stehen'} jetzt bei ${[...new Set(geerbt.map(it => it.secEff))].map(a => '„' + esc(a) + '“').join(', ')} – ${geerbt.length === 1 ? 'gehört es' : 'gehören sie'} woanders hin, bei „Raum / Abschnitt“ eintragen.` : '') +
     (gemischt ? ' Fotos eines Abschnitts liegen nicht alle hintereinander – „Mehr …“ › „Sortierung …“ › „Nach Abschnitt“ fasst sie zusammen.' : '') +
@@ -7544,7 +7605,7 @@ const HELP_HTML = `
 <ol>
   <li><b>Projekt öffnen:</b> in der Projektzentrale „Fotos“ – oder oben auf das Projekt bzw. unten „Mehr …“ › „Anderen Ordner öffnen …“. Oben im Kopfband stehen dann Projektnummer und Ort groß, daneben die sechs Schritte. Wurde nur der Ordner <code>Fotos</code> gewählt, steht über den Fotos „Projekt zuordnen …“. Neue Fotos – auch nach einer schon erstellten Bilddokumentation – einfach in den Ordner kopieren: Beim Zurückkommen meldet FotoKit „n neue Fotos“ mit „Jetzt einlesen“ (sonst „Mehr …“ › „Fotos neu einlesen“). Alles Eingetragene bleibt, die neuen Fotos kommen ans Ende; danach die Bilddokumentation einfach neu erstellen. Einlesen liest immer die Fotos des Projekts, an dem gerade in Spektron gearbeitet wird.</li>
   <li><b>Fotos in Unterordnern:</b> Haben Kollegen ihre Fotos in Unterordnern von <code>Fotos</code> abgelegt (z. B. <code>Bilder Stefan</code>, <code>fotos ka 20.08</code>), zeigt FotoKit sie dort, wo sie liegen – nichts wird verschoben oder umbenannt. Über den Kacheln jedes Ordners steht eine Zeile mit seinem Namen. FotoKit liest eine Ebene; Ordner mit „_“ vorn (<code>_aussortiert</code>, <code>_Originale</code>) zählen nicht.</li>
-  <li><b>Fotos vom Handy:</b> Mit der Handy-App <a href="vorort.html" target="_blank" rel="noopener">FotoKit Vor Ort</a> fotografieren und gleich Raum und Beschreibung eingeben, dann oben „ZIP ↗“ › „In OneDrive sichern“. Am PC „Mehr …“ › <b>„Fotos vom Handy einlesen …“</b> und die ZIP wählen: Die Fotos kommen in Originalgröße in den Unterordner <code>Fotos/Handy TT.MM.JJJJ</code>, Beschreibung und Probe-Nr. stehen schon dabei (nur in leeren Feldern). Erst danach auf dem Handy „Liste leeren“.</li>
+  <li><b>Fotos vom Handy:</b> Mit der Handy-App <a href="vorort.html" target="_blank" rel="noopener">FotoKit Vor Ort</a> fotografieren und gleich Raum und Beschreibung eingeben, dann oben „ZIP ↗“ › „In OneDrive sichern“. Am PC „Mehr …“ › <b>„Fotos vom Handy einlesen …“</b> und die ZIP wählen: Die Fotos kommen in Originalgröße in den Unterordner <code>Fotos/Handy TT.MM.JJJJ</code>, Beschreibung und Probe-Nr. stehen schon dabei (nur in leeren Feldern). Am Handy mit „⇅ Sortieren“ geordnete Fotos behalten ihre Reihenfolge. Erst danach auf dem Handy „Liste leeren“.</li>
   <li><b>Fotos aus AsbestKit:</b> In AsbestKit „Vor Ort“ mit „Sichern (ZIP)“ speichern und die ZIP am PC genauso über <b>„Fotos vom Handy einlesen …“</b> wählen. Die Fotos kommen in denselben Ordner <code>Fotos/Handy TT.MM.JJJJ</code> wie die Fotos aus „FotoKit Vor Ort“; Raum und Bauteil werden zur Beschreibung. Hat LabelKit die Probenahme schon übernommen, steht auch die Probe-Nr. dabei – sonst bietet FotoKit sie später über den Fotos an.</li>
   <li><b>Markierung vom Handy:</b> Wurde in der Handy-App eine Stelle markiert (roter Kreis, Pfeil oder Oval), steht die Markierung auch in FotoKit auf dem Foto und kommt mit in die Bilddokumentation. Soll sie nicht hinein: Foto anklicken und in der Fotokarte (oder im Vollbild) <b>„Markierung“</b> ausschalten – jederzeit wieder einschaltbar. Die Fotodatei selbst bleibt unverändert.</li>
   <li><b>Mehrere Ortstermine:</b> Ist in der Projektzentrale ein weiterer Ortstermin eingetragen, fragt FotoKit je Ordner einmal, zu welchem Termin er gehört – mit einem Vorschlag aus dem Datum im Ordnernamen (sonst dem Aufnahmedatum): „Ja“ oder „anderer …“. Liegt ein Termin höchstens ${TERMIN_NAH_TAGE} Tage vor oder nach diesem Datum, fragt FotoKit zuerst, ob die Fotos zu ihm gehören („Ja, Termin 2“); erst „Neuen Termin … anlegen“ legt einen neuen an. Passt das Datum zu gar keinem Termin, legt „Anlegen“ ihn in den Projektdaten an. Bis dahin sind die Fotos gelb gestrichelt. Gehört ein Foto zu einem anderen Termin als seine Probe, steht ein kleiner Hinweis auf der Kachel. Über den Fotos „Termin 1 · Termin 2 · Alle“ – die Bilddokumentation entsteht für den gewählten Termin (oder alle) und trägt dessen Datum.</li>
