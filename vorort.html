@@ -87,6 +87,7 @@ button,input,textarea{font:inherit}
 .vo-ab.ohne b{font-weight:500;color:#d5e8ef;font-size:15px}
 main{max-width:640px;margin:0 auto;padding:10px 14px 8px}
 .lab{display:block;font-size:12px;font-weight:800;letter-spacing:.05em;color:var(--sp-muted);text-transform:uppercase;margin:11px 0 6px}
+.lab[hidden]{display:none}
 .feld{width:100%;height:52px;border:1.5px solid #9fb0bc;border-radius:var(--sp-radius-k);background:#fff;padding:0 14px;font-size:17px;color:var(--sp-text)}
 textarea.feld{height:52px;min-height:52px;padding:13px 14px;resize:none;line-height:1.35;display:block;overflow:hidden}
 .feld:focus{outline:3px solid rgba(47,135,166,.35);border-color:var(--sp-app)}
@@ -161,6 +162,7 @@ textarea.feld{height:52px;min-height:52px;padding:13px 14px;resize:none;line-hei
 .zeile .bild i{position:absolute;left:4px;top:4px;background:rgba(23,34,44,.82);color:#fff;font-style:normal;font-size:12px;font-weight:700;border-radius:6px;padding:1px 6px}
 .zeile .txt{flex:1;min-width:0}
 .zeile b{display:block;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zeile b.lang{white-space:normal;text-overflow:clip;overflow-wrap:anywhere;font-size:15.5px;line-height:20px;max-height:60px}
 .zeile small{display:block;color:var(--sp-muted);font-size:13.5px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .zeile .gelb{color:#7a5b00}
 .zeile .pr{flex:none;background:#e8f3f7;color:#1f6580;font-weight:800;border-radius:8px;padding:4px 8px;font-size:13px}
@@ -181,6 +183,9 @@ textarea.feld{height:52px;min-height:52px;padding:13px 14px;resize:none;line-hei
 .vo-fuss .los:disabled{opacity:.45;cursor:not-allowed}
 .vo-getan{position:fixed;left:14px;right:14px;bottom:calc(100px + env(safe-area-inset-bottom));max-width:612px;margin:0 auto;z-index:5;display:flex;align-items:center;gap:10px;background:#17222c;color:#fff;border-radius:12px;padding:6px 6px 6px 16px;font-size:15.5px;font-weight:600;box-shadow:0 4px 16px rgba(0,0,0,.3)}
 .vo-getan[hidden]{display:none}
+/* „Foto gelöscht“ steht auch über der Fotokarte; deren Inhalt lässt sich darunter hervorscrollen */
+.vo-getan.weg{z-index:11}
+.vo-getan.weg:not([hidden]) ~ .blatt .blatt-inhalt{padding-bottom:84px}
 .vo-getan span{flex:1}
 .vo-getan button{min-height:46px;padding:0 14px;border:1.5px solid rgba(255,255,255,.55);border-radius:9px;background:none;color:#fff;font-size:15.5px;font-weight:700;cursor:pointer}
 .streifen{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px}
@@ -191,16 +196,24 @@ textarea.feld{height:52px;min-height:52px;padding:13px 14px;resize:none;line-hei
 /* Blatt (Vollbild-Karte) */
 .blatt{position:fixed;inset:0;background:var(--sp-bg);z-index:10;display:flex;flex-direction:column}
 .blatt[hidden]{display:none}
-.band{background:var(--sp-app);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 12px 10px 16px;display:flex;align-items:center;gap:8px}
+.band{background:var(--sw);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 12px 10px 16px;display:flex;align-items:center;gap:8px}
 .band div{flex:1;min-width:0}
 .band b{display:block;font-size:19px}
-.band small{display:block;opacity:.92;font-size:13px}
+.band small{display:block;font-size:14px}
 .band button{min-width:46px;height:46px;border-radius:10px;border:1.5px solid rgba(255,255,255,.6);background:transparent;color:#fff;font-size:20px;cursor:pointer;flex:none}
 .band button:disabled{opacity:.35}
 .band button.frage{background:#fff;color:var(--sp-err);border-color:#fff;font-size:15px;font-weight:800;padding:0 12px}
 .blatt-inhalt{flex:1;overflow-y:auto;padding:10px 14px 16px;max-width:640px;width:100%;margin:0 auto}
 .foto{position:relative;background:#2b3238;border-radius:12px;overflow:hidden;height:22vh;min-height:116px;max-height:210px;cursor:pointer;touch-action:pan-y}
 .foto img{width:100%;height:100%;object-fit:contain;display:block}
+.foto img:not([src]){visibility:hidden}
+/* Das neue Foto wird noch gespeichert: seine Karte steht schon da, die Knöpfe warten. Blass erst nach 0,15 s, sonst flackert es bei jedem Foto */
+.foto .warten{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:18px;font-weight:700}
+.foto .warten[hidden]{display:none}
+.blatt.wartet .foto button{display:none}
+.blatt.wartet .blatt-inhalt,.blatt.wartet .blatt-fuss,.blatt.wartet #loeschen{pointer-events:none}
+.blatt.wartet .raumz,.blatt.wartet .f-ab,.blatt.wartet .chips,.blatt.wartet .chip.zul,.blatt.wartet .feld,.blatt.wartet .blatt-fuss > *,.blatt.wartet #loeschen{opacity:.45;transition:opacity 0s .15s}
+.blatt.wartet .chips .chip.zul{opacity:1}
 .foto svg.mk,.buehne svg.mk,.lupe svg.mk{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .foto .pf{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:60px;border:0;border-radius:10px;background:rgba(23,34,44,.6);color:#fff;font-size:26px;cursor:pointer}
 .foto .pf.links{left:6px} .foto .pf.rechts{right:6px}
@@ -245,8 +258,8 @@ textarea.feld{height:52px;min-height:52px;padding:13px 14px;resize:none;line-hei
 .chip[aria-pressed="true"]{border-color:var(--sp-app-dunkel);background:var(--sp-app-dunkel);color:#fff;font-weight:700}
 .chip.zul{border-style:dashed;background:#f6f8f9}
 .zulreihe{display:flex;gap:7px;flex:0 0 100%;min-width:0}
-.zulreihe .chip.zul{flex:1 1 0;min-width:0;padding:0 12px;text-align:left}
-.zulreihe .chip.fest{flex:none}
+.zulreihe .chip.zul{flex:1 1 0;min-width:0;height:50px;padding:0 12px;border-radius:14px;text-align:left;white-space:normal}
+.zulreihe .chip.zul span{display:block;overflow:hidden;overflow-wrap:anywhere;font-size:14px;line-height:18px;max-height:36px}
 .blatt-fuss{background:#fff;border-top:1px solid var(--sp-line);padding:10px 14px calc(12px + env(safe-area-inset-bottom));display:flex;gap:10px}
 .blatt-fuss[hidden]{display:none}
 .blatt-fuss .sp-knopf{flex:none;width:112px;height:68px;border-radius:16px;font-size:16px;font-weight:700;border-color:#9fb0bc}
@@ -353,7 +366,7 @@ textarea.feld{height:52px;min-height:52px;padding:13px 14px;resize:none;line-hei
   </div>
   <div class="blatt-inhalt">
     <div class="foto" id="fotoRahmen">
-      <img id="blattBild" alt=""><svg class="mk" id="blattMk" aria-hidden="true"></svg>
+      <img id="blattBild" alt=""><svg class="mk" id="blattMk" aria-hidden="true"></svg><span class="warten" id="fotoWartet" role="status" hidden></span>
       <button type="button" class="pf links" id="vor" aria-label="Voriges Foto">‹</button>
       <button type="button" class="pf rechts" id="nach" aria-label="Nächstes Foto in der Liste">›</button>
       <button type="button" class="stift" id="markAuf" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2"><ellipse cx="12" cy="12" rx="9.5" ry="8"/></svg><span id="markT">Markieren</span></button>
@@ -363,7 +376,7 @@ textarea.feld{height:52px;min-height:52px;padding:13px 14px;resize:none;line-hei
     <button type="button" class="chip zul" id="ortVor" hidden></button>
     <span class="lab">Was ist zu sehen?</span>
     <div class="chips" id="was"></div>
-    <textarea id="fText" class="feld" rows="1" aria-label="Beschreibung" placeholder="tippen oder diktieren (🎤 auf der Tastatur)" enterkeyhint="done"></textarea>
+    <textarea id="fText" class="feld" rows="1" aria-label="Beschreibung" placeholder="tippen oder diktieren" enterkeyhint="done"></textarea>
     <span class="lab">Probe</span>
     <div class="chips" id="proben"></div>
     <input id="fProbe" class="feld" type="text" autocomplete="off" autocapitalize="characters" aria-label="Probe-Nr." placeholder="Probe-Nr., z. B. P3" enterkeyhint="done" hidden>
@@ -384,7 +397,7 @@ textarea.feld{height:52px;min-height:52px;padding:13px 14px;resize:none;line-hei
     <button type="button" class="raumz" id="sRaumAuf"><span class="t"><b id="sRaumT"></b><small id="sRaumU"></small></span><span class="a" id="sRaumA"></span></button>
     <span class="lab">Was ist zu sehen?</span>
     <div class="chips" id="sWas"></div>
-    <textarea id="sText" class="feld" rows="1" aria-label="Beschreibung für alle angekreuzten Fotos" placeholder="tippen oder diktieren (🎤 auf der Tastatur)" enterkeyhint="done"></textarea>
+    <textarea id="sText" class="feld" rows="1" aria-label="Beschreibung für alle angekreuzten Fotos" placeholder="tippen oder diktieren" enterkeyhint="done"></textarea>
     <p class="hin" id="sHin"></p>
   </div>
   <div class="blatt-fuss"><button type="button" class="vo-ok" id="sammelOk" style="margin:0;height:68px"></button></div>
@@ -503,7 +516,7 @@ textarea.feld{height:52px;min-height:52px;padding:13px 14px;resize:none;line-hei
       <li><b>Mehrere Wohnungen?</b> Auf der Startseite oben <b>Abschnitt</b> antippen und z. B. „Whg. 1“ wählen oder „Whg. 1 EG links“ eintippen. Er gilt für alle folgenden Fotos, bis du wechselst. Die Liste ist danach geordnet, und in FotoKit steht er bei „Raum / Abschnitt“. Ohne Wohnungen einfach weglassen.</li>
       <li><b>Probe</b> nur, wenn es eine gibt: die nächste Nummer antippen.</li>
       <li><b>Markieren</b> nur, wenn es nötig ist: Foto antippen, dann mit dem Finger <b>tippen</b> (Kreis), <b>ziehen</b> (Pfeil) oder eine Stelle <b>umfahren</b> (Oval), „Fertig“. „Letzte weg“ nimmt die letzte Markierung zurück. Das Original bleibt unverändert; am PC lässt sich die Markierung ausblenden.</li>
-      <li><b>📷 Nächstes Foto</b> – so weiter durch das Objekt. Gelb in der Liste = noch ohne Beschreibung.</li>
+      <li><b>📷 Nächstes Foto</b> – so weiter durch das Objekt. Gelb in der Liste = noch ohne Beschreibung. Ein misslungenes Foto löschst du mit <b>🗑</b>; „Rückgängig“ holt es 20 Sekunden lang zurück.</li>
       <li><b>Vor der Abfahrt</b> oben <b>ZIP ↗</b> antippen: <b>„Alles dabei?“</b> zeigt, was fehlen könnte – Räume ohne Übersichtsfoto (je Wohnung), Lücken bei den Probe-Nummern, Fotos ohne Beschreibung, Raum oder Abschnitt. Ein Tipp führt zur Stelle, „Fertig“ wieder zurück. Sichern geht immer trotzdem. Darunter steht auch, ob bei <b>Asbest</b> noch etwas ungesichert ist; ein Tipp führt hin.</li>
       <li id="hilfeSichern">Dort <b>„In OneDrive sichern“</b>: Die ZIP enthält alle Fotos in Originalgröße und die Beschreibungen.</li>
       <li>Am PC in <b>FotoKit</b>: „Mehr …“ › „Fotos vom Handy einlesen …“ und die ZIP wählen.</li>
@@ -541,7 +554,7 @@ textarea.feld{height:52px;min-height:52px;padding:13px 14px;resize:none;line-hei
      nrFrage (ab 1.8.1, nur an wiederhergestellten Listen ohne Nummer) = widersprüchliche Nummern [{ nr, n }], zuletzt benutzte zuerst: Die App fragt, welche stimmt
    localStorage „fotokit-vorort-proben“ (ab 1.9.0) = benutzte Probe-Nummern gelöschter Listen je Projekt-Nr., siehe probenMerken
    IndexedDB „fotokit-vorort-nummern“ (ab 1.8.1) = { uid, nr }: die Projekt-Nr. jeder Liste ein zweites Mal, für den Fall, dass die Liste verloren geht */
-const VO_VERSION = '1.10.0';
+const VO_VERSION = '1.11.0';
 const SPEICHER = 'fotokit-vorort';
 const GESCHOSSE = ['KG', 'EG', '1. OG', '2. OG', '3. OG', '4. OG', '5. OG', '6. OG', '7. OG', 'DG', 'außen'];
 const RAEUME = ['Flur', 'Treppenhaus', 'Küche', 'Bad', 'Wohnen', 'Schlafen', 'Heizung', 'Technik', 'Dachboden'];
@@ -681,7 +694,9 @@ function vorschau(blob){   /* kleines Bild für die Liste (die Originale bleiben
 }
 let NIMMT_AUF = 0;   // solange Fotos gespeichert werden, bleibt das Projekt offen
 async function fotosDazu(files, raumErben){
-  NIMMT_AUF++; try{ return await fotosAufnehmen(files, raumErben); } finally{ NIMMT_AUF--; }
+  getanWeg(); NIMMT_AUF++; try{ return await fotosAufnehmen(files, raumErben); }
+  catch(e){ if ($('blatt').classList.contains('wartet')){ warteAus(); blattZu(); } throw e; }   // nie auf der wartenden Karte stehen bleiben
+  finally{ NIMMT_AUF--; }
 }
 async function fotosAufnehmen(files, raumErben){
   const alle = [...(files || [])].filter(Boolean);
@@ -689,18 +704,25 @@ async function fotosAufnehmen(files, raumErben){
   if (files.length < alle.length) fehlerZeigen(`${alle.length - files.length === 1 ? 'Eine Datei ist' : (alle.length - files.length) + ' Dateien sind'} kein Foto, das FotoKit lesen kann (JPG, PNG, HEIC, WebP, GIF, BMP, TIFF) – nicht übernommen.`);
   if (!files.length) return null;
   uid();
-  /* Abschnitt: der oben gewählte; aus „Alles dabei?“ der des gezeigten Fotos */
-  const neu = [], abschnitt = PRUEF && V.fotos[AKT] ? abVon(V.fotos[AKT]) : abVon(V);
+  /* aus „Alles dabei?“: Abschnitt und Raum des gezeigten Fotos, sonst der oben gewählte Abschnitt und der Raum des zuletzt fotografierten */
+  const neu = [], gezeigt = PRUEF && V.fotos[AKT], abschnitt = gezeigt ? abVon(gezeigt) : abVon(V), vorher = $('blatt').hidden ? -1 : AKT;
+  const eintrag = (nr, f, zeit) => {
+    const davor = gezeigt || neuestes();
+    return { nr, typ: typVon(f), aufgenommen: zeit.toISOString(), dazu: new Date().toISOString(), raum: raumErben && davor && abKey(abVon(davor)) === abKey(abschnitt) ? String(davor.raum || '').trim() : '', beschreibung: '', probe: '', ...(abschnitt ? { abschnitt } : {}) };   // neue Wohnung: Raum neu wählen
+  };
+  blattWartet(eintrag(V.zaehler + 1, files[0], new Date()));
+  await new Promise(r => { setTimeout(r, 60); requestAnimationFrame(() => setTimeout(r)); });   // die Karte erst zeigen, dann rechnen (im Hintergrund kommt kein Bild, darum die Frist)
   for (const f of files){
+    if (files.length > 1) $('blattU').textContent = `${neu.length + 1} von ${files.length} wird gespeichert …`;
     const nr = ++V.zaehler, zeit = new Date(f.lastModified && Math.abs(Date.now() - f.lastModified) < 864e5 * 3650 ? f.lastModified : Date.now());
     const klein = await vorschau(f);
     try{
       await tx('readwrite', s => s.add({ key: V.uid + '#' + nr, uid: V.uid, projekt: V.nr, nr, typ: typVon(f), blob: f, klein, zeit: zeit.toISOString() }));
     }catch(e){ V.zaehler--; fehlerZeigen(`Foto ${neu.length ? neu.length + 1 + ' ' : ''}konnte nicht gespeichert werden – ist der Speicher des Handys voll? Bitte Platz schaffen und das Foto noch einmal aufnehmen.`); break; }
-    const davor = PRUEF && AKT >= 0 ? V.fotos[AKT] : neuestes();   // aus „Alles dabei?“: der Raum des gezeigten Fotos, sonst der zuletzt fotografierte
-    const e = { nr, typ: typVon(f), aufgenommen: zeit.toISOString(), dazu: new Date().toISOString(), raum: raumErben && davor && abKey(abVon(davor)) === abKey(abschnitt) ? String(davor.raum || '').trim() : '', beschreibung: '', probe: '', ...(abschnitt ? { abschnitt } : {}) };   // neue Wohnung: Raum neu wählen
+    const e = eintrag(nr, f, zeit);
     V.fotos.push(e); neu.push(e); sichere();
   }
+  if (!neu.length){ if (vorher >= 0) blattAuf(vorher); else{ warteAus(); blattZu(); } }   // nichts gespeichert: zurück, wo es war
   zeichne();
   return neu[0] || null;
 }
@@ -762,7 +784,7 @@ function zeichne(){
       const bild = document.createElement('span'); bild.className = 'bild'; bild.innerHTML = `<i>${i + 1}</i>${markiert(f) ? '<u title="markiert"></u>' : ''}`;
       urlFuer(f, 'klein').then(u => { if (u) bild.style.backgroundImage = `url("${u}")`; });
       const t = document.createElement('span'), kopf = document.createElement('b'), s = document.createElement('small'); t.className = 'txt';
-      if (beschrieben(f)){ const p = teile(f.beschreibung); kopf.textContent = p[0]; s.textContent = p.slice(1).join(', '); }
+      if (beschrieben(f)){ const p = teile(f.beschreibung); kopf.textContent = p[0]; s.textContent = p.slice(1).join(', '); if (p.length < 2) kopf.className = 'lang'; }
       else{ kopf.className = 'gelb'; kopf.textContent = 'Beschreibung fehlt'; s.textContent = 'Antippen zum Ergänzen'; }
       t.append(kopf, s); b.append(bild, t);
       if (String(f.probe || '').trim()){ const pr = document.createElement('span'); pr.className = 'pr'; pr.textContent = f.probe; b.append(pr); }
@@ -773,6 +795,8 @@ function zeichne(){
       L.append(b);
     }
   }
+  /* Beschreibung ohne zweiten Teil: bis zu drei Zeilen statt einer. Erst alle messen, dann die wenigen kürzen, die auch damit nicht passen */
+  [...L.querySelectorAll('.lang')].filter(x => x.scrollHeight > x.clientHeight + 3).forEach(x => mitteKuerzen(x, x.textContent));
   $('leer').hidden = !!n; wahlFuss();
   $('pille').textContent = !n ? 'Noch keine Fotos' : `${n} Foto${n > 1 ? 's' : ''}` + (offen ? ` · ${offen} offen` : gesichert ? ' · gesichert ✓' : '');
   $('pille').classList.toggle('gruen', !!gesichert && !offen);
@@ -928,8 +952,8 @@ async function offlinePruefen(){
 
 /* Kamera: das neue Foto übernimmt den Raum des Fotos davor (meist entstehen mehrere Fotos im selben Raum). Galerie: kein Raum geraten. */
 async function fotoDa(e){
-  const f = await fotosDazu(e.target.files, true); e.target.value = ''; if (!f) return;
-  if (PRUEF && PRUEF.blaettern) PRUEF.fotos.splice(PRUEF.fotos.indexOf(V.fotos[AKT]) + 1, 0, f);   // gehört zu den gemeinten Fotos: ‹ › bleibt dort
+  const gezeigt = V.fotos[AKT], f = await fotosDazu(e.target.files, true); e.target.value = ''; if (!f) return;
+  if (PRUEF && PRUEF.blaettern) PRUEF.fotos.splice(PRUEF.fotos.indexOf(gezeigt) + 1, 0, f);   // gehört zu den gemeinten Fotos: ‹ › bleibt dort
   if (f.raum && !ortDort()) ortMerken();   // sonst erst, wenn der Raum hier gewählt ist: der Vorschlag aus AsbestKit soll noch zu sehen sein
   blattAuf(V.fotos.indexOf(f));
 }
@@ -991,6 +1015,13 @@ function textDazu(alt, neu){
   for (const w of teile(neu)) if (!q.some(x => gleich(x, w))){ if (istWas(w)){ let k = 0; while (k < q.length && istWas(q[k])) k++; q.splice(k, 0, w); } else q.push(w); }
   return q.join(', ');
 }
+/** Passt der Text nicht, fällt in der Mitte etwas weg: Lange Beschreibungen unterscheiden sich oft erst am Ende („… Heizkörper links“/„… rechts“) */
+function mitteKuerzen(el, text, vor = ''){
+  const passt = t => { el.textContent = vor + t; return el.scrollHeight <= el.clientHeight + 3; }, w = text.split(' ');
+  if (!el.clientWidth || passt(text)) return;
+  for (let n = Math.min(w.length - 1, 24); n > 1; n--) if (passt(`${w.slice(0, Math.ceil(n / 2)).join(' ')} … ${w.slice(-Math.floor(n / 2)).join(' ')}`)) return;
+  for (let n = 24; n > 2; n -= 2) if (passt(`${text.slice(0, n).trim()} … ${text.slice(-n).trim()}`)) return;
+}
 function wasZeichnen(){ const f = V.fotos[AKT]; if (f) wasChips($('was'), f, t => textSetzen(f, t), wasZeichnen); }
 /** f: Foto oder der Entwurf für mehrere (SAMMEL) */
 function wasChips(W, f, setze, neu){
@@ -1011,12 +1042,14 @@ function wasChips(W, f, setze, neu){
     if (!b || q.every(istWas) || gleich(b, f.beschreibung || '') || frueher.some(x => gleich(x, b))) continue;
     frueher.push(b);
   }
-  /* die früheren Beschreibungen teilen sich eine Zeile (lange Texte werden gekürzt) – so bleibt alles auf einem Bildschirm */
-  const Z = frueher.length ? document.createElement('div') : W; if (frueher.length){ Z.className = 'zulreihe'; W.append(Z); }
-  frueher.forEach(b => { const c = chip('↺ ' + b, false, () => { const q = teile(f.beschreibung); teile(b).forEach(x => { if (!q.some(y => gleich(y, x))) q.push(x); }); setze(q.join(', ')); }, 'zul'); c.title = b; Z.append(c); });
-  if (!mehrWas){ const m = chip('mehr …', false, () => { mehrWas = true; neu(); }); m.classList.add('fest'); Z.append(m); }
+  if (!mehrWas){ const m = chip('mehr …', false, () => { mehrWas = true; neu(); }); m.classList.add('fest'); W.append(m); }
   /* ohne eigene Wörter gleich zu sehen, sonst unter „mehr …“ – der Platz gehört dann den Wörtern */
-  if (mehrWas || !EIGENE.length){ const m = chip(EIGENE.length ? '✎ Eigene Wörter' : '＋ Eigene', false, wortAuf); m.classList.add('fest', 'eigene'); if (!EIGENE.length) m.setAttribute('aria-label', 'Eigene Wörter anlegen'); (mehrWas ? W : Z).append(m); }
+  if (mehrWas || !EIGENE.length){ const m = chip(EIGENE.length ? '✎ Eigene Wörter' : '＋ Eigene', false, wortAuf); m.classList.add('fest', 'eigene'); if (!EIGENE.length) m.setAttribute('aria-label', 'Eigene Wörter anlegen'); W.append(m); }
+  /* die früheren Beschreibungen haben ihre eigene Zeile (1.11.0): neben „mehr …“ und „＋ Eigene“ blieb nur „↺ V…“ übrig */
+  if (!frueher.length) return;
+  const Z = document.createElement('div'); Z.className = 'zulreihe'; W.append(Z);
+  const texte = frueher.map(b => { const c = chip('', false, () => { const q = teile(f.beschreibung); teile(b).forEach(x => { if (!q.some(y => gleich(y, x))) q.push(x); }); setze(q.join(', ')); }, 'zul'), t = document.createElement('span'); c.title = b; c.setAttribute('aria-label', '↺ ' + b); c.append(t); Z.append(c); return t; });
+  texte.forEach((t, i) => mitteKuerzen(t, frueher[i], '↺ '));
 }
 
 /* ---------- Eigene Wörter: anlegen, ordnen, weitergeben ---------- */
@@ -1138,20 +1171,33 @@ function probeHinweis(){
   H.textContent = doppelt ? `⚠ ${akt} gab es in diesem Projekt schon (Liste am ${tagKurz(alt.zeit)} gelöscht). Für eine neue Probe bitte ${freieNummer(doppelt, alt)} nehmen. Ist es dieselbe Probe, passt es so.`
     : `${frueherText(alt)} gab es hier schon (Liste am ${tagKurz(alt.zeit)} gelöscht). Weiter geht es mit ${naechsteProbe()}.`;
 }
+/* Ein Doppeltipp auf eine Probe-Nr., ein Geschoss oder einen Raum nimmt die Wahl nicht gleich wieder weg (1.11.0) */
+const TIPP = { k: '', zeit: 0 };
+function doppelTipp(k){ const z = performance.now(), d = TIPP.k === k && z - TIPP.zeit < 500; TIPP.k = k; TIPP.zeit = z; return d; }
 let probeFrei = false;
+/* Die Knöpfe bleiben an ihrem Platz, solange das Foto offen ist (1.11.0): Bisher stand nach dem Tipp auf „P4 (nächste)“ dort schon „P5 (nächste)“, und ein Doppeltipp
+   nahm P5. Die nächste Nummer gibt es beim nächsten Foto. */
+let PROBEN = null;
+function probenReihe(f, akt){
+  const zuletzt = [], n = naechsteProbe();
+  for (const f of nachAufnahme().reverse()){ const p = String(f.probe || '').trim(); if (p){ zuletzt.push(p); break; } }
+  if (akt && !zuletzt.includes(akt)) zuletzt.unshift(akt);
+  // aus „Alles dabei?“: die fehlende Nummer anbieten – nicht auf dem Foto davor, dessen Nummer stimmt ja
+  const fehlt = PRUEF && PRUEF.nummer && akt !== PRUEF.nummer && f !== PRUEF.fotos[0] ? PRUEF.nummer : '';
+  return { f, zuletzt, neu: [[fehlt, ' (fehlt)'], [zuletzt.includes(n) ? '' : n, ' (nächste)']].filter(x => x[0]), breit: {} };
+}
 function probenZeichnen(){
   const f = V.fotos[AKT]; if (!f) return;
   const P = $('proben'); P.textContent = '';
-  const akt = String(f.probe || '').trim(), setze = p => { f.probe = p; probeFrei = false; $('fProbe').value = p; sichere(); probenZeichnen(); };
+  const akt = String(f.probe || '').trim(), setze = p => { f.probe = p; probeFrei = false; $('fProbe').value = p; sichere(); probenZeichnen(); }, tipp = p => () => { if (!doppelTipp(p)) setze(p === akt ? '' : p); };
+  const fremd = !!PROBEN && PROBEN.f === f && !!akt && !PROBEN.zuletzt.includes(akt) && !PROBEN.neu.some(x => x[0] === akt);   // unter „andere“ eingetippt: neu ordnen, und beim Abwählen (Tippfehler) wieder zurück
+  if (!PROBEN || PROBEN.f !== f || fremd || (PROBEN.getippt && akt !== PROBEN.getippt)) PROBEN = Object.assign(probenReihe(f, akt), { getippt: fremd ? akt : '' });
   P.append(chip('keine', !akt && !probeFrei, () => setze('')));   // nach „andere“ ist nur „andere“ markiert
-  // aus „Alles dabei?“: die fehlende Nummer anbieten – nicht auf dem Foto davor, dessen Nummer stimmt ja
-  if (PRUEF && PRUEF.nummer && akt !== PRUEF.nummer && f !== PRUEF.fotos[0]) P.append(chip(PRUEF.nummer + ' (fehlt)', false, () => setze(PRUEF.nummer)));
-  const zuletzt = [];
-  for (const f of nachAufnahme().reverse()){ const p = String(f.probe || '').trim(); if (p){ zuletzt.push(p); break; } }
-  if (akt && !zuletzt.includes(akt)) zuletzt.unshift(akt);
-  const n = naechsteProbe();
-  if (!zuletzt.includes(n)) P.append(chip(n + ' (nächste)', false, () => setze(n)));
-  zuletzt.forEach(p => P.append(chip(p, p === akt, () => setze(p === akt ? '' : p))));
+  PROBEN.neu.forEach(([p, zusatz]) => {
+    const an = p === akt, c = chip(an ? p : p + zusatz, an, tipp(p)); P.append(c);
+    if (an) c.style.minWidth = PROBEN.breit[p] || ''; else PROBEN.breit[p] = c.getBoundingClientRect().width + 'px';   // ohne den Zusatz genauso breit
+  });
+  PROBEN.zuletzt.forEach(p => P.append(chip(p, p === akt, tipp(p))));
   P.append(chip('andere', probeFrei, () => { probeFrei = !probeFrei; probenZeichnen(); if (probeFrei) $('fProbe').focus(); }));
   $('fProbe').hidden = !probeFrei;
   probeHinweis();
@@ -1187,9 +1233,19 @@ $('ortVor').onclick = () => {
   f.raum = o.raum; if (o.ab){ f.abschnitt = o.ab; if (f === neuestes()) V.abschnitt = o.ab; }
   sichere(); ortMerken(); raumZeile();
 };
+/* 1.11.0 (Wunsch Dr. S 31.12.2026): Solange ein neues Foto gespeichert wird, stand bisher das vorige noch offen, und ein Tipp landete dort. Jetzt steht
+   sofort die Karte des neuen Fotos da, mit seinem Raum und noch ohne Bild. „entwurf“ ist nur zum Zeichnen in der Liste; AKT = -1 heißt: kein Foto offen. */
+function blattWartet(entwurf){
+  V.fotos.push(entwurf); try{ blattAuf(V.fotos.length - 1); } finally{ V.fotos.pop(); AKT = -1; }
+  $('blattU').textContent = 'wird gespeichert …'; $('fotoWartet').textContent = 'Foto wird gespeichert …'; $('fotoWartet').hidden = false;
+  $('blatt').classList.add('wartet'); warteTeile().forEach(x => { x.inert = true; });
+}
+const warteTeile = () => [...$('blatt').querySelectorAll('.blatt-inhalt > :not(.foto), #fertig, #naechstesKnopf, #loeschen')];
+function warteAus(){ $('fotoWartet').hidden = true; $('blatt').classList.remove('wartet'); warteTeile().forEach(x => { x.inert = false; }); }
 function blattAuf(i){
   const f = V.fotos[i]; if (!f) return;
-  getanWeg(); AKT = i; mehrWas = false; probeFrei = false; loeschFrage(false); raumZu();
+  if (!GETAN || !GETAN.foto) getanWeg();   // „Foto gelöscht · Rückgängig“ bleibt beim Blättern stehen
+  warteAus(); AKT = i; mehrWas = false; probeFrei = false; PROBEN = null; TIPP.k = ''; loeschFrage(false); raumZu();
   $('blatt').hidden = false; document.body.style.overflow = 'hidden';
   $('blattT').textContent = `Foto ${i + 1}`;
   const z = new Date(f.aufgenommen);
@@ -1203,7 +1259,7 @@ function blattAuf(i){
   $('blatt').querySelector('.blatt-inhalt').scrollTop = 0;
 }
 function blattZu(){
-  if (!PRUEF && AKT >= 0 && V.fotos[AKT] === neuestes() && V.fotos[AKT].raum && !$('ortVor').hidden) ortMerken();   // Vorschlag aus AsbestKit gesehen und nicht genommen: der Raum hier gilt
+  if (!PRUEF && V.fotos[AKT] && V.fotos[AKT] === neuestes() && V.fotos[AKT].raum && !$('ortVor').hidden) ortMerken();   // Vorschlag aus AsbestKit gesehen und nicht genommen: der Raum hier gilt
   const zurueck = PRUEF; PRUEF = null; markZu(); raumZu(); $('blatt').hidden = true; document.body.style.overflow = ''; AKT = -1; zeichne(); if (zurueck && V.fotos.length) sichernAuf(); }
 $('fText').addEventListener('input', () => { const f = V.fotos[AKT]; if (!f) return; f.beschreibung = textSauber($('fText').value); sichere(); textHoehe(); wasZeichnen(); });
 /* Ergänzen statt überschreiben: steht schon etwas da (z. B. „Decke“), beginnt das Tippen oder Diktieren hinter „, “ */
@@ -1347,19 +1403,37 @@ function lupeZeigen(q){
 })();
 
 $('fertig').onclick = blattZu;
-let loeschZeit = 0;
-function loeschFrage(an){ const b = $('loeschen'); clearTimeout(loeschZeit); b.classList.toggle('frage', an); b.textContent = an ? 'Löschen?' : '🗑'; b.dataset.frage = an ? '1' : ''; if (an) loeschZeit = setTimeout(() => loeschFrage(false), 5000); }
-$('loeschen').onclick = async () => {
+/* Löschen (1.11.0, Wunsch Dr. S 31.12.2026): Ein schneller zweiter Tipp ist ein Doppeltipp und keine Antwort auf die Rückfrage */
+const FRAGE_AB = 700;   // so lange (ms) steht die Rückfrage mindestens da, bevor ein Tipp als „ja“ zählt
+let loeschZeit = 0, loeschSeit = 0;
+function loeschFrage(an){ const b = $('loeschen'); clearTimeout(loeschZeit); b.classList.toggle('frage', an); b.textContent = an ? 'Löschen?' : '🗑'; b.dataset.frage = an ? '1' : ''; if (an){ loeschSeit = performance.now(); loeschZeit = setTimeout(() => loeschFrage(false), 5000); } }
+$('loeschen').onclick = () => {
   if (!$('loeschen').dataset.frage){ loeschFrage(true); return; }
+  if (performance.now() - loeschSeit < FRAGE_AB) return;
   const f = V.fotos[AKT]; if (!f) return;
-  try{ await tx('readwrite', s => s.delete(fKey(f))); }catch(e){}
-  urlsFrei(fKey(f));
-  const l = pruefListe(), k = l.indexOf(f), weiter = l[k + 1] || l[k - 1];   // aus „Alles dabei?“: beim nächsten gemeinten Foto weiter, sonst zurück zum Sichern
-  V.fotos.splice(V.fotos.indexOf(f), 1); sichere();
-  const ziel = PRUEF ? V.fotos.indexOf(weiter) : Math.min(AKT, V.fotos.length - 1);
+  const platz = AKT, key = fKey(f), l = pruefListe(), k = l.indexOf(f), weiter = l[k + 1] || l[k - 1];   // aus „Alles dabei?“: beim nächsten gemeinten Foto weiter, sonst zurück zum Sichern
+  getanWeg();   // ein vorher gelöschtes ist damit endgültig weg
+  V.fotos.splice(platz, 1); V.weg = [...(V.weg || []), key]; sichere(); urlsFrei(key);
+  GETAN = { uid: V.uid, foto: f, platz, key };
+  const ziel = PRUEF ? V.fotos.indexOf(weiter) : Math.min(platz, V.fotos.length - 1);
   if (ziel >= 0) blattAuf(ziel); else blattZu();
-  zeichne();
+  zeichne(); getanZeigen(`Foto ${platz + 1} gelöscht`);
 };
+function fotoZurueck(G){
+  if (G.uid !== V.uid) return;
+  V.weg = (V.weg || []).filter(k => k !== G.key); if (!V.weg.length) delete V.weg;
+  V.fotos.splice(Math.min(G.platz, V.fotos.length), 0, G.foto); sichere(); zeichne();
+  if (!$('sichern').hidden) sichernAuf(); else if (!$('blatt').hidden) blattAuf(V.fotos.indexOf(G.foto));
+}
+/* Das Foto selbst bleibt in der IndexedDB, bis „Rückgängig“ vorbei ist. V.weg = Schlüssel gelöschter Fotos: Geht die App vorher zu, nimmt der nächste Start
+   sie nicht wieder auf (verwaisteAufnehmen), sondern räumt sie weg. Was in einer Liste steht, wird nie weggeräumt. */
+const wegSchluessel = () => new Set(alleListen().flatMap(P => P.weg || []));
+async function wegRaeumen(key){
+  const l = wegSchluessel(); if (key) l.add(key); if (GETAN && GETAN.key) l.delete(GETAN.key);
+  alleListen().forEach(P => P.fotos.forEach(f => l.delete(fKey(f, P)))); if (!l.size) return;
+  try{ await tx('readwrite', s => { l.forEach(k => s.delete(k)); }); }catch(e){ return; }
+  if (V.weg){ V.weg = V.weg.filter(k => !l.has(k)); if (!V.weg.length) delete V.weg; sichere(); }
+}
 
 /* ---------- Raum wechseln (Blatt von unten) ---------- */
 let mehrRaeume = false, raumZeit = 0;
@@ -1377,18 +1451,18 @@ function raumChips(){
   $('wieBox').hidden = !frueher.length;
   frueher.forEach(r => W.append(chip(r, false, () => { setze(r); raumZu(); }, 'zul')));
   const G = $('geschosse'); G.textContent = '';
-  GESCHOSSE.forEach(g => G.append(chip(g, t.g === g, () => setze((t.g === g ? '' : g) + ' ' + t.rest))));
+  GESCHOSSE.forEach(g => G.append(chip(g, t.g === g, () => doppelTipp(g) || setze((t.g === g ? '' : g) + ' ' + t.rest))));
   const R = $('raeume'); R.textContent = '';
   const gewaehlt = raumFrei ? raumKnopf(t.rest) : t.rest;
   const liste = mehrRaeume || RAEUME_MEHR.includes(gewaehlt) ? RAEUME.concat(RAEUME_MEHR) : RAEUME;
   /* Raum gewählt und das Geschoss steht schon: fertig – das Blatt geht von selbst zu (ein Antipper weniger) */
-  liste.forEach(r => R.append(chip(r, gewaehlt === r, () => { const an = gewaehlt !== r; setze([t.g, an ? r : '', raumFrei].filter(Boolean).join(' ')); if (an && t.g && !raumFrei){ clearTimeout(raumZeit); raumZeit = setTimeout(raumZu, 260); } })));
+  liste.forEach(r => R.append(chip(r, gewaehlt === r, () => { if (doppelTipp(r)) return; const an = gewaehlt !== r; setze([t.g, an ? r : '', raumFrei].filter(Boolean).join(' ')); if (an && t.g && !raumFrei){ clearTimeout(raumZeit); raumZeit = setTimeout(raumZu, 260); } })));
   if (liste.length === RAEUME.length) R.append(chip('mehr …', false, () => { mehrRaeume = true; raumChips(); }));
   $('raumOk').textContent = (f.raum || '').trim() ? `„${f.raum.trim()}“ übernehmen` : SAMMEL ? 'Raum nicht ändern' : 'Ohne Raum weiter';
 }
 function raumAuf(){
   const f = raumZiel(); if (!f) return;
-  mehrRaeume = false; raumFrei = ''; $('fRaum').value = f.raum || '';
+  mehrRaeume = false; raumFrei = ''; TIPP.k = ''; $('fRaum').value = f.raum || '';
   $('raumGrau').hidden = false; $('raumBlatt').hidden = false; $('raumBlatt').scrollTop = 0;
   raumChips();
 }
@@ -1405,7 +1479,7 @@ $('fRaum').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventD
 /* ---------- Mehrere Fotos zusammen beschreiben (1.7.0, Wunsch Dr. S 22.12.2026) ----------
    Ankreuzen in der Liste, dann Raum und Text einmal eingeben. Der Raum ersetzt, der Text kommt zu Vorhandenem dazu; leer Gelassenes ändert nichts. */
 let SAMMEL = null;    // Entwurf { raum, beschreibung }, solange die Karte offen ist
-let GETAN = null;     // für „Rückgängig“: { uid, alt: [[nr, raum, beschreibung]], ort: Vorschlag für AsbestKit davor }
+let GETAN = null;     // für „Rückgängig“: { uid, alt: [[nr, raum, beschreibung]], ort: Vorschlag für AsbestKit davor } oder { uid, foto, platz, key } nach dem Löschen
 let getanZeit = 0;
 const gewaehlte = () => V.fotos.filter(f => AUSWAHL && AUSWAHL.has(f.nr));
 function wahlFuss(){
@@ -1444,10 +1518,11 @@ function sammelNehmen(){
   if (S.raum.trim() && l.includes(neuestes())) GETAN.ort = ortMerken();
   sammelZu(); getanZeigen(`✓ Für ${fotosWort(l.length)} übernommen`);
 }
-function getanZeigen(t){ const G = $('getan'); G.firstElementChild.textContent = t; G.hidden = false; clearTimeout(getanZeit); getanZeit = setTimeout(getanWeg, 20000); }
-function getanWeg(){ clearTimeout(getanZeit); GETAN = null; $('getan').hidden = true; }
+function getanZeigen(t){ const G = $('getan'); G.firstElementChild.textContent = t; G.classList.toggle('weg', !!(GETAN && GETAN.foto)); G.hidden = false; clearTimeout(getanZeit); getanZeit = setTimeout(getanWeg, 20000); }
+function getanWeg(){ const G = GETAN; clearTimeout(getanZeit); GETAN = null; $('getan').hidden = true; if (G && G.foto) wegRaeumen(G.key); }
 $('getan').querySelector('button').onclick = () => {
-  const G = GETAN; getanWeg(); if (!G || G.uid !== V.uid) return;
+  const G = GETAN; if (G && G.foto){ GETAN = null; getanWeg(); fotoZurueck(G); return; }
+  getanWeg(); if (!G || G.uid !== V.uid) return;
   G.alt.forEach(([nr, r, b]) => { const f = V.fotos.find(x => x.nr === nr); if (f){ f.raum = r; f.beschreibung = b; } });
   if (G.ort !== undefined) window.vorortOrt.zurueck(G.ort);
   sichere(); zeichne();
@@ -1490,7 +1565,7 @@ function sortListe(L){
       const f = V.fotos[i], b = document.createElement('div'); b.className = 'zeile' + (beschrieben(f) ? '' : ' leer') + (idx.length < 2 ? ' allein' : ''); b.setAttribute('role', 'listitem'); b.dataset.nr = i + 1; b.dataset.foto = f.nr;
       const bild = document.createElement('span'); bild.className = 'bild'; bild.innerHTML = `<i>${i + 1}</i>`; urlFuer(f, 'klein').then(u => { if (u) bild.style.backgroundImage = `url("${u}")`; });
       const t = document.createElement('span'), kopf = document.createElement('b'), s = document.createElement('small'), p = teile(f.beschreibung || ''); t.className = 'txt';
-      kopf.textContent = beschrieben(f) ? p[0] : 'Beschreibung fehlt'; if (!beschrieben(f)) kopf.className = 'gelb'; s.textContent = p.slice(1).join(', '); t.append(kopf, s); b.append(bild, t);
+      kopf.textContent = beschrieben(f) ? p[0] : 'Beschreibung fehlt'; if (!beschrieben(f)) kopf.className = 'gelb'; s.textContent = p.slice(1).join(', '); if (p.length === 1) kopf.className = 'lang'; t.append(kopf, s); b.append(bild, t);
       if (String(f.probe || '').trim()) b.append(Object.assign(document.createElement('span'), { className: 'pr', textContent: f.probe }));
       if (idx.length > 1){ const g = document.createElement('button'); g.type = 'button'; g.className = 'sgriff'; g.innerHTML = GRIFF; g.setAttribute('aria-label', `${kopf.textContent}, Platz ${pos + 1} von ${idx.length} in ${raum}. Ziehen oder Pfeiltasten hoch und runter`); b.append(g); }
       G.append(b);
@@ -1841,7 +1916,9 @@ if (ANDROID){
   $('hilfeSichern').innerHTML = 'Dort <b>„ZIP auf dem Handy speichern“</b>, danach die Datei in der App <b>OneDrive</b> in den Projektordner hochladen (die Schritte stehen dabei). Die ZIP enthält alle Fotos in Originalgröße und die Beschreibungen.';
 }
 $('laden').onclick = () => sichernMit('laden');
+let leerenSeit = 0;
 function leerenFrage(an){
+  if (an) leerenSeit = performance.now();
   const b = $('leeren'), offen = V.fotos.length && V.gesichert !== stand();
   b.classList.toggle('frage', an); b.dataset.frage = an ? '1' : '';
   const was = V.nr || 'Diese Liste';
@@ -1849,6 +1926,8 @@ function leerenFrage(an){
 }
 $('leeren').onclick = async () => {
   if (!$('leeren').dataset.frage){ leerenFrage(true); return; }
+  if (performance.now() - leerenSeit < FRAGE_AB) return;   // Doppeltipp
+  getanWeg();
   const P = V;   // nur dieses Projekt; die anderen Listen bleiben
   try{ await tx('readwrite', s => { P.fotos.forEach(f => s.delete(fKey(f, P))); }); await tx('readwrite', s => { uidsVon(P).forEach(uid => s.delete(uid)); }, NUMMERN); }catch(e){}
   entferne(P.uid); probenMerken(P);
@@ -1859,7 +1938,7 @@ $('leeren').onclick = async () => {
 /* ---------- Hilfe, Start ---------- */
 $('hilfeAuf').onclick = () => { $('hilfe').hidden = false; };
 $('hilfeZu').onclick = () => { $('hilfe').hidden = true; };
-document.addEventListener('keydown', e => { if (e.key === 'Escape'){ if (Z) sortEnde(false); else if (!$('wortBlatt').hidden) wortZu(); else if (!$('kamHilfe').hidden) kamHilfe(false); else if (!$('hilfe').hidden) $('hilfe').hidden = true; else if (!$('sichern').hidden) sichernZu(); else if (!$('projektBlatt').hidden) projektZu(); else if (!$('abBlatt').hidden) abZu(); else if (!$('raumBlatt').hidden) raumZu(); else if (!$('sammel').hidden) sammelZu(); else if (AUSWAHL) wahlZu(); else if (SORT) sortAus(); else if (!$('mark').hidden) markZu(); else if (!$('blatt').hidden) blattZu(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape'){ if (Z) sortEnde(false); else if (!$('wortBlatt').hidden) wortZu(); else if (!$('kamHilfe').hidden) kamHilfe(false); else if (!$('hilfe').hidden) $('hilfe').hidden = true; else if (!$('sichern').hidden) sichernZu(); else if (!$('projektBlatt').hidden) projektZu(); else if (!$('abBlatt').hidden) abZu(); else if (!$('raumBlatt').hidden) raumZu(); else if (!$('sammel').hidden) sammelZu(); else if (AUSWAHL) wahlZu(); else if (SORT) sortAus(); else if (!$('mark').hidden) markZu(); else if (!$('blatt').hidden && !$('blatt').classList.contains('wartet')) blattZu(); } });
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});   /* Fotos nicht vom Browser wegräumen lassen */
 if (startNr) projektOeffnen(startNr);
 zeichne();
@@ -1874,7 +1953,7 @@ window.addEventListener('storage', e => {
 /* Fotos, die in der IndexedDB liegen, aber in keiner Liste stehen (Liste ließ sich nicht speichern): wieder aufnehmen, nie still verlieren */
 async function verwaisteAufnehmen(){
   const keys = await tx('readonly', s => s.getAllKeys());
-  const verwaist = l => { const da = new Set(); alleListen().forEach(P => P.fotos.forEach(f => da.add(fKey(f, P)))); return l.filter(k => !da.has(k)); };
+  const verwaist = l => { const da = new Set(); alleListen().forEach(P => P.fotos.forEach(f => da.add(fKey(f, P)))); const weg = wegSchluessel(); return l.filter(k => !da.has(k) && !weg.has(k)); };
   const gefunden = [];
   for (const key of verwaist(keys || [])){ const o = await tx('readonly', s => s.get(key)); if (o) gefunden.push(o); }
   if (!gefunden.length) return;
@@ -1901,6 +1980,7 @@ async function verwaisteAufnehmen(){
   if (frage && !V.fotos.length && !nrOk(V.nr) && !NIMMT_AUF) projektWechseln(frage); else zeichne();   // nichts anderes offen: die Fotos zur Frage gleich zeigen
   fehlerZeigen(`${n === 1 ? '1 Foto war' : n + ' Fotos waren'} noch auf dem Handy, aber nicht in der Liste – ${n === 1 ? 'es steht' : 'sie stehen'} wieder drin (${[...wo].join(', ')}). ${frage ? 'Bitte unten die richtige Projekt-Nr. wählen und die Beschreibung prüfen.' : 'Projekt-Nr. und Beschreibung bitte prüfen.'}${voll ? ' Der Speicher des Handys ist voll: Bitte jetzt oben „ZIP ↗“ sichern und Platz schaffen.' : ''}`);
 }
+setTimeout(wegRaeumen, 30000);   // gelöschte Fotos vom letzten Mal; später, weil in einem zweiten Tab „Rückgängig“ noch offen sein kann
 verwaisteAufnehmen().catch(() => {}).then(() => nummernMerken(alleListen()));   // auch Listen, die vor 1.8.1 berichtigt wurden
 </script>
 <!-- VORORT-WECHSEL – Umschalter „Fotos | Asbest“ (Wunsch Dr. S 22.12.2026). Dieser Block steht gleich in AsbestKit/index.html und FotoKit/vorort.html:

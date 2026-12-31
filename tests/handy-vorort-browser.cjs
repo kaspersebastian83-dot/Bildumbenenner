@@ -161,7 +161,7 @@ const shot = async (page, name) => { if (SHOTS) { await page.waitForTimeout(250)
   assert.equal(await h.locator('#proben .chip[aria-pressed="true"]').textContent(), 'keine');
   await h.locator('#proben .chip', { hasText: 'P1 (nächste)' }).click();
   assert.equal(await h.locator('#proben .chip[aria-pressed="true"]').textContent(), 'P1');
-  assert.equal(await h.locator('#proben .chip', { hasText: '(nächste)' }).textContent(), 'P2 (nächste)');
+  assert.equal(await h.locator('#proben .chip', { hasText: '(nächste)' }).count(), 0, 'P2 erst beim nächsten Foto (1.11.0)');
   await shot(h, 'vorort-2-beschreiben.png');
   await h.locator('#raumAuf').click();
   await h.locator('#wie .chip', { hasText: 'KG Heizung' }).waitFor();
@@ -201,6 +201,7 @@ const shot = async (page, name) => { if (SHOTS) { await page.waitForTimeout(250)
   await h.locator('#loeschen').click();
   assert.equal(await h.locator('#loeschen').textContent(), 'Löschen?');
   assert.equal(await h.evaluate(() => V.fotos.length), 3);
+  await h.waitForTimeout(750);   // ein schneller zweiter Tipp zählt nicht (1.11.0, feinschliff-browser.cjs)
   await h.locator('#loeschen').click();
   await h.waitForFunction(() => V.fotos.length === 2 && document.getElementById('blattT').textContent === 'Foto 2');
   assert.equal(await h.locator('#loeschen').textContent(), '🗑');

@@ -128,7 +128,7 @@ const shot = async (p, name) => { if (SHOTS) { await p.waitForTimeout(250); awai
   /* ---------- löschen: erst nach Rückfrage und nur dieses Projekt ---------- */
   await h.locator('#zipAuf').click(); await h.locator('#leeren').click();
   assert.match(await h.locator('#leeren').textContent(), /Nicht gesichert! 99\.9003 mit 2 Fotos wirklich löschen/);
-  await h.locator('#leeren').click(); await h.locator('#projektBlatt').waitFor();
+  await h.waitForTimeout(750); await h.locator('#leeren').click(); await h.locator('#projektBlatt').waitFor();
   assert.equal(await kopf(), 'Projekt');
   await h.locator('#projekte .p[data-nr="99.9001"]').click(); await erwarte([['Decke', B.rot], ['Tür', B.gelb]]);
   assert.equal(await h.evaluate(() => tx('readonly', s => s.getAllKeys()).then(k => k.length)), 3, 'Fotos der anderen Listen sind noch da');
@@ -198,7 +198,7 @@ const shot = async (p, name) => { if (SHOTS) { await p.waitForTimeout(250); awai
   assert.equal(await kopf(), '99.9001'); await erwarte([['Decke', B.rot]]);
   await waehle('99.9007'); await erwarte([['Boden', B.gelb], ['Fenster', B.gruen]]);
   await waehle('99.9001'); await h.evaluate(() => { window.VOLL = false; });   // wieder Platz: Projekt löschen speichert den Rest nach
-  await h.locator('#zipAuf').click(); await h.locator('#leeren').click(); await h.locator('#leeren').click(); await h.locator('#projektBlatt').waitFor();
+  await h.locator('#zipAuf').click(); await h.locator('#leeren').click(); await h.waitForTimeout(750); await h.locator('#leeren').click(); await h.locator('#projektBlatt').waitFor();
   await h.reload(); await waehle('99.9007'); await erwarte([['Boden', B.gelb], ['Fenster', B.gruen]]);
   // Speicher voll schon bei der Übernahme aus 1.1.0 (Codex #103): die alte Liste bleibt im alten Eintrag, auch wenn daneben ein neues Projekt anfängt
   const eng = await browser.newContext(handy); h = await neu(eng);

@@ -32,7 +32,7 @@ const frage = p => p.locator('.sw-frage');
 const sichtbar = async p => { await p.waitForTimeout(150); const [f, k, h] = await p.evaluate(() => [document.querySelector('.sw-frage').getBoundingClientRect(), document.querySelector('header').getBoundingClientRect(), innerHeight].map(r => r.top === undefined ? r : {top: r.top, bottom: r.bottom})); assert.ok(f.top >= k.bottom - 1 && f.bottom <= h, `Frage verdeckt: ${JSON.stringify([f, k])}`); };
 const nichts = async p => { await p.waitForTimeout(150); assert.equal(await frage(p).count(), 0, 'keine Frage erwartet'); };
 const merk = p => p.evaluate(k => JSON.parse(localStorage.getItem(k)), SK);
-const fotoDazu = async p => { await p.locator('#kamera').setInputFiles({name: 'a.png', mimeType: 'image/png', buffer: PNG}); await p.locator('#blatt').waitFor(); await p.keyboard.press('Escape'); await p.locator('#blatt').waitFor({state: 'hidden'}).catch(() => {}); };
+const fotoDazu = async p => { await p.locator('#kamera').setInputFiles({name: 'a.png', mimeType: 'image/png', buffer: PNG}); await p.waitForFunction(() => AKT >= 0); await p.keyboard.press('Escape'); await p.locator('#blatt').waitFor({state: 'hidden'}).catch(() => {}); };
 
 /* FotoKit Vor Ort allein: Kopf, Frage, Start über das Symbol */
 async function fotosAllein(browser, U) {
@@ -119,12 +119,12 @@ async function beide(U, server) {
     await zu(p, 'fotos'); await fotoDazu(p); await p.locator('.zeile').first().click(); assert.equal(await p.locator('#raumT').textContent(), '5. OG Küche'); assert.equal(await p.locator('#ortVor').isVisible(), false); await p.keyboard.press('Escape');
     await zu(p, 'asbest'); await p.locator('#voneu button').first().click(); await p.locator('[data-f="raum"]').fill('KG Heizung, Whg. 1'); await p.locator('[data-f="raum"]').press('Tab'); await p.keyboard.press('Escape');
     await zu(p, 'fotos'); await p.locator('.zeile').first().click(); assert.equal(await p.locator('#ortVor').isVisible(), false, 'altes Foto'); await p.keyboard.press('Escape');
-    await p.locator('#kamera').setInputFiles({name: 'c.png', mimeType: 'image/png', buffer: PNG}); await p.locator('#ortVor').waitFor(); assert.equal(await p.locator('#ortVor').textContent(), 'KG Heizung, Whg. 1 – wie bei Asbest'); assert.equal(await p.locator('#raumT').textContent(), '5. OG Küche');
+    await p.locator('#kamera').setInputFiles({name: 'c.png', mimeType: 'image/png', buffer: PNG}); await p.waitForFunction(() => AKT >= 0); await p.locator('#ortVor').waitFor(); assert.equal(await p.locator('#ortVor').textContent(), 'KG Heizung, Whg. 1 – wie bei Asbest'); assert.equal(await p.locator('#raumT').textContent(), '5. OG Küche');
     const b = await p.locator('#ortVor').boundingBox(); assert.ok(b.height >= 40); await bild(p, 'raum-fotos');
     await p.locator('#ortVor').click(); assert.deepEqual(await p.evaluate(() => { const f = V.fotos[V.fotos.length - 1]; return [f.raum, f.abschnitt, V.abschnitt]; }), ['KG Heizung', 'Whg. 1', 'Whg. 1']); assert.equal(await p.locator('#ortVor').isVisible(), false); await p.keyboard.press('Escape');
     // nicht genommen: gilt als entschieden; anderes Projekt oder zu lange her: kein Vorschlag
     await zu(p, 'asbest'); await p.locator('#voneu button').first().click(); await p.locator('[data-f="raum"]').fill('DG Speicher'); await p.locator('[data-f="raum"]').press('Tab'); await p.keyboard.press('Escape'); await zu(p, 'fotos');
-    await p.locator('#kamera').setInputFiles({name: 'd.png', mimeType: 'image/png', buffer: PNG}); await p.locator('#ortVor').waitFor(); await p.keyboard.press('Escape'); await p.locator('#blatt').waitFor({state: 'hidden'});
+    await p.locator('#kamera').setInputFiles({name: 'd.png', mimeType: 'image/png', buffer: PNG}); await p.waitForFunction(() => AKT >= 0); await p.locator('#ortVor').waitFor(); await p.keyboard.press('Escape'); await p.locator('#blatt').waitFor({state: 'hidden'});
     assert.deepEqual(await merk(p).then(m => [m.ort.app, m.ort.nr, m.ort.raum, m.ort.ab]), ['fotos', '99.9001', 'KG Heizung', 'Whg. 1']);
     await p.evaluate(k => { const m = JSON.parse(localStorage.getItem(k)); m.ort.zeit -= 13 * 36e5; localStorage.setItem(k, JSON.stringify(m)); }, SK); await zu(p, 'asbest'); assert.equal(await p.locator('#voneu [data-neu="ort"]').count(), 0, 'nicht vom Vortag');
     await zu(p, 'fotos'); await raum('EG Bad'); await p.evaluate(k => { const m = JSON.parse(localStorage.getItem(k)); m.ort.nr = '99.9008'; m.ort.liste = 'andere|1'; localStorage.setItem(k, JSON.stringify(m)); }, SK); await zu(p, 'asbest'); assert.equal(await p.locator('#voneu [data-neu="ort"]').count(), 0, 'anderes Projekt');

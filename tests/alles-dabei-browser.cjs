@@ -67,7 +67,7 @@ let browser, server;
   await h.locator('#fertig').tap(); await h.locator('#sichern').waitFor(); assert.deepEqual(await zeilen(), ['1 Foto noch ohne Raum']);
   // letztes gelöscht statt ergänzt → gleich zurück, alles dabei
   await h.locator('#dabei button', { hasText: 'Raum' }).tap(); assert.equal(await h.locator('#blattT').textContent(), 'Foto 8');
-  await h.locator('#loeschen').tap(); await h.locator('#loeschen').tap(); await h.waitForFunction(() => V.fotos.length === 8);
+  await h.locator('#loeschen').tap(); await h.waitForTimeout(750); await h.locator('#loeschen').tap(); await h.waitForFunction(() => V.fotos.length === 8);
   await h.locator('#sichern').waitFor();
   assert.equal(await titel(), '✓ Alles dabei'); assert.deepEqual(await zeilen(), []); assert.equal(await h.locator('#dabei').evaluate(e => e.classList.contains('gut')), true);
   await shot('3-alles-da.png');
@@ -77,7 +77,7 @@ let browser, server;
 
   // Löschen bleibt bei den gemeinten Fotos: nächstes, sonst voriges, sonst zurück zum Sichern; ein neues Foto gehört dazu
   await setze([['EG Küche', 'Übersicht', ''], ['EG Küche', '', ''], ['EG Küche', 'Decke', ''], ['EG Küche', '', ''], ['EG Küche', 'Wand', ''], ['EG Küche', 'Tür', ''], ['EG Küche', 'Boden', ''], ['EG Küche', 'Detail', '']]);
-  const loesche = async n => { await h.locator('#loeschen').tap(); await h.locator('#loeschen').tap(); await h.waitForFunction(n => V.fotos.length === n, n); };
+  const loesche = async n => { await h.locator('#loeschen').tap(); await h.waitForTimeout(750); await h.locator('#loeschen').tap(); await h.waitForFunction(n => V.fotos.length === n, n); };
   await h.locator('#zipAuf').tap(); await h.locator('#dabei button', { hasText: '2 Fotos noch ohne Beschreibung' }).tap(); assert.equal(await h.locator('#blattT').textContent(), 'Foto 2');
   await loesche(7); await h.waitForFunction(() => document.getElementById('blattT').textContent === 'Foto 3');
   assert.equal(await h.locator('#blattU').textContent(), 'ohne Beschreibung: 1 von 1', 'nicht das vollständige Foto dazwischen'); assert.equal(await h.locator('#nach').isDisabled(), true);

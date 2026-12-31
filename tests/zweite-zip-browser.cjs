@@ -51,7 +51,7 @@ const shot = async (page, name) => { if (SHOTS){ await page.waitForTimeout(250);
     await h.locator('#sichernZu').click(); return z;
   };
   const loeschen = async () => {
-    await h.locator('#zipAuf').click(); await h.locator('#leeren').click(); await h.locator('#leeren').click(); await h.waitForFunction(() => !V.uid);
+    await h.locator('#zipAuf').click(); await h.locator('#leeren').click(); await h.waitForTimeout(750); await h.locator('#leeren').click(); await h.waitForFunction(() => !V.uid);
     if (await h.locator('#projektBlatt').isVisible()) await h.locator('#projektGrau').click();
   };
   const aendern = (i, was) => h.evaluate(([i, was]) => { Object.assign(V.fotos[i], was); sichere(); zeichne(); }, [i, was]);
