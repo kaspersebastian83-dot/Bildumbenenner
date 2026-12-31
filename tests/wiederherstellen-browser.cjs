@@ -112,7 +112,7 @@ let browser, server;
   await neu(); await foto(0); await gemerkt(); await listeWeg(); await neustart(1); assert.deepEqual(await listen(), [['', [0]]]); assert.equal(await h.locator('#schutzNr').count(), 0);
   await neu(); await foto(0); await projekt('99.9001'); await foto(1); await nummernWeg(); await listeWeg(); await neustart(2); assert.deepEqual(await listen(), [['99.9001', [0, 1]]], 'ohne Nummer ist kein Widerspruch');
   await h.locator('#hinweis button').click(); await h.locator('#projekt').click(); await h.locator('#projekte .p').click();
-  await h.locator('#zipAuf').click(); await h.locator('#leeren').click(); await h.locator('#leeren').click();
+  await h.locator('#zipAuf').click(); await h.locator('#leeren').click(); await h.waitForTimeout(750); await h.locator('#leeren').click();
   await h.waitForFunction(async () => !(await tx('readonly', s => s.getAll(), NUMMERN)).length && !(await tx('readonly', s => s.getAllKeys())).length);
   await neustart(); assert.deepEqual(await listen(), []);
   assert.deepEqual(errors, []);
