@@ -50,11 +50,17 @@ input[type=text],input[type=number],input[type=date],select{background:var(--pan
 .upd{height:38px;font-size:14px}
 
 /* ---------- Mitte: eine Frage ---------- */
-main#app{flex:1;flex-direction:column;gap:8px;min-height:0;padding:10px 32px 0}   /* 2.3.3: weniger Rand oben – mehr Platz für die Fotos */
-.fk-frage{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 16px}
+main#app{--rand:32px;flex:1;flex-direction:column;gap:8px;min-height:0;padding:10px var(--rand) 0}   /* 2.3.3: weniger Rand oben – mehr Platz für die Fotos */
+.fk-titel{grid-area:1/1;display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 16px}
+/* 2.28.0: Meldung und Auswahl-Leiste liegen auf der Titelzeile (gleiche Rasterzelle), damit die Kacheln beim Anhaken nicht rutschen */
+.fk-frage{display:grid;grid-template-columns:minmax(0,1fr)}
+.fk-frage>#banner,.fk-frage>#wahlLeiste{grid-area:1/1;z-index:4;min-height:40px;margin:-10px calc(-1*var(--rand)) -6px;padding:3px var(--rand);line-height:1.25}
+.fk-frage>#wahlLeiste{z-index:5}
+.fk-frage>#banner.err.show~#wahlLeiste{grid-row:2;margin-top:6px}   /* ein Fehler bleibt immer lesbar */
+#banner .txt{flex:1 1 320px;min-width:0}
 .fk-frage h1{margin:0;font-size:20px;font-weight:700;line-height:1.2}
 .fk-frage .unter{font-size:14px;color:var(--muted)}
-.folder{flex:1 1 100%;font:12.5px var(--mono);color:var(--muted)}
+.folder{grid-row:3;margin-top:8px;font:12.5px var(--mono);color:var(--muted)}
 .folder[hidden]{display:none}
 .folder .hint{font:12.5px var(--sans);color:var(--gelb-text);margin-left:8px}
 .folder #btnAssign{font:13px var(--sans);padding:2px 10px;margin-left:6px}
@@ -108,7 +114,7 @@ main#app{flex:1;flex-direction:column;gap:8px;min-height:0;padding:10px 32px 0} 
 .pick{position:absolute;left:6px;top:6px;z-index:1;display:flex;align-items:center;gap:6px;min-height:32px;padding:3px 9px 3px 6px;border-radius:8px;background:rgba(255,255,255,.95);color:var(--text);font-size:12.5px;font-weight:600;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.18)}
 .pick input{width:20px;height:20px;margin:0;accent-color:var(--sp-app-dunkel);cursor:pointer}
 .tinfo{display:flex;flex-direction:column;gap:2px;min-width:0;padding:8px 10px 10px}
-.tdesc{font-size:15px;font-weight:700;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.tdesc{font-size:15px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}   /* 2.28.0: ganzer Text, nicht mehr nach zwei Zeilen gekürzt */
 .row.leer .tdesc{color:var(--gelb-text)}
 .tsub{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tnote{font-size:12px;font-weight:600;line-height:1.3}
@@ -136,10 +142,10 @@ main#app{flex:1;flex-direction:column;gap:8px;min-height:0;padding:10px 32px 0} 
 @media (hover:none){.wahl-knopf{opacity:1}}
 .wahl-knopf[aria-pressed="true"]{background:var(--sp-app-dunkel)}
 .wahl-knopf[aria-pressed="true"]::before{content:"✓"}
-#wahlLeiste{flex:1 0 100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:6px 12px;border-radius:9px;background:var(--sp-app-dunkel);color:#fff}
+#wahlLeiste{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:14px;background:var(--sp-app-dunkel);color:#fff}
 #wahlLeiste[hidden]{display:none}
 #wahlLeiste select{height:34px;padding:0 8px;max-width:260px;font-size:14px;color:var(--text)}
-#wahlLeiste button{color:var(--text)}
+#wahlLeiste button{height:34px;padding:0 12px;font-size:14px;color:var(--text)}
 #btnAb[aria-expanded="true"]{border-color:var(--sp-app-dunkel);color:var(--sp-app-dunkel);font-weight:700}
 #abLeiste{flex:0 0 220px;align-self:flex-start;max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:12px;background:var(--panel);border-radius:var(--sp-radius);box-shadow:var(--sp-schatten);font-size:14px}
 #abLeiste[hidden]{display:none}
@@ -167,7 +173,7 @@ main#app{flex:1;flex-direction:column;gap:8px;min-height:0;padding:10px 32px 0} 
 .row.drop-before{box-shadow:-5px 0 0 0 var(--sp-app)}
 .row.drop-after{box-shadow:5px 0 0 0 var(--sp-app)}
 /* ---------- Fotokarte rechts ---------- */
-#previewPane{flex:0 0 380px;align-self:flex-start;max-height:100%;overflow:auto;box-sizing:border-box;display:flex;flex-direction:column;gap:10px;padding:16px 18px;background:var(--panel);border-radius:var(--sp-radius);box-shadow:var(--sp-schatten)}
+#previewPane{flex:0 0 380px;align-self:flex-start;max-height:100%;overflow:auto;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;padding:14px 18px;background:var(--panel);border-radius:var(--sp-radius);box-shadow:var(--sp-schatten)}
 .pv-img{height:clamp(110px,calc(100vh - 600px),230px);flex:none;display:flex;align-items:center;justify-content:center;border-radius:10px;background:#c9d6df;overflow:hidden;cursor:zoom-in}
 .pv-img img{max-width:100%;max-height:100%;object-fit:contain}
 /* 2.12.0: Markierung vom Handy – liegt als Zeichnung über dem Foto (die Datei bleibt unverändert) */
@@ -180,10 +186,14 @@ svg.mk{position:absolute;left:50%;top:50%;pointer-events:none;overflow:hidden}
 .pv-meta{display:flex;flex-direction:column;gap:2px;font-size:12.5px;color:var(--muted)}
 .pv-meta .n{font-family:var(--mono);color:var(--text);word-break:break-all}
 .fk-feld{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:700}
-.fk-feld input{font-size:17px;font-weight:400;padding:9px 12px;border-radius:10px}
+.fk-feld input,.fk-feld textarea{font-size:17px;font-weight:400;padding:9px 12px;border-radius:10px}
+/* 2.28.0: Beschreibung zweizeilig – immer gleich hoch, damit die Knöpfe darunter beim Blättern stehen bleiben; nur längerer Text wächst */
+.fk-feld textarea{background:var(--panel);border:1.5px solid var(--line2);line-height:1.25;resize:none;field-sizing:content;min-height:calc(2lh + 21px)}
+.fk-feldkopf{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.fk-feldkopf small{font-size:12.5px;font-weight:600;color:var(--sp-app-dunkel)}
 .fk-feld.klein input{font-size:15px;padding:8px 10px}
-.fk-feld.leer input{border-color:#d9a400;background:#fff8d6}
-.fk-feld input:read-only{background:var(--panel2);color:var(--muted)}
+.fk-feld.leer input,.fk-feld.leer textarea{border-color:#d9a400;background:#fff8d6}
+.fk-feld input:read-only,.fk-feld textarea:read-only{background:var(--panel2);color:var(--muted)}
 .fk-feld .sec::placeholder{color:var(--muted)}
 .fk-feld .sec.inherited::placeholder{color:var(--accent)}
 .fk-feld .hilfe{font-size:12.5px;font-weight:400;color:var(--muted)}
@@ -228,11 +238,11 @@ footer{flex-shrink:0;position:relative;z-index:5;display:flex;align-items:center
 /* Sortierung (Dialog mit Kacheln) */
 .fk-sort{display:flex;gap:10px;flex-wrap:wrap}
 @media (max-width:560px){.dialog .form{grid-template-columns:1fr}.dialog .form .wide{grid-column:auto}}
-@media (max-width:1100px){ main#app{padding:10px 16px 0} footer{padding:8px 16px} #previewPane{flex-basis:320px} #abLeiste{flex-basis:190px} #list{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))} }
+@media (max-width:1100px){ main#app{--rand:16px} footer{padding:8px 16px} #previewPane{flex-basis:320px} #abLeiste{flex-basis:190px} #list{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))} }
 /* Schmale Fenster: Karte über den Kacheln, ganze Seite scrollt */
 @media (max-width:760px){
   html,body{height:auto;min-height:100%}
-  main#app{padding:12px 12px 0}
+  main#app{--rand:12px}
   .fk-body{flex-direction:column}
   #previewPane{flex:none;order:-1;width:100%;align-self:stretch;max-height:none}
   #listWrap{overflow:visible}
@@ -241,6 +251,7 @@ footer{flex-shrink:0;position:relative;z-index:5;display:flex;align-items:center
   footer{padding:10px 12px;position:sticky;bottom:0}
   #fkMeldung{padding:8px 12px 0}
   .fk-frage h1{font-size:22px}
+  .fk-frage>#wahlLeiste{position:fixed;z-index:2147483001;left:0;right:0;top:0;margin:0}   /* hier scrollt die ganze Seite */
 }
 @media (max-width:560px){ #btnPdf{flex:1 1 100%;font-size:17px;padding:0 14px;white-space:normal;line-height:1.2} #list{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))} }
 /* übernommen: Dialoge, Pflichtfelder, Hilfe, Meldungen, Ergebnistabelle */
@@ -522,8 +533,13 @@ body{font-family:var(--sp-font);background:var(--sp-bg);color:var(--sp-text)}
 
 <main id="app" style="display:none">
   <div class="fk-frage">
-    <h1>Welche Fotos gehören in die Doku?</h1>
-    <span class="unter">Foto anklicken → beschreiben → Probe zuordnen. Was nicht gebraucht wird: „Weg“.</span>
+    <div class="fk-titel">
+      <h1>Welche Fotos gehören in die Doku?</h1>
+      <span class="unter">Foto anklicken → beschreiben → Probe zuordnen. Was nicht gebraucht wird: „Weg“.</span>
+    </div>
+    <div id="wahlLeiste" role="group" aria-label="Ausgewählte Fotos" hidden><b id="wahlZahl" aria-live="polite"></b>
+      <select id="wahlZiel" aria-label="Ausgewählte Fotos in einen Abschnitt"></select>
+      <button type="button" id="wahlAuf" title="Esc">Auswahl aufheben</button></div>
     <span class="folder" id="folderName" hidden></span>
   </div>
   <div id="heicCard" class="sp-karte" hidden><span id="heicText"></span><button id="btnHeic" class="sp-knopf sp-knopf-app">iPhone-Fotos umwandeln</button></div>
@@ -552,9 +568,6 @@ body{font-family:var(--sp-font);background:var(--sp-bg);color:var(--sp-text)}
         <button type="button" id="btnAb" aria-expanded="false" aria-controls="abLeiste" title="Fotos nach Wohnungen oder Bereichen ordnen – jeder Abschnitt wird im PDF eine Zwischenüberschrift">Abschnitte</button>
         <span class="hint" hidden></span>
         <span id="kachelGroesse" role="group" aria-label="Kachelgröße"><span class="kg-lbl">Kacheln:</span><span class="kg-seg"><button type="button" data-kg="k" title="Kleine Kacheln – mehr Fotos auf einen Blick">Klein</button><button type="button" data-kg="m" title="Kacheln wie bisher">Mittel</button><button type="button" data-kg="g" title="Große Kacheln – mehr zu erkennen, weniger Fotos auf einen Blick">Groß</button></span></span>
-        <div id="wahlLeiste" role="group" aria-label="Ausgewählte Fotos" hidden><b id="wahlZahl" aria-live="polite"></b>
-          <select id="wahlZiel" aria-label="Ausgewählte Fotos in einen Abschnitt"></select>
-          <button type="button" id="wahlAuf" title="Esc">Auswahl aufheben</button></div>
       </div>
       <div id="ohneFoto" role="status" hidden></div>
       <div id="wegLeer" hidden>Alle Fotos hier sind auf „Weg“ und ausgeblendet. <button type="button" id="wegZeigen">Wieder zeigen</button></div>
@@ -563,8 +576,8 @@ body{font-family:var(--sp-font);background:var(--sp-bg);color:var(--sp-text)}
     <aside id="previewPane" class="fk-karte" aria-label="Gewähltes Foto">
       <div class="pv-img" id="pvImgWrap" title="Klick: Vollbild"><img id="pvImg" alt=""></div>
       <div class="pv-meta"><div class="n" id="pvName">–</div><div class="m" id="pvInfo"></div></div>
-      <label class="fk-feld">Was ist zu sehen?
-        <input id="fDesc" class="desc" type="text" spellcheck="true" autocomplete="off" placeholder="z. B. Küche, Decke verrußt"></label>
+      <label class="fk-feld"><span class="fk-feldkopf">Was ist zu sehen? <small id="fDescTaste"></small></span>
+        <textarea id="fDesc" class="desc" rows="2" spellcheck="true" autocomplete="off" placeholder="z. B. Küche, Decke verrußt"></textarea></label>
       <label class="fk-feld">Gehört zu Probe
         <input id="fProbe" class="probe" type="text" list="probeList" autocomplete="off" placeholder="z. B. P1 (mehrere mit Komma)"
           title="Probenahmestelle, z. B. P1 (mehrere mit Komma) – Vorschläge aus LabelKit"></label>
@@ -634,7 +647,7 @@ body{font-family:var(--sp-font);background:var(--sp-bg);color:var(--sp-text)}
     <label><input type="checkbox" id="oUml"> ä → ae</label>
     <label><input type="checkbox" id="oLower"> Endung klein</label>
     <label title="z. B. 03_P2_Küche_Decke.jpg"><input type="checkbox" id="oProbe"> Probe-Nr. im Namen</label>
-    <label title="Beim Tippen der Beschreibung: Vorschlag aus diesem Projekt und aus LabelKit (markiert – Enter/Tab übernimmt, Weitertippen ersetzt). „P7“ + Enter füllt die Beschreibung aus LabelKit."><input type="checkbox" id="oVorschlag"> Vorschläge beim Tippen</label>
+    <label title="Beim Tippen der Beschreibung: Vorschlag aus diesem Projekt und aus LabelKit (markiert – Tab übernimmt, Weitertippen ersetzt, Enter behält nur das Getippte). „P7“ + Enter füllt die Beschreibung aus LabelKit."><input type="checkbox" id="oVorschlag"> Vorschläge beim Tippen</label>
     <label>Weg-Fotos beim Umbenennen
       <select id="oDiscard"><option value="move">→ Unterordner _aussortiert</option><option value="keep">im Ordner lassen</option></select>
     </label>
@@ -720,11 +733,12 @@ body{font-family:var(--sp-font);background:var(--sp-bg);color:var(--sp-text)}
 
 /* ---------- version ---------- */
 const APP_NAME = 'FotoKit';   // display name (technical names – web address, _Bildumbenenner.json, storage keys – stay „Bildumbenenner“)
-const APP_VERSION = '2.27.0';
+const APP_VERSION = '2.28.0';
 // Generated from this HTML's bytes with the build value normalized; no project format change.
-const APP_BUILD = 'sha256:d424d5fbb4ba15ff2be49912526adc9193386e4b41a150a99583277862093e1a';
+const APP_BUILD = 'sha256:952fbd8a7751073c2abe1e04037d2a4ba1ee7d76f6020c28263117e9b7c617a1';
 const APP_DATE = '2026-12-31';
 const CHANGELOG = [
+  ['2.28.0', '31.12.2026', 'Feinschliff am PC (Wunsch Dr. S). „Weg“: Ein Doppelklick auf „Weg“ in der Fotokarte nimmt nur noch dieses Foto; der schnelle zweite Klick trifft nicht mehr das nächste. Anhaken: Meldungen und die Leiste „n Fotos ausgewählt“ stehen jetzt auf der Titelzeile. Die Fotos rutschen nicht mehr unter der Maus weg, und „Rückgängig“ bleibt nach „Alle“, „Keine“ und „Nur das Wesentliche“ stehen, während man einzelne Fotos anhakt. Beschreiben: Enter behält genau das, was getippt ist. Einen Vorschlag übernimmt man mit Tab; über dem Feld steht, welche Taste gilt. „P7“ + Enter holt weiter die Beschreibung aus LabelKit. Reihenfolge: Nach dem Sortieren nach Dateiname oder Aufnahmedatum und nach dem Ziehen eines Fotos steht oben „Rückgängig“. Lange Beschreibungen sind auf der Kachel und in der Fotokarte ganz zu lesen. An Projektdatei und PDF ändert sich nichts.'],
   ['2.27.0', '31.12.2026', '„FotoKit Vor Ort“ 1.11.0, die Foto-App fürs Handy (Wunsch Dr. S): Gelöschtes zurückholen: Nach dem Löschen eines Fotos steht 20 Sekunden lang „Rückgängig“ da. Ein schneller Doppeltipp auf 🗑 löscht nichts mehr, auch nicht bei „Projekt vom Handy löschen“. Neues Foto: Seine Karte steht sofort da („Foto wird gespeichert …“), und die Knöpfe warten, bis es gespeichert ist. Vorher blieb so lange das vorige Foto offen, und ein Tipp konnte dort landen. Aus der Galerie zählt die Karte mit („3 von 20“). Lange Beschreibungen: In der Liste stehen bis zu drei Zeilen, und die „↺“-Knöpfe zeigen Anfang und Ende des Textes. Probe: Nach dem Tipp auf „P4 (nächste)“ bleibt P4 an derselben Stelle stehen; P5 gibt es beim nächsten Foto. Ein Doppeltipp auf einen Raum nimmt ihn nicht wieder weg. Außerdem: „Was ist gemeint?“ steht beim Abschnitt nur noch da, wenn es etwas zu wählen gibt, die Zeile über dem Foto ist besser lesbar, und nach dem Löschen des einzigen Fotos geht die Karte zu. ZIP und Einlesen am PC sind unverändert.'],
   ['2.26.0', '29.12.2026', 'Kurze Bewegungen, damit man sieht, was passiert (Wunsch Dr. S). Gespeichert: Wer ein Foto beschrieben hat und zum nächsten geht, sieht dessen Kachel kurz grün aufleuchten, sobald die Angaben in der Projektdatei stehen. Verschoben: Ein Foto gleitet an seinen neuen Platz, die anderen rücken sichtbar nach (Ziehen, „Früher“/„Später“, in einen Abschnitt legen, „Rückgängig“). Aussortiert: Unten neben der Zahl der Fotos auf „Weg“ steht jetzt „ausblenden“. Danach verschwindet ein Foto beim Wegnehmen des Hakens zur Seite und die anderen rücken nach; „zeigen“ holt alle wieder. Ohne diesen Klick bleiben sie wie bisher blass an ihrem Platz. An Fotos, Projektdatei und PDF ändert sich nichts.'],
   ['2.25.0', '29.12.2026', 'Fotos mit dem Finger sortieren in „FotoKit Vor Ort“ 1.10.0 (Wunsch Dr. S): Der neue Knopf „⇅ Sortieren“ über der Fotoliste schaltet einen eigenen Modus ein. Dort hat jedes Foto rechts einen Griff mit sechs Punkten zum Verschieben, innerhalb seines Raums; Foto 1 steht oben. „Rückgängig“ nimmt den letzten Schritt zurück, „Fertig“ bringt die normale Liste zurück. In der normalen Liste bleibt alles, wie es war. „Fotos vom Handy einlesen“ übernimmt die Reihenfolge jetzt: Am Handy sortierte Fotos kommen in dieser Reihenfolge in die Liste, andere Fotos im selben Ordner behalten ihre Plätze. Wurde nach dem ersten Einlesen am Handy weiter sortiert, bietet die zweite ZIP die neue Reihenfolge zum Ankreuzen an. Hat auch jemand hier umsortiert, ist das Häkchen nicht gesetzt. Wer am Handy nicht sortiert, merkt keinen Unterschied.'],
@@ -3160,7 +3174,7 @@ async function loadItems(){
     banner('info', 'Keine Bilddateien in diesem Ordner gefunden.');
   }
   $('empty').style.display = 'none';
-  $('app').style.display = 'flex';
+  $('app').style.display = 'flex'; bannerPlatz();
   $('foot').style.display = 'flex';
   buildRows();
   recompute();
@@ -3442,7 +3456,7 @@ function listKey(e){
   else if (e.key === 'Home') j = weiter(-1, 1); else if (e.key === 'End') j = weiter(S.view.length, -1);
   else if (e.key === 'Enter'){ e.preventDefault(); $('fDesc').focus(); return; }
   else if (e.key === 'v' || e.key === 'V'){ e.preventDefault(); openLightbox(); return; }   // 2.8.0: Vollbild
-  else if (e.key === ' '){ e.preventDefault(); const it = S.view[i]; if (it) setDiscard([it], !it.discard); return; }
+  else if (e.key === ' '){ e.preventDefault(); const it = S.view[i]; if (it && !e.repeat) setDiscard([it], !it.discard); return; }
   if (j === null) return;
   e.preventDefault();
   if (!S.view[j]) j = i;   // am Rand bleibt es beim Foto
@@ -3459,12 +3473,15 @@ function zeigeWeg(it){
   it.el.querySelector('.pick input').checked = !it.discard;
 }
 function setDiscard(items, weg){
-  if ($('bPickUndo')) hideBanner();   // „Rückgängig“ von Alle/Keine/Umkehren gilt nur bis zur nächsten Einzeländerung
-  if ($('bAbUndo')) hideBanner();
+  // 2.28.0: „Rückgängig“ von Alle/Keine/Umkehren bleibt beim Anhaken stehen (gleicher Ortstermin), die Zahl in der Meldung zählt mit
+  if ($('bPickUndo') && !items.every(it => S.pickUndo.alt.has(it))) hideBanner();
+  if ($('bPickDoch') || $('bAbUndo')) hideBanner();
+  const u = $('bPickUndo') ? S.pickUndo : null, eigen = u ? S.items.filter(it => it.sec === u.nach.get(it)) : [];
   let n = 0;
   const setzen = () => abschnitteHalten(() => { for (const it of items) if (it.discard !== weg){ it.discard = weg; zeigeWeg(it); n++; } if (n){ saveDiscards(); recompute(); } });
   if (S.wegAus) gleiten(setzen, weg ? items : []); else setzen();
   if (!n) return 0;
+  if (u){ u.einzeln = true; for (const it of eigen) u.nach.set(it, it.sec); $('pickStand').textContent = pickStand(); }
   updatePickBar();
   if (S.wegAus){ wahlZeigen(); sichtbaresWaehlen(); }
   return n;
@@ -3482,22 +3499,33 @@ function updatePickBar(){
   $('pickInvert').disabled = !n || S.busy;
   $('pickKern').disabled = S.busy || !S.view.some(it => fotoArt(it) !== 'asbest');
 }
+const pickStand = () => `In der Doku jetzt ${S.view.filter(x => !x.discard).length} von ${S.view.length} Fotos.`;
 function sammel(fn, was, zusatz = ''){
   if (S.busy) return 0;
-  const vorher = S.view.map(it => [it, it.discard]), sec = new Map(S.items.map(it => [it, it.sec]));
+  const alt = new Map(S.view.map(it => [it, it.discard])), sec = new Map(S.items.map(it => [it, it.sec]));
   let n = 0;
   const setzen = () => abschnitteHalten(() => { for (const it of S.view){ const w = !!fn(it); if (it.discard !== w){ it.discard = w; zeigeWeg(it); n++; } } if (n){ saveDiscards(); recompute(); } });
   if (S.wegAus) gleiten(setzen, S.view.filter(it => fn(it))); else setzen();
   if (!n) return 0;
   updatePickBar();
   if (S.wegAus){ wahlZeigen(); sichtbaresWaehlen(); }
-  const drin = S.view.filter(x => !x.discard).length, nach = new Map(S.items.map(it => [it, it.sec]));
-  banner('ok', `${was}: In der Doku jetzt ${drin} von ${S.view.length} Fotos. ${zusatz}Nichts wird gelöscht. <span class="spacer"></span><button id="bPickUndo">Rückgängig</button>`);
-  $('bPickUndo').onclick = () => {
-    abschnitteHalten(() => { for (const [it, d] of vorher) if (S.items.includes(it) && it.discard !== d){ it.discard = d; zeigeWeg(it); }
+  const secStand = () => new Map(S.items.map(it => [it, it.sec])), u = S.pickUndo = { alt, sec, nach: secStand(), einzeln: false };
+  banner('ok', `${was}: <span id="pickStand">${pickStand()}</span> ${zusatz}Nichts wird gelöscht. <span class="spacer"></span><button id="bPickUndo">Rückgängig</button>`);
+  const zurueck = (weg, sec, nach) => {
+    abschnitteHalten(() => { for (const [it, d] of weg) if (S.items.includes(it) && it.discard !== d){ it.discard = d; zeigeWeg(it); }
       for (const it of S.items) if (sec.has(it) && it.sec === nach.get(it)) it.sec = sec.get(it);   // nur das hier fest Eingetragene
       saveDiscards(); recompute(); });
     saveExtra(); updatePickBar(); hideBanner();
+  };
+  $('bPickUndo').onclick = () => {
+    if (S.busy) return;
+    const haken = new Map([...alt.keys()].map(it => [it, it.discard])), sj = secStand();
+    zurueck(alt, sec, u.nach);
+    if (!u.einzeln) return;
+    // 2.28.0: seitdem einzeln Angehaktes ist mit zurückgenommen – das soll niemand versehentlich verlieren
+    const sn = secStand();
+    banner('ok', 'Die Auswahl ist wieder wie vorher. Was du danach einzeln angehakt oder abgewählt hast, gilt damit auch nicht mehr. <span class="spacer"></span><button id="bPickDoch">Doch behalten</button>');
+    $('bPickDoch').onclick = () => { if (!S.busy) zurueck(haken, sj, sn); };
   };
   return n;
 }
@@ -3753,7 +3781,7 @@ function abschnitteHalten(fn, neu, vorher, selbst = []){
   if (fest){ saveExtra(); if (S.view[S.focus]) karteFuellen(true); }
 }
 /* Rückgängig: Reihenfolge und Abschnitte von vorher – nur, was das Verschieben selbst geändert hat; danach Eingetragenes bleibt (Review #122) */
-const abUndoStand = () => ({ items: S.items.slice(), sec: new Map(S.items.map(it => [it, it.sec])), eff: abStand() });
+const abUndoStand = () => ({ sort: cfg.sort, items: S.items.slice(), sec: new Map(S.items.map(it => [it, it.sec])), eff: abStand() });
 function abUndoMelden(text, undo){
   const nach = new Map(S.items.map(it => [it, it.sec]));
   banner('ok', `${text} <span class="spacer"></span><button id="bAbUndo">Rückgängig</button>`);
@@ -3762,12 +3790,17 @@ function abUndoMelden(text, undo){
     if (undo.items.length !== S.items.length || !undo.items.every(it => S.items.includes(it))) return hideBanner();   // inzwischen neu eingelesen
     for (const [it, sec] of undo.sec) if (it.sec === nach.get(it)) it.sec = sec;
     S.items = undo.items; saveExtra(); gleiten(() => ohneSprung(vonHandSortiert)); hideBanner();
+    if (undo.sort !== 'manual'){ cfg.sort = undo.sort; $('sort').value = undo.sort; store.set('bu-settings', cfg); }
   };
 }
-/** Meldung nach dem Ziehen im Raster – nur, wenn Fotos dadurch in einen anderen Abschnitt gekommen sind */
+/** Meldung nach dem Ziehen im Raster (2.28.0: auch, wenn sich nur die Reihenfolge geändert hat) */
 function abVerschobenMelden(alle, undo){
   const an = alle.filter(it => !it.discard && undo.eff.has(it) && undo.eff.get(it) !== it.secEff);
-  if (!an.length){ if ($('bAbUndo')) hideBanner(); return; }
+  if (!an.length){
+    if (same(undo.items.map(it => it.name), S.items.map(it => it.name))){ if ($('bAbUndo')) hideBanner(); return; }
+    const b = alle.length === 1 && !alle[0].discard ? alle[0].docNr : 0;
+    abUndoMelden(`${fotoZahl(alle.length)} verschoben${b ? `, jetzt Bild ${b}` : ''}.`, undo); return;
+  }
   const a = an[0].secEff;
   abUndoMelden(`${fotoZahl(an.length)} jetzt ${a ? `in „${esc(a)}“` : 'ohne Abschnitt'}.`, undo);
 }
@@ -4015,10 +4048,10 @@ function kachelZeigen(it, sp){
   const nr = el.querySelector('.bildnr'), nrT = it.discard ? '' : 'Bild ' + it.docNr;
   if (nr.textContent !== nrT) nr.textContent = nrT;
   const td = el.querySelector('.tdesc'), d = it.desc.trim();
-  const tdT = it.discard ? 'Weg' + (d ? ' · ' + d : '') : leer ? 'Beschreibung fehlt' : d;
+  const tdT = d || (it.discard ? 'Weg' : leer ? 'Beschreibung fehlt' : '');   // 2.28.0: „Weg“ steht eine Zeile tiefer – sonst bricht der Text beim Abhaken um und die Reihen darunter rutschen
   if (td.textContent !== tdT) td.textContent = tdT;
   const p = it.probe.trim(), pT = !p ? '' : /^p?\d+[a-z]?$/i.test(p) ? 'Probe ' + p.replace(/^p/i, '') : (/[,;\/]/.test(p) ? 'Proben ' : 'Probe ') + p;
-  const ts = el.querySelector('.tsub'), tsT = [pT, it.name].filter(Boolean).join(' · ');
+  const ts = el.querySelector('.tsub'), tsT = [it.discard && d ? 'Weg' : '', pT, it.name].filter(Boolean).join(' · ');
   if (ts.textContent !== tsT){ ts.textContent = tsT; ts.title = `${it.name}${it.orig && it.orig !== it.name ? ' · Original: ' + it.orig : ''} · ${fmtDate(it.date)}`; }
   const ub = sp.length || it.discard ? [] : unbekannteProben(it.probe);
   const an = sp.length || ub.length ? [] : lkAnders(it);
@@ -4026,7 +4059,7 @@ function kachelZeigen(it, sp){
   if (so.textContent !== soT){ so.textContent = soT; so.hidden = !soT; }
   const tn = el.querySelector('.tnote.termin'), tnT = terminHinweis(it);
   if (tn.textContent !== tnT){ tn.textContent = tnT; tn.hidden = !tnT; }
-  el.querySelector('.tnote.asbest').hidden = it.discard || fotoArt(it) !== 'asbest';   // 2.20.0
+  const ta = el.querySelector('.tnote.asbest'); ta.hidden = fotoArt(it) !== 'asbest'; ta.style.visibility = it.discard ? 'hidden' : '';   // 2.20.0; 2.28.0: Weg-Foto behält die Zeile, damit nichts rutscht
   const co = el.querySelector('.tnote.conflict'), coT = it.conflict && !it.discard ? '⚠ Dateiname doppelt' : '';
   if (co.textContent !== coT){ co.textContent = coT; co.hidden = !coT; co.title = it.final; }
 }
@@ -4104,7 +4137,7 @@ function karteFuellen(neu){
     f.readOnly = !it || it.discard;
     f.disabled = !it;
   }
-  if (neu) $('fDesc')._geist = null;
+  if (neu) geistSetzen($('fDesc'), null);
   $('fDesc').closest('.fk-feld').classList.toggle('leer', !!it && !it.discard && !it.desc.trim());
   const sec = $('fSec'), inh = it && it.secInh;
   sec.placeholder = inh ? `↳ ${it.secEff}` : 'Abschnitt (z. B. Küche)';
@@ -4170,7 +4203,17 @@ function updatePreviewMeta(){
   karteFuellen(false);
   if (lbOffen()) lbKopf();   // 2.8.0: Kopfzeile des Vollbilds (Beschreibung, Bildnummer, Weg) mitziehen
 }
-$('pvDiscard').onclick = () => { const it = S.view[S.focus]; if (it) toggleDiscard(it); };
+/* 2.28.0: Nach „Weg“ steht das nächste Foto in der Karte und der Knopf bleibt unter der Maus. Ein schneller zweiter Klick an derselben
+   Stelle (0,5 s, 24 px) ist ein Doppelklick und nimmt das nächste Foto nicht mit weg. Tastatur und spätere Klicks zählen wie immer. */
+let wegKlick = null;
+$('pvDiscard').onclick = e => {
+  const v = wegKlick; wegKlick = e.detail ? { t: e.timeStamp, x: e.clientX, y: e.clientY } : null;
+  if (v && wegKlick && e.timeStamp - v.t < 500 && Math.hypot(e.clientX - v.x, e.clientY - v.y) <= 24) return;
+  const it = S.view[S.focus]; if (it) toggleDiscard(it);
+};
+// ein Klick woandershin oder eine Taste dazwischen: der nächste Klick auf den Knopf ist wieder ein eigener
+document.addEventListener('pointerdown', e => { if (e.target !== $('pvDiscard')) wegKlick = null; }, true);
+document.addEventListener('keydown', () => { wegKlick = null; }, true);
 $('pvRotR').onclick = () => rotate(S.view[S.focus], 90);
 $('fAsbest').addEventListener('change', () => { const it = S.view[S.focus]; if (it) asbestSetzen([it], $('fAsbest').checked); });
 $('pvMark').onclick = () => markUmschalten(S.view[S.focus]);
@@ -4180,12 +4223,15 @@ $('pvImgWrap').onclick = openLightbox;
 /* Eingaben der Fotokarte (früher je Zeile) – gleiche Regeln: Vorschläge beim Tippen, Enter = nächstes Foto, Strg+D usw. */
 {
   const fd = $('fDesc');
+  // mehrzeilig nur in der Anzeige – die Beschreibung bleibt eine Zeile (Dateiname, PDF)
+  fd.addEventListener('beforeinput', e => { if (/^insert(LineBreak|Paragraph)$/.test(e.inputType)) e.preventDefault(); });
   fd.addEventListener('input', e => {
     const it = S.view[S.focus]; if (!it || it.discard) return;
-    fd._geist = null;
+    if (/[\r\n]/.test(fd.value)){ const a = fd.selectionEnd; fd.value = fd.value.replace(/[\r\n]/g, ' '); fd.setSelectionRange(a, a); }
+    geistSetzen(fd, null);
     if (cfg.vorschlag && e.inputType === 'insertText' && !e.isComposing && fd.selectionStart === fd.value.length){
       const v = vorschlagFuer(it, fd.value);
-      if (v){ const n = fd.value.length; fd.value = v; fd.setSelectionRange(n, v.length); fd._geist = n; }
+      if (v){ const n = fd.value.length; fd.value = v; fd.setSelectionRange(n, v.length); geistSetzen(fd, n); }
     }
     it.desc = fd.value; S.beruehrt.add(it); recompute(); saveDrafts();
   });
@@ -4412,9 +4458,14 @@ function onKey(e){
   const i = S.focus;
   const navigation = !e.altKey && !e.ctrlKey && !e.metaKey;
   const description = e.target.classList.contains('desc');
-  if (description && geisterAktiv(e.target) && navigation && e.key === 'Tab' && !e.shiftKey){ e.preventDefault(); const n = e.target.value.length; e.target.setSelectionRange(n, n); e.target._geist = null; return; }
+  if (description && geisterAktiv(e.target) && navigation && e.key === 'Tab' && !e.shiftKey){ e.preventDefault(); const n = e.target.value.length; e.target.setSelectionRange(n, n); geistSetzen(e.target, null); return; }
   if (description && geisterAktiv(e.target) && e.key === 'Escape'){ e.preventDefault(); const it = S.view[i]; if (it) geistVerwerfen(it, e.target); return; }
-  if (description && navigation && e.key === 'Enter' && !e.shiftKey){ e.target._geist = null; const it = S.view[i]; if (it) probeAusBeschreibung(it); }
+  if (description && navigation && e.key === 'Enter' && !e.shiftKey){
+    // 2.28.0: Enter behält, was getippt ist – nur „P7“ + Enter holt weiter die Beschreibung aus LabelKit. Übernehmen = Tab
+    const it = S.view[i];
+    if (it && geisterAktiv(e.target) && !probeGetippt(e.target.value.slice(0, e.target._geist))) geistVerwerfen(it, e.target); else geistSetzen(e.target, null);
+    if (it) probeAusBeschreibung(it);
+  }
   if (navigation && ((e.key === 'Enter' && !e.shiftKey) || (description && e.key === 'ArrowDown'))){ e.preventDefault(); setFocus(weiter(i, 1), true); }
   else if (navigation && ((e.key === 'Enter' && e.shiftKey) || (description && e.key === 'ArrowUp'))){ e.preventDefault(); setFocus(weiter(i, -1), true); }
   else if (e.altKey && !e.ctrlKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')){
@@ -4425,7 +4476,7 @@ function onKey(e){
   }
   else if (e.altKey && e.code === 'KeyX'){
     e.preventDefault();
-    const it = S.view[i]; if (it) toggleDiscard(it);
+    const it = S.view[i]; if (it && !e.repeat) toggleDiscard(it);   // gehalten: nur ein Foto
   }
   else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd'){
     e.preventDefault();
@@ -4444,7 +4495,7 @@ document.addEventListener('keydown', e => {
   const t = e.target; if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) && !(t.closest && t.closest('#previewPane'))) return;
   const it = S.view[S.focus]; if (!it) return;
   if (e.key === 'ArrowLeft' || e.key === 'ArrowRight'){ e.preventDefault(); move(it, e.key === 'ArrowLeft' ? -1 : 1); }
-  else if (e.code === 'KeyX'){ e.preventDefault(); toggleDiscard(it); }
+  else if (e.code === 'KeyX'){ e.preventDefault(); if (!e.repeat) toggleDiscard(it); }
   else if (e.code === 'KeyR'){ e.preventDefault(); rotate(it, e.shiftKey ? -90 : 90); }
   else if (e.code === 'KeyA'){ e.preventDefault(); asbestSetzen([it], fotoArt(it) !== 'asbest'); }
 });
@@ -6566,7 +6617,7 @@ async function lkLesen(proj){
       Raum / Ort, Beaufschlagung, Oberflächenart – Reihenfolge der LabelKit-Übergabe an Eurofins (Asbest: Raum, Bauteil/Material). Nummerierung wie in LabelKit:
       _nr, sonst fortlaufend ab probenStartNr über PAK → Chlorid → Asbest → Sonstige.
    2) Beim Tippen: Ergänzung aus den Beschreibungen dieses Projekts (zuletzt verwendete zuerst) und den Räumen/Proben aus
-      LabelKit – wie in der Adresszeile des Browsers: der ergänzte Rest ist markiert, Enter/Tab übernimmt, Weitertippen ersetzt,
+      LabelKit – wie in der Adresszeile des Browsers: der ergänzte Rest ist markiert, Tab übernimmt (bis 2.27 auch Enter), Weitertippen ersetzt,
       Entf/Rücktaste oder Esc verwirft. Ohne Übernahme (Klick woandershin) bleibt nur das Getippte.
    3) In LabelKit stornierte Proben (ab 4.49 `storniert: {am, kuerzel, grund}`) sind keine Proben mehr: nie angeboten, nicht
       gezählt – ihre Nummer bleibt aber vergeben (zählt bei der fortlaufenden Nummerierung mit). Ist ein Foto noch so einer
@@ -7130,12 +7181,14 @@ function vorschlagKandidaten(it){
   for (const p of LK.proben.values()){ add(p.text); add(p.raum); }
   return out;
 }
+/** Nur eine Probe-Nr. getippt, die LabelKit kennt („p7“ → „P7“)? Sonst '' */
+function probeGetippt(g){ const nr = /^[pa]\d+[a-z]?$/i.test(g.trim()) ? normProbe(g) : ''; return LK.proben.has(nr) ? nr : ''; }
 /** Getippter Text → vollständiger Vorschlag oder ''. „P7“ (bekannte LabelKit-Probe) → „P7 Küche verrußt Untersicht“. */
 function vorschlagFuer(it, getippt){
   const g = getippt.normalize('NFC'), k = g.toLocaleLowerCase('de').trim();
   if (k.length < 2) return '';
-  const nr = /^[pa]\d+[a-z]?$/i.test(g.trim()) ? normProbe(g) : '';
-  if (nr && LK.proben.has(nr)) return g.trim() + ' ' + LK.proben.get(nr).text;
+  const nr = probeGetippt(g);
+  if (nr) return g.trim() + ' ' + LK.proben.get(nr).text;
   for (const v of vorschlagKandidaten(it)) if (v.length > g.length && v.toLocaleLowerCase('de').startsWith(g.toLocaleLowerCase('de'))) return g + v.slice(g.length);
   return '';
 }
@@ -7150,9 +7203,14 @@ function probeAusBeschreibung(it){
   return true;
 }
 const geisterAktiv = inp => inp._geist != null && inp.selectionEnd === inp.value.length && inp.selectionStart === inp._geist && inp.selectionStart < inp.value.length;
+/** Vorschlag ab Zeichen n (null = keiner); über dem Feld steht, welche Taste ihn übernimmt */
+function geistSetzen(inp, n){
+  inp._geist = n;
+  $('fDescTaste').textContent = n == null ? '' : probeGetippt(inp.value.slice(0, n)) ? 'Enter übernimmt' : 'Tab übernimmt';
+}
 function geistVerwerfen(it, inp){
-  if (!geisterAktiv(inp)) { inp._geist = null; return; }
-  inp.value = inp.value.slice(0, inp._geist); inp._geist = null;
+  if (!geisterAktiv(inp)) { geistSetzen(inp, null); return; }
+  inp.value = inp.value.slice(0, inp._geist); geistSetzen(inp, null);
   if (!it.discard){ it.desc = inp.value; recompute(); saveDrafts(); }
 }
 const berlinDate = iso => {
@@ -7738,7 +7796,7 @@ const HELP_HTML = `
   <tr><td><kbd>Enter</kbd> / <kbd>↓</kbd></td><td>nächstes Foto (im Feld „Was ist zu sehen?“)</td></tr>
   <tr><td><kbd>Shift+Enter</kbd> / <kbd>↑</kbd></td><td>voriges Foto (im Feld „Was ist zu sehen?“)</td></tr>
   <tr><td><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></td><td>im Raster von Foto zu Foto (<kbd>Enter</kbd> = beschreiben, <kbd>Leertaste</kbd> = in der Doku / Weg)</td></tr>
-  <tr><td>Tippen</td><td>Vorschlag aus diesem Projekt und LabelKit erscheint markiert: <kbd>Enter</kbd> übernimmt und geht weiter, <kbd>Tab</kbd> übernimmt und man tippt weiter, Weitertippen ersetzt ihn, <kbd>Esc</kbd> verwirft ihn</td></tr>
+  <tr><td>Tippen</td><td>Vorschlag aus diesem Projekt und LabelKit erscheint markiert: <kbd>Tab</kbd> übernimmt ihn und man tippt weiter, Weitertippen ersetzt ihn. <kbd>Enter</kbd> behält nur das Getippte und geht weiter, <kbd>Esc</kbd> verwirft den Vorschlag</td></tr>
   <tr><td><kbd>P7</kbd> + <kbd>Enter</kbd></td><td>Beschreibung aus LabelKit (Raum, Beaufschlagung, Oberflächenart) – „P7“ kommt ins Feld „Gehört zu Probe“</td></tr>
   <tr><td><kbd>Strg</kbd> + Klick, <kbd>Umschalt</kbd> + Klick</td><td>mehrere Fotos auswählen: einzelne / alle von … bis (im Raster auch <kbd>Strg+Leertaste</kbd>, <kbd>Strg+A</kbd> = alle, <kbd>Esc</kbd> = Auswahl aufheben)</td></tr>
   <tr><td><kbd>Strg+D</kbd></td><td>Angabe vom vorigen Foto übernehmen: Beschreibung, Abschnitt oder Probe – je nach Feld</td></tr>
@@ -7779,8 +7837,14 @@ function openHelp(){
 }
 
 /* ---------- banner ---------- */
+/** 2.28.0: Ist ein Projekt offen, liegt die Meldung auf der Titelzeile über den Fotos – sie kommt und geht, ohne dass die Kacheln rutschen. */
+function bannerPlatz(){
+  const b = $('banner'), f = $('wahlLeiste').parentNode;
+  if ($('app').style.display === 'flex' && b.parentNode !== f) f.insertBefore(b, $('wahlLeiste'));
+}
 function banner(type, html){
-  const b = $('banner'); b.className = 'show ' + type; b.innerHTML = html;
+  const b = $('banner'), [text, ...knoepfe] = html.split('<span class="spacer"></span>'); bannerPlatz();
+  b.className = 'show ' + type; b.innerHTML = `<span class="txt">${text}</span>${knoepfe.join('')}`;
   if (type === 'err'){
     logProblem(html);
     const r = document.createElement('button'); r.className = 'repBtn'; r.textContent = 'Problem melden';
@@ -7926,12 +7990,16 @@ $('sort').onchange = () => {
     $('bUndoProbe').onclick = () => undoProbe(r.undo);
     return;
   }
-  cfg.sort = $('sort').value; store.set('bu-settings', cfg);
+  const undo = abUndoStand(), art = $('sort').value;
+  cfg.sort = art; store.set('bu-settings', cfg);
   abschnitteHalten(() => {
     if (cfg.sort !== 'manual') applySort();   // switching to manual keeps the current order
     buildRows(); recompute(); saveOrder();
   });
   if (S.items.length) setFocus(0, false);
+  // 2.28.0: Dateiname/Aufnahmedatum überschrieb die Reihenfolge von Hand bisher ohne ein Wort
+  if (art !== 'manual' && !same(undo.items.map(it => it.name), S.items.map(it => it.name)))
+    abUndoMelden(`Nach ${art === 'date' ? 'Aufnahmedatum' : 'Dateiname'} sortiert, Bildnummern angepasst.${undo.sort === 'manual' ? ' Vorher galt die Reihenfolge „von Hand“.' : ''}`, undo);
 };
 Object.values(OPT).forEach(id => $(id).addEventListener('input', recompute));
 

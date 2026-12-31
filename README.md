@@ -2,11 +2,22 @@
 
 Projektfotos beschreiben, sortieren und umbenennen – und daraus eine Bilddokumentation als PDF (oder ein ZIP für eine KI) erstellen.
 
-**App öffnen:** https://kaspersebastian83-dot.github.io/Bildumbenenner/ · aktuelle Version **2.27.0** (Änderungen in der App unter der Versionsnummer) · Schritt für Schritt im [Handbuch](https://kaspersebastian83-dot.github.io/aidkit/#app-fotokit)
+**App öffnen:** https://kaspersebastian83-dot.github.io/Bildumbenenner/ · aktuelle Version **2.28.0** (Änderungen in der App unter der Versionsnummer) · Schritt für Schritt im [Handbuch](https://kaspersebastian83-dot.github.io/aidkit/#app-fotokit)
 
 Schritt ② der Büro-App-Suite **Spektron** (Projektzentrale, LabelKit, FotoKit, PlanKit, BelegKit, SpesenKit; Übersicht im [README der Projektzentrale](https://github.com/kaspersebastian83-dot/Projektzentrale#readme)).
 
 Die Webadresse, die Projektdatei `_Bildumbenenner.json` und die gespeicherten Einstellungen behalten den alten Namen – so funktionieren bestehende Projekte, Lesezeichen und installierte Apps weiter. Die aktuelle Version steht oben links in der blauen Kopfzeile (Klick darauf: Änderungen, Problem melden). Daneben öffnet „? Kurzanleitung“ (oder F1) die Kurzanleitung – auch zum Ausdrucken.
+
+## Neu in 2.28.0 · 31.12.2026 – Feinschliff am PC
+
+Wunsch Dr. S (31.12.2026): fünf Verbesserungen aus der Durchsicht mit der Checkliste „make-interfaces-feel-better“. Projektdatei, Dateinamen und PDF **unverändert**.
+
+- **„Weg“ in der Fotokarte:** Ein zweiter Klick an derselben Stelle (0,5 s, 24 px) zählt nicht, sonst träfe er schon das nächste Foto. Ein Klick woandershin oder eine Taste dazwischen hebt das auf. Alt+X und Leertaste gehalten nehmen nur ein Foto.
+- **Nichts rutscht:** `#banner` und `#wahlLeiste` liegen auf der Titelzeile (`.fk-frage`, gleiche Rasterzelle) statt über bzw. in der Leiste. „Rückgängig“ nach Alle/Keine/Umkehren/Nur das Wesentliche bleibt beim Anhaken stehen und stellt den Stand vor dem Klick wieder her; „Doch behalten“ holt die einzelnen Haken zurück. „Weg“ steht auf der Kachel vor dem Dateinamen statt vor der Beschreibung.
+- **Enter behält das Getippte:** Einen Vorschlag übernimmt nur noch **Tab**. Ausnahme: „P7“ + Enter wie bisher. Über dem Feld steht „Tab übernimmt“ bzw. „Enter übernimmt“.
+- **Reihenfolge:** Sortieren nach Dateiname oder Aufnahmedatum und Ziehen einer Kachel melden sich mit „Rückgängig“; das stellt auch die vorige Sortierung wieder her.
+- **Lange Beschreibungen:** Kacheln zeigen den ganzen Text. „Was ist zu sehen?“ ist zweizeilig und wächst bei längerem Text; der Inhalt bleibt eine Zeile.
+- Test: `tests/feinschliff-pc-browser.cjs`.
 
 ## Neu in 2.27.0 · 31.12.2026 – Feinschliff am Handy (FotoKit Vor Ort 1.11.0)
 
@@ -333,7 +344,7 @@ Plan `claude/spektron-audit-2026-11-1-feld-plan.md` (Spektron-Projekt), Befunde 
 
 ## Neu in 1.16.0 · 25.10.2026 – Beschreibungen schneller
 
-- **Vorschlag beim Tippen:** Aus den Beschreibungen dieses Projekts (zuletzt verwendete zuerst) und aus Räumen und Proben in LabelKit. Der ergänzte Rest ist markiert: **Enter** übernimmt und geht zum nächsten Bild, **Tab** übernimmt und man tippt weiter, Weitertippen ersetzt den Vorschlag, **Esc** verwirft ihn. Wer das Feld ohne Übernahme verlässt, behält nur das Getippte.
+- **Vorschlag beim Tippen:** Aus den Beschreibungen dieses Projekts (zuletzt verwendete zuerst) und aus Räumen und Proben in LabelKit. Der ergänzte Rest ist markiert: **Enter** übernimmt und geht zum nächsten Bild (seit 2.28.0 behält Enter nur das Getippte), **Tab** übernimmt und man tippt weiter, Weitertippen ersetzt den Vorschlag, **Esc** verwirft ihn. Wer das Feld ohne Übernahme verlässt, behält nur das Getippte.
 - **Probennummer + Enter:** „P7“ tippen → die Beschreibung kommt aus LabelKit (Raum / Ort, Beaufschlagung, Oberflächenart – dieselbe Reihenfolge wie die Laborübergabe an Eurofins; Asbest: Raum, Bauteil / Material), „P7“ wandert ins Feld Probe-Nr. Gilt nur für Proben, die in der neuesten LabelKit-Projektdatei (`Laboraufträge/…_Daten.json`) stehen, und nur, wenn „Probe-Nr. im Namen“ an ist und das Feld Probe-Nr. leer war. Nummerierung wie in LabelKit (PAK → Chlorid → Asbest → Sonstige).
 - Die LabelKit-Datei wird beim Öffnen des Projekts im Hintergrund gelesen, nie geschrieben. Abschaltbar unter „Dateibenennung und weitere Einstellungen“ → **„Vorschläge beim Tippen“** (gilt je Browser).
 

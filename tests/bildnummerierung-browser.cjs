@@ -104,9 +104,9 @@ function zipFiles(bytes) {
         for (const el of list.children) {
           if (el.classList.contains('fk-abschnitt')) { const t = el.textContent.replace(/ · \d+ Fotos?$/, ''); sec = t === 'ohne Abschnitt' ? '' : t; continue; }
           if (!el.classList.contains('row')) continue;
-          const gone = el.classList.contains('discarded'), sub = el.querySelector('.tsub').textContent.split(' · '), name = sub.pop();
+          const gone = el.classList.contains('discarded'), sub = el.querySelector('.tsub').textContent.split(' · '), name = sub.pop(); if (gone && sub[0] === 'Weg') sub.shift();   // 2.28.0: „Weg“ steht vor Probe und Dateiname
           const td = el.querySelector('.tdesc').textContent, nr = el.querySelector('.bildnr').textContent;
-          out.push({ name, nr: nr ? nr.replace(/^Bild /, '') : '–', desc: el.classList.contains('leer') ? '' : gone ? td.replace(/^Weg( · )?/, '') : td,
+          out.push({ name, nr: nr ? nr.replace(/^Bild /, '') : '–', desc: el.classList.contains('leer') ? '' : gone && td === 'Weg' ? '' : td,
             section: gone ? '' : sec, probe: sub.length ? sub[0].replace(/^Probe (\d+[a-z]?)$/i, 'P$1') : '', gone });
         }
         return out;

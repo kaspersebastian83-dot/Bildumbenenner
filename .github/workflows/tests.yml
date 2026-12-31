@@ -212,3 +212,5 @@ jobs:
         run: node tests/ci-wiederholen.cjs tests/bewegung-browser.cjs ${{ matrix.browser }}
       - name: 2.27.0 – FotoKit Vor Ort Feinschliff (Rückgängig nach dem Löschen, neues Foto sofort, lange Beschreibungen, Doppeltipps)
         run: node tests/ci-wiederholen.cjs tests/feinschliff-browser.cjs ${{ matrix.browser }}
+      - name: 2.28.0 – Feinschliff am PC (Doppelklick auf „Weg“, nichts rutscht, Enter behält das Getippte, Reihenfolge zurück, lange Beschreibungen)
+        run: node tests/ci-wiederholen.cjs tests/feinschliff-pc-browser.cjs ${{ matrix.browser }}
