@@ -38,20 +38,25 @@ let browser, server;
     assert.equal(await h.evaluate(() => { const i = document.querySelector('#blatt .blatt-inhalt'); i.scrollTop = 9999; const o = document.getElementById('proben').getBoundingClientRect().bottom <= document.getElementById('getan').getBoundingClientRect().top; i.scrollTop = 0; return o; }), true);
     await shot(h, '1-geloescht');
     await h.locator('#nach').tap(); assert.equal(await zurueck.isVisible(), true, 'bleibt beim Blättern');
-    await zurueck.tap(); assert.deepEqual(await nrn(h), [1, 2, 3, 4]); assert.equal(await h.locator('#blattT').textContent(), 'Foto 2'); assert.equal(await h.locator('#fText').inputValue(), 'Wand'); assert.equal(await h.locator('#getan').isVisible(), false);
+    await zurueck.tap(); await h.waitForFunction(() => V.fotos.length === 4); assert.deepEqual(await nrn(h), [1, 2, 3, 4]); assert.equal(await h.locator('#blattT').textContent(), 'Foto 2'); assert.equal(await h.locator('#fText').inputValue(), 'Wand'); assert.equal(await h.locator('#getan').isVisible(), false);
     assert.deepEqual(await h.evaluate(() => [V.gesichert === stand(), V.fotos[1].probe, V.fotos[1].markierung.length, V.weg]), [true, 'P1', 1, undefined], 'alles wie vorher, auch „gesichert“');
     await h.waitForFunction(() => document.getElementById('blattBild').naturalWidth === 800);
     // zwei nacheinander: das erste ist endgültig weg, das zweite kommt zurück
     await loesche(); await loesche(); assert.equal(await meldung.textContent(), 'Foto 2 gelöscht'); await h.waitForFunction(async () => (await tx('readonly', s => s.getAllKeys())).length === 3);
-    assert.deepEqual(await nrn(h), [1, 4]); assert.deepEqual(await kennungen(h), [1, 3, 4]); await zurueck.tap(); assert.deepEqual(await nrn(h), [1, 3, 4]);
+    assert.deepEqual(await nrn(h), [1, 4]); assert.deepEqual(await kennungen(h), [1, 3, 4]); await zurueck.tap(); await h.waitForFunction(() => V.fotos.length === 3); assert.deepEqual(await nrn(h), [1, 3, 4]);
     // App geht zu, bevor „Rückgängig“ vorbei ist: Das gelöschte Foto taucht nicht wieder auf und wird weggeräumt
     await loesche(); assert.deepEqual(await kennungen(h), [1, 3, 4]); await h.reload(); await h.waitForTimeout(400); assert.deepEqual(await nrn(h), [1, 4]); assert.equal(await h.locator('#hinweis').isVisible(), false);
-    await h.evaluate(() => wegRaeumen()); assert.deepEqual(await kennungen(h), [1, 4]); assert.equal(await h.evaluate(() => 'weg' in V), false);
+    // frisch gelöscht: bleibt, falls ein zweiter Tab noch „Rückgängig“ zeigt; nach der Frist räumt es der nächste Start weg
+    await h.evaluate(() => wegRaeumen()); assert.deepEqual(await kennungen(h), [1, 3, 4]); await h.evaluate(() => { V.weg[0][1] -= WEG_FRIST + 1; sichere(); }); await h.reload(); await h.waitForFunction(() => !('weg' in V)); assert.deepEqual(await kennungen(h), [1, 4]);
+    // zweiter Tab geht auf, während hier „Rückgängig“ offen ist; und das Bild ist doch weg: kein Eintrag ohne Bild
+    await h.evaluate(() => blattAuf(1)); await loesche(); const t2 = await h.context().newPage(); await t2.goto(h.url()); await t2.waitForTimeout(400); await t2.evaluate(() => wegRaeumen()); await t2.close(); await zurueck.tap(); await h.waitForFunction(() => V.fotos.length === 2 && document.getElementById('blattBild').naturalWidth === 800);
+    await h.evaluate(() => blattAuf(1)); await loesche(); await h.evaluate(() => { const k = GETAN.key; return tx('readwrite', s => s.delete(k)); }); await zurueck.tap(); await h.locator('#hinweis').waitFor(); assert.deepEqual(await nrn(h), [1]); await h.locator('#hinweis button').tap();
+    await h.locator('#fertig').tap(); await h.setInputFiles('#kamera', await bild(h, 3)); await h.waitForFunction(() => AKT === 1); assert.deepEqual(await nrn(h), [1, 5]);
     // nächstes Foto: Meldung weg, Foto weg; die Nummer wird nicht noch einmal vergeben
-    await h.evaluate(() => blattAuf(1)); await loesche(); await h.setInputFiles('#naechstes', await bild(h, 3)); await h.waitForFunction(() => AKT === 1); assert.equal(await h.locator('#getan').isVisible(), false); assert.deepEqual(await nrn(h), [1, 5]);
+    await h.evaluate(() => blattAuf(1)); await loesche(); await h.setInputFiles('#naechstes', await bild(h, 3)); await h.waitForFunction(() => AKT === 1); assert.equal(await h.locator('#getan').isVisible(), false); assert.deepEqual(await nrn(h), [1, 6]);
     await h.waitForFunction(async () => (await tx('readonly', s => s.getAllKeys())).length === 2);
     // das letzte Foto: zurück in die leere Liste, auch dort „Rückgängig“
-    await loesche(); await loesche(); assert.equal(await h.locator('#leer').isVisible(), true); await zurueck.tap(); assert.deepEqual(await nrn(h), [1]); assert.equal(await h.locator('#liste .zeile').count(), 1);
+    await loesche(); await loesche(); assert.equal(await h.locator('#leer').isVisible(), true); await zurueck.tap(); await h.waitForFunction(() => V.fotos.length === 1); assert.deepEqual(await nrn(h), [1]); assert.equal(await h.locator('#liste .zeile').count(), 1);
     // aus „Alles dabei?“ gelöscht: zurück beim Sichern, „Rückgängig“ bringt auch den Hinweis zurück
     await h.setInputFiles('#kamera', await bild(h, 1)); await h.waitForFunction(() => AKT === 1); await h.locator('#fertig').tap(); await h.evaluate(() => { V.fotos[0].beschreibung = 'Übersicht'; sichere(); zeichne(); }); await h.locator('#zipAuf').tap(); await h.locator('#dabei button').filter({ hasText: 'ohne Beschreibung' }).tap(); await loesche();
     assert.equal(await h.locator('#sichern').isVisible(), true); assert.match(await h.locator('#dabei').textContent(), /✓ Alles dabei/); await zurueck.tap(); await h.locator('#dabei button').filter({ hasText: 'ohne Beschreibung' }).waitFor();

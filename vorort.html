@@ -1413,26 +1413,30 @@ $('loeschen').onclick = () => {
   const f = V.fotos[AKT]; if (!f) return;
   const platz = AKT, key = fKey(f), l = pruefListe(), k = l.indexOf(f), weiter = l[k + 1] || l[k - 1];   // aus „Alles dabei?“: beim nächsten gemeinten Foto weiter, sonst zurück zum Sichern
   getanWeg();   // ein vorher gelöschtes ist damit endgültig weg
-  V.fotos.splice(platz, 1); V.weg = [...(V.weg || []), key]; sichere(); urlsFrei(key);
+  V.fotos.splice(platz, 1); V.weg = [...(V.weg || []), [key, Date.now()]]; sichere(); urlsFrei(key);
   GETAN = { uid: V.uid, foto: f, platz, key };
   const ziel = PRUEF ? V.fotos.indexOf(weiter) : Math.min(platz, V.fotos.length - 1);
   if (ziel >= 0) blattAuf(ziel); else blattZu();
   zeichne(); getanZeigen(`Foto ${platz + 1} gelöscht`);
 };
-function fotoZurueck(G){
+async function fotoZurueck(G){
+  const da = await tx('readonly', s => s.getKey(G.key)).then(k => k !== undefined, () => true);
+  if (!da){ fehlerZeigen('Das Foto ist schon endgültig gelöscht und lässt sich nicht zurückholen.'); return; }   // nie einen Eintrag ohne Bild
   if (G.uid !== V.uid) return;
-  V.weg = (V.weg || []).filter(k => k !== G.key); if (!V.weg.length) delete V.weg;
+  V.weg = (V.weg || []).filter(([k]) => k !== G.key); if (!V.weg.length) delete V.weg;
   V.fotos.splice(Math.min(G.platz, V.fotos.length), 0, G.foto); sichere(); zeichne();
   if (!$('sichern').hidden) sichernAuf(); else if (!$('blatt').hidden) blattAuf(V.fotos.indexOf(G.foto));
 }
-/* Das Foto selbst bleibt in der IndexedDB, bis „Rückgängig“ vorbei ist. V.weg = Schlüssel gelöschter Fotos: Geht die App vorher zu, nimmt der nächste Start
-   sie nicht wieder auf (verwaisteAufnehmen), sondern räumt sie weg. Was in einer Liste steht, wird nie weggeräumt. */
-const wegSchluessel = () => new Set(alleListen().flatMap(P => P.weg || []));
+/* Das Foto selbst bleibt in der IndexedDB, bis „Rückgängig“ vorbei ist. V.weg = [[Schlüssel, gelöscht um], …]: Geht die App vorher zu, nimmt der nächste Start
+   sie nicht wieder auf (verwaisteAufnehmen), sondern räumt sie weg. Was in einer Liste steht, wird nie weggeräumt.
+   Frisch Gelöschtes räumt nur der Tab weg, der es gelöscht hat: In einem zweiten Tab kann „Rückgängig“ noch offen sein (Codex #128). */
+const WEG_FRIST = 10 * 60e3;
+const wegSchluessel = (vor = Infinity) => new Set(alleListen().flatMap(P => P.weg || []).filter(([, zeit]) => zeit < vor).map(([k]) => k));
 async function wegRaeumen(key){
-  const l = wegSchluessel(); if (key) l.add(key); if (GETAN && GETAN.key) l.delete(GETAN.key);
+  const l = wegSchluessel(Date.now() - WEG_FRIST); if (key) l.add(key); if (GETAN && GETAN.key) l.delete(GETAN.key);
   alleListen().forEach(P => P.fotos.forEach(f => l.delete(fKey(f, P)))); if (!l.size) return;
   try{ await tx('readwrite', s => { l.forEach(k => s.delete(k)); }); }catch(e){ return; }
-  if (V.weg){ V.weg = V.weg.filter(k => !l.has(k)); if (!V.weg.length) delete V.weg; sichere(); }
+  if (V.weg){ V.weg = V.weg.filter(([k]) => !l.has(k)); if (!V.weg.length) delete V.weg; sichere(); }
 }
 
 /* ---------- Raum wechseln (Blatt von unten) ---------- */
@@ -1980,7 +1984,7 @@ async function verwaisteAufnehmen(){
   if (frage && !V.fotos.length && !nrOk(V.nr) && !NIMMT_AUF) projektWechseln(frage); else zeichne();   // nichts anderes offen: die Fotos zur Frage gleich zeigen
   fehlerZeigen(`${n === 1 ? '1 Foto war' : n + ' Fotos waren'} noch auf dem Handy, aber nicht in der Liste – ${n === 1 ? 'es steht' : 'sie stehen'} wieder drin (${[...wo].join(', ')}). ${frage ? 'Bitte unten die richtige Projekt-Nr. wählen und die Beschreibung prüfen.' : 'Projekt-Nr. und Beschreibung bitte prüfen.'}${voll ? ' Der Speicher des Handys ist voll: Bitte jetzt oben „ZIP ↗“ sichern und Platz schaffen.' : ''}`);
 }
-setTimeout(wegRaeumen, 30000);   // gelöschte Fotos vom letzten Mal; später, weil in einem zweiten Tab „Rückgängig“ noch offen sein kann
+wegRaeumen();   // gelöschte Fotos vom letzten Mal
 verwaisteAufnehmen().catch(() => {}).then(() => nummernMerken(alleListen()));   // auch Listen, die vor 1.8.1 berichtigt wurden
 </script>
 <!-- VORORT-WECHSEL – Umschalter „Fotos | Asbest“ (Wunsch Dr. S 22.12.2026). Dieser Block steht gleich in AsbestKit/index.html und FotoKit/vorort.html:
