@@ -171,7 +171,7 @@ async function gemeinsam(browser, U) {
   const c = await browser.newContext({...HANDY, serviceWorkers: 'block', acceptDownloads: true}), p = hoere(await c.newPage()), box = p.locator('.sw-stand'), F = U + '/Bildumbenenner/vorort.html';
   const einheit = async raum => { await p.locator('#voneu button').first().click(); await p.locator('[data-f="raum"]').fill(raum); await p.locator('[data-f="raum"]').press('Tab'); await p.keyboard.press('Escape'); };
   const lid = () => p.evaluate(k => JSON.parse(localStorage.getItem(k)).lid, VK), offen = async app => ((await merk(p)).stand[app] || {offen: []}).offen.map(o => [o.nr, o.was]);
-  const zip = async knopf => { const d = p.waitForEvent('download'); await p.locator(knopf).click(); await d; };
+  const zip = async knopf => { const d = p.waitForEvent('download'); await p.locator(knopf).click(); await d; await p.waitForTimeout(520); };   // AsbestKit ab 1.31.0: Klick an derselben Stelle binnen 0,5 s wäre ein Doppeltipp
   const sichernAuf = async () => { await p.locator('#zipAuf').click(); await p.locator('#sichern').waitFor(); };
   // Asbest nie geöffnet: nichts zu melden
   await p.goto(F); await da.fotos(p); await p.evaluate(() => projektOeffnen('99.9001')); await fotoDazu(p); await sichernAuf(); assert.equal(await box.count(), 0); await p.keyboard.press('Escape');
