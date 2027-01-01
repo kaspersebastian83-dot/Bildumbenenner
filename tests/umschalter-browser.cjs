@@ -27,6 +27,7 @@ const errors = [], hoere = p => { p.on('pageerror', e => errors.push(e.message))
 const sw = (p, app) => p.locator(`.sw a[data-app="${app}"]`);
 const da = {fotos: p => p.locator('#kameraKnopf').waitFor(), asbest: p => p.locator('#voneu button').first().waitFor()};
 const zu = async (p, app) => { await sw(p, app).click(); await p.waitForURL(app === 'fotos' ? '**/Bildumbenenner/vorort.html' : '**/asbestkit/'); await da[app](p); };
+const kopfAuf = async p => { const k = p.locator('#vokopfknopf[aria-expanded=false]'); if (await k.isVisible()) await k.click(); };   // AsbestKit ab 1.32.0: Projekt ist zugeklappt, sobald Proben da sind
 const frage = p => p.locator('.sw-frage');
 /* die Frage liegt ganz im Bild und nicht hinter dem festen Kopfband */
 const sichtbar = async p => { await p.waitForTimeout(150); const [f, k, h] = await p.evaluate(() => [document.querySelector('.sw-frage').getBoundingClientRect(), document.querySelector('header').getBoundingClientRect(), innerHeight].map(r => r.top === undefined ? r : {top: r.top, bottom: r.bottom})); assert.ok(f.top >= k.bottom - 1 && f.bottom <= h, `Frage verdeckt: ${JSON.stringify([f, k])}`); };
@@ -129,7 +130,7 @@ async function beide(U, server) {
     await p.evaluate(k => { const m = JSON.parse(localStorage.getItem(k)); m.ort.zeit -= 13 * 36e5; localStorage.setItem(k, JSON.stringify(m)); }, SK); await zu(p, 'asbest'); assert.equal(await p.locator('#voneu [data-neu="ort"]').count(), 0, 'nicht vom Vortag');
     await zu(p, 'fotos'); await raum('EG Bad'); await p.evaluate(k => { const m = JSON.parse(localStorage.getItem(k)); m.ort.nr = '99.9008'; m.ort.liste = 'andere|1'; localStorage.setItem(k, JSON.stringify(m)); }, SK); await zu(p, 'asbest'); assert.equal(await p.locator('#voneu [data-neu="ort"]').count(), 0, 'anderes Projekt');
     // Raum aus einer Liste ohne Nummer: gehört nicht zum nächsten Projekt, auch wenn dort erst später eine Nummer steht (Codex #34); in derselben Liste schon
-    const neuesProjekt = async () => { if (await p.locator('#voprojekte').evaluate(d => !d.open)) await p.locator('#voprojekte summary').click(); await Promise.all([p.waitForEvent('load'), p.locator('#voneuprojekt').click()]); await da.asbest(p); };
+    const neuesProjekt = async () => { await kopfAuf(p); if (await p.locator('#voprojekte').evaluate(d => !d.open)) await p.locator('#voprojekte summary').click(); await Promise.all([p.waitForEvent('load'), p.locator('#voneuprojekt').click()]); await da.asbest(p); };
     const ohneNr = async r => { await p.locator('#voneu button').first().click(); await p.locator('[data-f="raum"]').fill(r); await p.locator('[data-f="raum"]').press('Tab'); await p.keyboard.press('Escape'); };
     await neuesProjekt(); await ohneNr('EG Laden'); assert.equal((await merk(p)).ort.raum, 'EG Laden'); await neuesProjekt(); await p.fill('#vonr', '99.9011'); await zu(p, 'fotos'); assert.equal((await merk(p)).ort, null);
     await zu(p, 'asbest'); await neuesProjekt(); await ohneNr('EG Flur'); await p.fill('#vonr', '99.9012'); await zu(p, 'fotos'); assert.deepEqual(await merk(p).then(m => [m.ort.nr, m.ort.raum]), ['99.9012', 'EG Flur']); await zu(p, 'asbest');
@@ -147,13 +148,13 @@ async function beide(U, server) {
     // beide ohne Projekt-Nr.: niemand weiß, ob es dasselbe Projekt ist (Codex #34)
     await zu(p, 'asbest'); await neuesProjekt(); await p.evaluate(k => localStorage.setItem(k, JSON.stringify({app: 'fotos', nr: '', ort: {app: 'fotos', nr: '', liste: 'x', raum: 'EG Bad', ab: '', zeit: Date.now()}})), SK); await p.reload(); await da.asbest(p); assert.equal(await p.locator('#voneu [data-neu="ort"]').count(), 0);
     // Einheiten ohne Nummer bekommen sie mit „Ja“
-    await p.locator('#voprojekte summary').click(); await Promise.all([p.waitForEvent('load'), p.locator('#voneuprojekt').click()]); await da.asbest(p);
+    await kopfAuf(p); await p.locator('#voprojekte summary').click(); await Promise.all([p.waitForEvent('load'), p.locator('#voneuprojekt').click()]); await da.asbest(p);
     await p.locator('#voneu button').first().click(); await p.keyboard.press('Escape'); await zu(p, 'fotos'); await nichts(p); await p.evaluate(() => projektOeffnen('99.9004')); await zu(p, 'asbest');
     assert.match(await frage(p).textContent(), /Hier: 1 Einheit ohne Projekt-Nr\. Mit „Ja“ gilt dafür diese Nummer\./); await frage(p).locator('.ja').click();
     assert.equal(await p.locator('#vonr').inputValue(), '99.9004'); assert.equal(await p.locator('.vz').count(), 1); assert.equal(await p.locator('#vofremd').isVisible(), false);
     // Asbest, Speicher voll: kein Wechsel, Meldung in „Vor Ort“; mit Platz geht es weiter und die Eingabe ist da
     await p.evaluate(k => { window.__set = Storage.prototype.setItem; Storage.prototype.setItem = function (a, b) { if (a === k) throw new DOMException('voll', 'QuotaExceededError'); return window.__set.call(this, a, b); }; }, VK);
-    await p.fill('#voobjekt', 'Musterweg 4'); await p.locator('#tabbtn-cl').click(); await sw(p, 'fotos').click(); await p.waitForTimeout(300); assert.match(p.url(), /asbestkit/); assert.equal(await p.locator('#vowmeld').isVisible(), true); assert.match(await p.locator('#vowmeld').textContent(), /Speicher ist voll/);
+    await kopfAuf(p); await p.fill('#voobjekt', 'Musterweg 4'); await p.locator('#tabbtn-cl').click(); await sw(p, 'fotos').click(); await p.waitForTimeout(300); assert.match(p.url(), /asbestkit/); assert.equal(await p.locator('#vowmeld').isVisible(), true); assert.match(await p.locator('#vowmeld').textContent(), /Speicher ist voll/);
     await p.evaluate(() => { Storage.prototype.setItem = window.__set; }); await zu(p, 'fotos'); await zu(p, 'asbest'); assert.equal(await p.locator('#voobjekt').inputValue(), 'Musterweg 4');
     // Reiter und Stelle bleiben; „Zurück“ sammelt keine Wechsel
     await p.locator('#tabbtn-cl').click(); await p.locator('#tab-cl .typen button').first().click(); await p.evaluate(() => scrollTo(0, 400));
@@ -192,7 +193,7 @@ async function gemeinsam(browser, U) {
   await p.locator('#voprotfelder [data-kk="labor"]').fill('Testlabor'); assert.match(await info.textContent(), /seitdem geändert – bitte neu sichern/); await zip('#vosichern'); await info.filter({hasNotText: 'geändert'}).waitFor();
   await p.locator('#voprotfelder button[data-o]').first().click(); await info.filter({hasText: 'seitdem geändert'}).waitFor();
   // drei weitere Asbest-Listen, eine ohne Nummer: dieses Projekt zuerst, höchstens drei; Tipp öffnet eine abgelegte Liste ohne Rückfrage
-  const neuesProjekt = async nr => { if (await p.locator('#voprojekte').evaluate(d => !d.open)) await p.locator('#voprojekte summary').click(); await Promise.all([p.waitForEvent('load'), p.locator('#voneuprojekt').click()]); await da.asbest(p); if (nr) await p.fill('#vonr', nr); };
+  const neuesProjekt = async nr => { await kopfAuf(p); if (await p.locator('#voprojekte').evaluate(d => !d.open)) await p.locator('#voprojekte summary').click(); await Promise.all([p.waitForEvent('load'), p.locator('#voneuprojekt').click()]); await da.asbest(p); if (nr) await p.fill('#vonr', nr); };
   const erste = await lid(); await neuesProjekt('99.9002'); await einheit('DG Flur'); const zweite = await lid(); await neuesProjekt(''); await einheit('KG Flur'); await neuesProjekt('99.9003'); await einheit('EG Flur');
   await zu(p, 'fotos'); await frage(p).locator('.nein').click(); await sichernAuf(); assert.equal(await box.locator('button').count(), 3); assert.match(await box.locator('button').first().textContent(), /^99\.9001 sichern/); assert.match(await box.textContent(), /und 1 weitere$/); assert.match(await box.textContent(), /Ohne Projekt-Nr\. sichern|99\.9002 sichern/); await bild(p, 'sichern-3-mehrere');
   await box.locator('button').first().click(); await p.waitForURL('**/asbestkit/'); await p.waitForFunction(([k, l]) => { const o = JSON.parse(localStorage.getItem(k)); return o.lid === l && document.activeElement && document.activeElement.id === 'vosichern'; }, [VK, erste]); await nichts(p); assert.equal(await p.locator('#vonr').inputValue(), '99.9001'); assert.equal((await merk(p)).ziel, '');
